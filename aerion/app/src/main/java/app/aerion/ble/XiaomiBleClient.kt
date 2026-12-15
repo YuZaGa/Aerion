@@ -260,7 +260,7 @@ class XiaomiBleClient(private val context: Context) {
                 session.markAuthenticated()
                 encryptedIndex = 1
                 _connectionState.value = WatchConnectionState.CONNECTED
-                _statusMessage.value = "Connected & encrypted"
+                _statusMessage.value = "Connected"
                 Log.i(TAG, "Authenticated! Starting realtime HR stats...")
                 startRealtimeStats()
             }
