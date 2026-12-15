@@ -154,6 +154,9 @@ class MainActivity : ComponentActivity() {
                 var timeAboveSeconds by remember { mutableIntStateOf(0) }
                 val liveSamples = remember { mutableStateListOf<HrSample>() }
                 val previewHrHistory = remember { mutableStateListOf<Int>() }
+                val lapIndices = remember { mutableStateListOf<Int>() }
+                var watchBuzzEnabled by remember { mutableStateOf(false) }
+                var lastWatchBuzzMs by remember { mutableLongStateOf(0L) }
                 var baseJourney by remember { mutableStateOf(loadSavedOrDemoJourney()) }
                 var journeyCompletedKm by remember { mutableDoubleStateOf(prefs.getFloat(KEY_JOURNEY_KM, 0f).toDouble()) }
                 var resistanceLevel by remember { mutableIntStateOf(prefs.getInt(KEY_RESISTANCE_LV, 3)) }
@@ -165,6 +168,7 @@ class MainActivity : ComponentActivity() {
                 }
                 val estimatedSpeedKmh = BikeTelemetryEstimator.estimateSpeedKmh(resistanceLevel, cadenceRpm = null)
                 val estimatedWatts = BikeTelemetryEstimator.estimateWatts(resistanceLevel, cadenceRpm = null)
+                val estimatedKcal = BikeTelemetryEstimator.estimateKcal(estimatedWatts, elapsedSeconds)
                 val showNavBar = !(activeTab == AerionTab.RIDE && isRunning) || navBarPeeked
 
                 // 60s HR Recovery tracking after finish
@@ -217,6 +221,18 @@ class MainActivity : ComponentActivity() {
                             soundEnabled = settings.soundAlerts,
                             hapticEnabled = settings.hapticAlerts
                         )
+                        if (watchBuzzEnabled && connState == WatchConnectionState.CONNECTED) {
+                            val now = System.currentTimeMillis()
+                            val outOfZone = stats.heartRate < settings.targetLow || stats.heartRate > settings.targetHigh
+                            if (outOfZone && now - lastWatchBuzzMs >= 30_000L) {
+                                lastWatchBuzzMs = now
+                                if (stats.heartRate > settings.targetHigh) {
+                                    bleClient.sendWatchNotification("Above Target", "${stats.heartRate} BPM — Ease off")
+                                } else {
+                                    bleClient.sendWatchNotification("Below Target", "${stats.heartRate} BPM — Pick it up")
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -309,6 +325,17 @@ class MainActivity : ComponentActivity() {
                         when (activeTab) {
                             AerionTab.RIDE -> {
                                 val avgHr = if (recentBpms.isNotEmpty()) recentBpms.average().toInt() else null
+                                val minHr = recentBpms.minOrNull()
+                                val maxHr = recentBpms.maxOrNull()
+                                val liveDrift = if (isRunning) RideAnalytics.computeCardiacDriftPercent(recentBpms) else null
+                                val currentGrade = baseJourney.pointAt(journeyCompletedKm)?.gradePercent ?: 0.0
+                                val recommendedLevel = BikeTelemetryEstimator.recommendResistance(
+                                    currentLevel = resistanceLevel,
+                                    gradePercent = currentGrade,
+                                    heartRate = smoothedHr,
+                                    targetLow = settings.targetLow,
+                                    targetHigh = settings.targetHigh
+                                )
                                 RideScreen(
                                     state = RideUiState(
                                         heartRate = currentHr,
@@ -320,17 +347,24 @@ class MainActivity : ComponentActivity() {
                                         timeInTargetSeconds = timeInTargetSeconds,
                                         timeAboveSeconds = timeAboveSeconds,
                                         avgHeartRate = avgHr,
+                                        minHeartRate = minHr,
+                                        maxHeartRate = maxHr,
+                                        cardiacDriftPercent = liveDrift,
                                         isConnected = connState == WatchConnectionState.CONNECTED,
                                         isLiveStreaming = isLiveStreaming,
+                                        watchBuzzEnabled = watchBuzzEnabled,
                                         statusText = statusMessage.uppercase(),
                                         isRunning = isRunning,
                                         hrrCountdownSeconds = hrrCountdown,
                                         hrrDropBpm = hrrDropBpm,
-                                        hrHistory = recentBpms.takeLast(120),
+                                        hrHistory = recentBpms,
+                                        lapIndices = lapIndices.toList(),
                                         journey = baseJourney.copy(completedKm = journeyCompletedKm),
                                         resistanceLevel = resistanceLevel,
+                                        recommendedLevel = recommendedLevel,
                                         estimatedWatts = estimatedWatts,
-                                        estimatedSpeedKmh = estimatedSpeedKmh
+                                        estimatedSpeedKmh = estimatedSpeedKmh,
+                                        estimatedKcal = estimatedKcal
                                     ),
                                     onTogglePause = {
                                         if (connState != WatchConnectionState.CONNECTED && !isRunning) {
@@ -381,10 +415,31 @@ class MainActivity : ComponentActivity() {
                                         timeInTargetSeconds = 0
                                         timeAboveSeconds = 0
                                         liveSamples.clear()
+                                        lapIndices.clear()
                                         alertController.reset()
                                     },
                                     onConnectionClick = { activeTab = AerionTab.SETTINGS },
                                     onToggleLiveStream = { liveStreamWanted = !liveStreamWanted },
+                                    onToggleWatchBuzz = {
+                                        watchBuzzEnabled = !watchBuzzEnabled
+                                        if (watchBuzzEnabled) {
+                                            bleClient.sendWatchNotification(
+                                                "Aerion",
+                                                "Zone ${settings.targetLow}–${settings.targetHigh} alerts ON"
+                                            )
+                                        }
+                                        Toast.makeText(
+                                            this@MainActivity,
+                                            if (watchBuzzEnabled) "Watch buzz ON (${settings.targetLow}–${settings.targetHigh})" else "Watch buzz OFF",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    },
+                                    onAddLap = {
+                                        if (liveSamples.isNotEmpty()) {
+                                            lapIndices.add(liveSamples.lastIndex)
+                                            Toast.makeText(this@MainActivity, "Lap ${lapIndices.size} marked", Toast.LENGTH_SHORT).show()
+                                        }
+                                    },
                                     onResistanceChange = { newLv ->
                                         resistanceLevel = newLv
                                         prefs.edit().putInt(KEY_RESISTANCE_LV, newLv).apply()
@@ -438,8 +493,8 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onImportGpx = { gpxPickerLauncher.launch(arrayOf("*/*")) },
                                 onPushWatchAlerts = { low, high ->
-                                    bleClient.setHeartRateAlerts(enabled = true, highBpm = high, lowBpm = low)
-                                    Toast.makeText(this@MainActivity, "Sent $low–$high bpm buzz alert to watch", Toast.LENGTH_SHORT).show()
+                                    bleClient.sendWatchNotification("Aerion Test", "Zone $low–$high bpm ready")
+                                    Toast.makeText(this@MainActivity, "Sent test buzz to watch", Toast.LENGTH_SHORT).show()
                                 }
                             )
                         }

@@ -116,12 +116,49 @@ class XiaomiBleClient(private val context: Context) {
     }
 
     /**
+     * Sends an instant notification + wrist vibration to the Redmi Watch 2 Lite (type=7, subtype=0).
+     */
+    private var notificationCounter = 1
+
+    fun sendWatchNotification(title: String, body: String) {
+        if (_connectionState.value != WatchConnectionState.CONNECTED) return
+        val ts = java.text.SimpleDateFormat("yyyyMMdd'T'HHmmss", java.util.Locale.ROOT)
+            .format(java.util.Date())
+        val n3 = nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.Notification3.newBuilder()
+            .setId(notificationCounter++)
+            .setUnknown4("")
+            .setTimestamp(ts)
+            .setPackage("app.aerion")
+            .setAppName("Aerion")
+            .setTitle(title)
+            .setBody(body)
+            .build()
+        val n2 = nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.Notification2.newBuilder()
+            .setNotification3(n3)
+            .build()
+        val notification = nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.Notification.newBuilder()
+            .setNotification2(n2)
+            .build()
+        val cmd = XiaomiProto.Command.newBuilder()
+            .setType(NOTIFICATION_COMMAND_TYPE)
+            .setSubtype(CMD_NOTIFICATION_SEND)
+            .setNotification(notification)
+            .build()
+        sendCommand(cmd)
+    }
+
+    /**
      * Programs high/low heart-rate vibration alerts directly on the Redmi Watch 2 Lite.
      */
     fun setHeartRateAlerts(enabled: Boolean, highBpm: Int, lowBpm: Int) {
         val heartRate = nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.HeartRate.newBuilder()
             .setInterval(1)
             .setDisabled(false)
+            .setAdvancedMonitoring(
+                nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.AdvancedMonitoring.newBuilder()
+                    .setEnabled(true)
+            )
+            .setBreathingScore(2)
             .setAlarmHighEnabled(enabled && highBpm > 0)
             .setAlarmHighThreshold(highBpm)
             .setHeartRateAlarmLow(
@@ -130,6 +167,7 @@ class XiaomiBleClient(private val context: Context) {
                     .setAlarmLowThreshold(lowBpm)
                     .build()
             )
+            .setUnknown7(1)
             .build()
         val cmd = XiaomiProto.Command.newBuilder()
             .setType(HEALTH_COMMAND_TYPE)
@@ -421,6 +459,8 @@ class XiaomiBleClient(private val context: Context) {
 
     companion object {
         private const val TAG = "XiaomiBleClient"
+        const val NOTIFICATION_COMMAND_TYPE = 7
+        const val CMD_NOTIFICATION_SEND = 0
         const val HEALTH_COMMAND_TYPE = 8
         const val CMD_CONFIG_HEART_RATE_SET = 11
         const val CMD_REALTIME_STATS_START = 45

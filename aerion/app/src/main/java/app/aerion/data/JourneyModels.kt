@@ -47,4 +47,38 @@ object BikeTelemetryEstimator {
         val rpm = cadenceRpm ?: 75
         return ((rpm * (0.7 + level * 0.28))).toInt().coerceIn(0, 800)
     }
+
+    /** Estimated kcal burned from average watts & duration (assuming ~24% human cycling efficiency). */
+    fun estimateKcal(avgWatts: Int, durationSeconds: Int): Int {
+        if (avgWatts <= 0 || durationSeconds <= 0) return 0
+        // Mechanical kJ ≈ kcal burned at ~24% gross efficiency (kJ / 4.184 / 0.24 ≈ kJ * 1.0)
+        return ((avgWatts * durationSeconds) / 1000.0).toInt()
+    }
+
+    /**
+     * Suggests a resistance level (1..8) combining current route grade % and live HR vs. target zone.
+     */
+    fun recommendResistance(
+        currentLevel: Int,
+        gradePercent: Double,
+        heartRate: Int?,
+        targetLow: Int,
+        targetHigh: Int
+    ): Int {
+        val baseFromGrade = when {
+            gradePercent >= 4.0 -> 6
+            gradePercent >= 2.0 -> 5
+            gradePercent >= 0.5 -> 4
+            gradePercent <= -2.0 -> 2
+            else -> 3
+        }
+        val hrAdjust = when {
+            heartRate == null -> 0
+            heartRate > targetHigh + 5 -> -2
+            heartRate > targetHigh -> -1
+            heartRate < targetLow - 15 -> +1
+            else -> 0
+        }
+        return (baseFromGrade + hrAdjust).coerceIn(1, 8)
+    }
 }

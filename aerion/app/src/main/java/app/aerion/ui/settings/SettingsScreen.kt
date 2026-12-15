@@ -144,7 +144,7 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp)
                 ) {
-                    Text("Push High/Low Buzz to Watch", color = AerionColors.TextPrimary)
+                    Text("Send Test Buzz to Watch", color = AerionColors.TextPrimary)
                 }
             }
         }
