@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.yuman.aerion"
+    namespace = "app.aerion"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.yuman.aerion"
+        applicationId = "app.aerion"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

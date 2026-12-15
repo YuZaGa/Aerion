@@ -1,4 +1,4 @@
-package com.yuman.aerion.ble
+package app.aerion.ble
 
 import java.util.UUID
 

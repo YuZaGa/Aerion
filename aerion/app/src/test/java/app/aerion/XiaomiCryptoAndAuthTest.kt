@@ -1,8 +1,8 @@
-package com.yuman.aerion
+package app.aerion
 
 import com.google.protobuf.ByteString
-import com.yuman.aerion.ble.XiaomiAuthSession
-import com.yuman.aerion.ble.XiaomiCrypto
+import app.aerion.ble.XiaomiAuthSession
+import app.aerion.ble.XiaomiCrypto
 import nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.Auth
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

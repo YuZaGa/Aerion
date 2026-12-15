@@ -1,4 +1,4 @@
-package com.yuman.aerion
+package app.aerion
 
 import nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.XiaomiProto
 import org.junit.Assert.assertEquals

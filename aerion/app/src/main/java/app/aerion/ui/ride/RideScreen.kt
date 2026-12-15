@@ -1,7 +1,8 @@
-package com.yuman.aerion.ui.ride
+package app.aerion.ui.ride
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,8 +32,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.yuman.aerion.ui.theme.AerionColors
-import com.yuman.aerion.ui.theme.AerionTheme
+import app.aerion.ui.theme.AerionColors
+import app.aerion.ui.theme.AerionTheme
 
 data class RideUiState(
     val heartRate: Int? = null,
@@ -43,6 +44,7 @@ data class RideUiState(
     val avgHeartRate: Int? = null,
     val batteryPercent: Int? = null,
     val isConnected: Boolean = false,
+    val statusText: String = "DISCONNECTED",
     val isRunning: Boolean = false,
     val hrHistory: List<Int> = emptyList()
 )
@@ -51,7 +53,8 @@ data class RideUiState(
 fun RideScreen(
     state: RideUiState,
     onTogglePause: () -> Unit = {},
-    onFinish: () -> Unit = {}
+    onFinish: () -> Unit = {},
+    onConnectionClick: () -> Unit = {}
 ) {
     val zoneColor = when {
         state.heartRate == null -> AerionColors.TextMuted
@@ -80,11 +83,12 @@ fun RideScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = if (state.isConnected) "● WATCH CONNECTED" else "○ DISCONNECTED",
+                text = if (state.isConnected) "● ${state.statusText}" else "○ ${state.statusText}",
                 color = if (state.isConnected) AerionColors.TargetGreen else AerionColors.TextMuted,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
-                letterSpacing = 0.8.sp
+                letterSpacing = 0.8.sp,
+                modifier = Modifier.clickable { onConnectionClick() }
             )
             Text(
                 text = "TARGET ${state.targetLow}–${state.targetHigh}",

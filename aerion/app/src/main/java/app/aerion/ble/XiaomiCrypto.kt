@@ -1,4 +1,4 @@
-package com.yuman.aerion.ble
+package app.aerion.ble
 
 import org.bouncycastle.crypto.engines.AESEngine
 import org.bouncycastle.crypto.modes.CCMBlockCipher
