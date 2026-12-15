@@ -14,13 +14,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -48,6 +51,7 @@ fun TodayScreen(
     weeklyGoalMinutes: Int = 150,
     todayCheckIn: DailyCheckIn?,
     onSaveCheckIn: (DailyCheckIn) -> Unit,
+    onAddManualRide: (durationMin: Int, avgHr: Int, notes: String) -> Unit = { _, _, _ -> },
     onStartRide: () -> Unit
 ) {
     val weekAgo = System.currentTimeMillis() - 7L * 24 * 60 * 60 * 1000
@@ -61,6 +65,7 @@ fun TodayScreen(
     var energy by remember(todayCheckIn) { mutableIntStateOf(todayCheckIn?.energyScore ?: 3) }
     var note by remember(todayCheckIn) { mutableStateOf(todayCheckIn?.fatigueNote ?: "") }
     var savedBanner by remember { mutableStateOf(false) }
+    var showManualDialog by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -177,6 +182,42 @@ fun TodayScreen(
                     Text(if (savedBanner) "Saved" else "Save Check-In", fontWeight = FontWeight.Bold)
                 }
             }
+        }
+
+        OutlinedButton(
+            onClick = { showManualDialog = true },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp)
+        ) {
+            Text("+ Log Manual Workout", color = AerionColors.TargetGreen, fontWeight = FontWeight.SemiBold)
+        }
+
+        if (showManualDialog) {
+            var durText by remember { mutableStateOf("30") }
+            var hrText by remember { mutableStateOf("128") }
+            var noteText by remember { mutableStateOf("") }
+            AlertDialog(
+                onDismissRequest = { showManualDialog = false },
+                title = { Text("Log Manual Workout") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(value = durText, onValueChange = { durText = it.filter(Char::isDigit).take(3) }, label = { Text("Duration (min)") }, singleLine = true)
+                        OutlinedTextField(value = hrText, onValueChange = { hrText = it.filter(Char::isDigit).take(3) }, label = { Text("Avg HR (bpm)") }, singleLine = true)
+                        OutlinedTextField(value = noteText, onValueChange = { noteText = it }, label = { Text("Notes / resistance") }, singleLine = true)
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val d = durText.toIntOrNull()?.coerceIn(1, 300) ?: 30
+                        val h = hrText.toIntOrNull()?.coerceIn(45, 220) ?: 125
+                        onAddManualRide(d, h, noteText.trim())
+                        showManualDialog = false
+                    }) { Text("Save") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showManualDialog = false }) { Text("Cancel") }
+                }
+            )
         }
 
         Spacer(modifier = Modifier.height(8.dp))

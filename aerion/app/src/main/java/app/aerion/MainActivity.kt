@@ -59,11 +59,13 @@ import app.aerion.data.BikeTelemetryEstimator
 import app.aerion.data.CyclingSession
 import app.aerion.data.GpxParser
 import app.aerion.data.HrSample
+import app.aerion.data.JourneyLibrary
 import app.aerion.data.RideAnalytics
+import app.aerion.data.SavedJourney
 import app.aerion.data.VirtualJourney
 import app.aerion.data.ZoneAlertController
-import java.io.File
 import app.aerion.ui.history.HistoryScreen
+import app.aerion.ui.ride.FullScreenJourneyRide
 import app.aerion.ui.ride.RideScreen
 import app.aerion.ui.ride.RideUiState
 import app.aerion.ui.settings.AerionSettings
@@ -90,9 +92,10 @@ class MainActivity : ComponentActivity() {
     private lateinit var bleClient: XiaomiBleClient
     private lateinit var db: AerionDatabase
     private lateinit var alertController: ZoneAlertController
+    private lateinit var journeyLibrary: JourneyLibrary
     private val prefs by lazy { getSharedPreferences("aerion_prefs", Context.MODE_PRIVATE) }
 
-    private var onGpxLoaded: ((VirtualJourney) -> Unit)? = null
+    private var onGpxLoaded: ((SavedJourney) -> Unit)? = null
 
     private val gpxPickerLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -100,12 +103,10 @@ class MainActivity : ComponentActivity() {
         uri ?: return@registerForActivityResult
         try {
             val xml = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: return@registerForActivityResult
-            val parsed = GpxParser.parse(xml)
-            if (parsed != null) {
-                File(filesDir, "route.gpx").writeText(xml)
-                prefs.edit().putFloat(KEY_JOURNEY_KM, 0f).apply()
-                onGpxLoaded?.invoke(parsed)
-                Toast.makeText(this, "Loaded ${parsed.name} (%.1f km)".format(parsed.totalKm), Toast.LENGTH_SHORT).show()
+            val saved = journeyLibrary.importGpx(xml)
+            if (saved != null) {
+                onGpxLoaded?.invoke(saved)
+                Toast.makeText(this, "Added ${saved.journey.name} (%.1f km)".format(saved.journey.totalKm), Toast.LENGTH_SHORT).show()
             } else {
                 Toast.makeText(this, "Could not parse GPX file", Toast.LENGTH_SHORT).show()
             }
@@ -130,6 +131,7 @@ class MainActivity : ComponentActivity() {
         bleClient = XiaomiBleClient(this)
         db = AerionDatabase(this)
         alertController = ZoneAlertController(this)
+        journeyLibrary = JourneyLibrary(this)
 
         setContent {
             AerionTheme {
@@ -139,6 +141,7 @@ class MainActivity : ComponentActivity() {
                 val liveStats by bleClient.liveStats.collectAsState()
 
                 var activeTab by remember { mutableStateOf(AerionTab.RIDE) }
+                var rideMapMode by remember { mutableStateOf(true) }
                 var liveStreamWanted by remember { mutableStateOf(true) }
                 var settings by remember { mutableStateOf(loadSettings()) }
                 var sessions by remember { mutableStateOf(db.getAllSessions()) }
@@ -157,13 +160,18 @@ class MainActivity : ComponentActivity() {
                 val lapIndices = remember { mutableStateListOf<Int>() }
                 var watchBuzzEnabled by remember { mutableStateOf(false) }
                 var lastWatchBuzzMs by remember { mutableLongStateOf(0L) }
-                var baseJourney by remember { mutableStateOf(loadSavedOrDemoJourney()) }
-                var journeyCompletedKm by remember { mutableDoubleStateOf(prefs.getFloat(KEY_JOURNEY_KM, 0f).toDouble()) }
+                var allRoutes by remember { mutableStateOf(journeyLibrary.loadAll()) }
+                var activeRouteId by remember { mutableStateOf(journeyLibrary.getActiveRouteId()) }
+                val activeSaved = allRoutes.find { it.id == activeRouteId } ?: allRoutes.first()
+                var baseJourney by remember(activeSaved.id) { mutableStateOf(activeSaved.journey) }
+                var journeyCompletedKm by remember(activeSaved.id) { mutableDoubleStateOf(activeSaved.journey.completedKm) }
                 var resistanceLevel by remember { mutableIntStateOf(prefs.getInt(KEY_RESISTANCE_LV, 3)) }
                 var navBarPeeked by remember { mutableStateOf(false) }
 
                 onGpxLoaded = { imported ->
-                    baseJourney = imported
+                    allRoutes = journeyLibrary.loadAll()
+                    activeRouteId = imported.id
+                    baseJourney = imported.journey
                     journeyCompletedKm = 0.0
                 }
                 val estimatedSpeedKmh = BikeTelemetryEstimator.estimateSpeedKmh(resistanceLevel, cadenceRpm = null)
@@ -171,10 +179,11 @@ class MainActivity : ComponentActivity() {
                 val estimatedKcal = BikeTelemetryEstimator.estimateKcal(estimatedWatts, elapsedSeconds)
                 val showNavBar = !(activeTab == AerionTab.RIDE && isRunning) || navBarPeeked
 
-                // 60s HR Recovery tracking after finish
+                // 60s HR Recovery tracking after finish (persisted into aerion.db when complete!)
                 var hrrCountdown by remember { mutableStateOf<Int?>(null) }
                 var hrrStartBpm by remember { mutableIntStateOf(0) }
-                var hrrDropBpm by remember { mutableStateOf<Int?>(null) }
+                var hrrDropBpm by remember { mutableIntStateOf(0) }
+                var lastSavedSessionId by remember { mutableLongStateOf(-1L) }
 
                 val currentHr = liveStats?.heartRate?.takeIf { it > 0 }
                 val recentBpms = if (isRunning) liveSamples.map { it.bpm } else previewHrHistory.toList()
@@ -211,7 +220,7 @@ class MainActivity : ComponentActivity() {
                     val stats = liveStats ?: return@LaunchedEffect
                     if (stats.heartRate <= 0) return@LaunchedEffect
                     previewHrHistory.add(stats.heartRate)
-                    if (previewHrHistory.size > 120) previewHrHistory.removeAt(0)
+                    if (previewHrHistory.size > 3600) previewHrHistory.removeAt(0)
                     if (isRunning) {
                         liveSamples.add(HrSample(stats.timestampMs, stats.heartRate, stats.steps))
                         alertController.onHeartRate(
@@ -265,6 +274,10 @@ class MainActivity : ComponentActivity() {
                             hrrDropBpm = (hrrStartBpm - hr).coerceAtLeast(0)
                         }
                         hrrCountdown = count - 1
+                    } else if (lastSavedSessionId > 0L) {
+                        db.updateSessionHrr(lastSavedSessionId, hrrDropBpm)
+                        sessions = db.getAllSessions()
+                        lastSavedSessionId = -1L
                     }
                 }
 
@@ -336,117 +349,167 @@ class MainActivity : ComponentActivity() {
                                     targetLow = settings.targetLow,
                                     targetHigh = settings.targetHigh
                                 )
-                                RideScreen(
-                                    state = RideUiState(
-                                        heartRate = currentHr,
-                                        smoothedHr = smoothedHr,
-                                        targetLow = settings.targetLow,
-                                        targetHigh = settings.targetHigh,
-                                        elapsedSeconds = elapsedSeconds,
-                                        timeBelowSeconds = timeBelowSeconds,
-                                        timeInTargetSeconds = timeInTargetSeconds,
-                                        timeAboveSeconds = timeAboveSeconds,
-                                        avgHeartRate = avgHr,
-                                        minHeartRate = minHr,
-                                        maxHeartRate = maxHr,
-                                        cardiacDriftPercent = liveDrift,
-                                        isConnected = connState == WatchConnectionState.CONNECTED,
-                                        isLiveStreaming = isLiveStreaming,
-                                        watchBuzzEnabled = watchBuzzEnabled,
-                                        statusText = statusMessage.uppercase(),
-                                        isRunning = isRunning,
-                                        hrrCountdownSeconds = hrrCountdown,
-                                        hrrDropBpm = hrrDropBpm,
-                                        hrHistory = recentBpms,
-                                        lapIndices = lapIndices.toList(),
-                                        journey = baseJourney.copy(completedKm = journeyCompletedKm),
-                                        resistanceLevel = resistanceLevel,
-                                        recommendedLevel = recommendedLevel,
-                                        estimatedWatts = estimatedWatts,
-                                        estimatedSpeedKmh = estimatedSpeedKmh,
-                                        estimatedKcal = estimatedKcal
-                                    ),
-                                    onTogglePause = {
-                                        if (connState != WatchConnectionState.CONNECTED && !isRunning) {
-                                            if (settings.authKey.isBlank()) {
-                                                activeTab = AerionTab.SETTINGS
-                                                return@RideScreen
-                                            }
+                                val rideState = RideUiState(
+                                    heartRate = currentHr,
+                                    smoothedHr = smoothedHr,
+                                    targetLow = settings.targetLow,
+                                    targetHigh = settings.targetHigh,
+                                    elapsedSeconds = elapsedSeconds,
+                                    timeBelowSeconds = timeBelowSeconds,
+                                    timeInTargetSeconds = timeInTargetSeconds,
+                                    timeAboveSeconds = timeAboveSeconds,
+                                    avgHeartRate = avgHr,
+                                    minHeartRate = minHr,
+                                    maxHeartRate = maxHr,
+                                    cardiacDriftPercent = liveDrift,
+                                    isConnected = connState == WatchConnectionState.CONNECTED,
+                                    isLiveStreaming = isLiveStreaming,
+                                    watchBuzzEnabled = watchBuzzEnabled,
+                                    statusText = statusMessage.uppercase(),
+                                    isRunning = isRunning,
+                                    hrrCountdownSeconds = hrrCountdown,
+                                    hrrDropBpm = hrrDropBpm,
+                                    hrHistory = recentBpms,
+                                    lapIndices = lapIndices.toList(),
+                                    journey = baseJourney.copy(completedKm = journeyCompletedKm),
+                                    resistanceLevel = resistanceLevel,
+                                    recommendedLevel = recommendedLevel,
+                                    estimatedWatts = estimatedWatts,
+                                    estimatedSpeedKmh = estimatedSpeedKmh,
+                                    estimatedKcal = estimatedKcal
+                                )
+                                val onTogglePauseAction: () -> Unit = {
+                                    if (connState != WatchConnectionState.CONNECTED && !isRunning) {
+                                        if (settings.authKey.isBlank()) {
+                                            activeTab = AerionTab.SETTINGS
+                                        } else {
                                             requestBlePermissionsAndConnect()
                                         }
-                                        if (!isRunning && sessionStartedAtMs == 0L) {
-                                            sessionStartedAtMs = System.currentTimeMillis()
-                                        }
-                                        isRunning = !isRunning
-                                    },
-                                    onFinish = {
-                                        if (elapsedSeconds >= 5 && liveSamples.isNotEmpty()) {
-                                            val bpms = liveSamples.map { it.bpm }
-                                            val finished = CyclingSession(
-                                                startedAtMs = if (sessionStartedAtMs > 0L) sessionStartedAtMs else System.currentTimeMillis(),
-                                                endedAtMs = System.currentTimeMillis(),
-                                                durationSeconds = elapsedSeconds,
-                                                targetLow = settings.targetLow,
-                                                targetHigh = settings.targetHigh,
-                                                timeBelowSeconds = timeBelowSeconds,
-                                                timeInTargetSeconds = timeInTargetSeconds,
-                                                timeAboveSeconds = timeAboveSeconds,
-                                                avgHr = bpms.average().toInt(),
-                                                minHr = bpms.minOrNull() ?: 0,
-                                                maxHr = bpms.maxOrNull() ?: 0,
-                                                cardiacDriftPercent = RideAnalytics.computeCardiacDriftPercent(bpms),
-                                                trimp = RideAnalytics.computeEstimatedTrimp(
-                                                    timeBelowSeconds, timeInTargetSeconds, timeAboveSeconds
-                                                ),
-                                                samples = liveSamples.toList()
-                                            )
-                                            db.saveSession(finished)
-                                            prefs.edit().putFloat(KEY_JOURNEY_KM, journeyCompletedKm.toFloat()).apply()
-                                            sessions = db.getAllSessions()
-                                            hrrStartBpm = currentHr ?: bpms.last()
-                                            hrrDropBpm = 0
-                                            hrrCountdown = 60
-                                            Toast.makeText(this@MainActivity, "Ride saved locally", Toast.LENGTH_SHORT).show()
-                                        }
-                                        isRunning = false
-                                        sessionStartedAtMs = 0L
-                                        elapsedSeconds = 0
-                                        timeBelowSeconds = 0
-                                        timeInTargetSeconds = 0
-                                        timeAboveSeconds = 0
-                                        liveSamples.clear()
-                                        lapIndices.clear()
-                                        alertController.reset()
-                                    },
-                                    onConnectionClick = { activeTab = AerionTab.SETTINGS },
-                                    onToggleLiveStream = { liveStreamWanted = !liveStreamWanted },
-                                    onToggleWatchBuzz = {
-                                        watchBuzzEnabled = !watchBuzzEnabled
-                                        if (watchBuzzEnabled) {
-                                            bleClient.sendWatchNotification(
-                                                "Aerion",
-                                                "Zone ${settings.targetLow}–${settings.targetHigh} alerts ON"
-                                            )
-                                        }
-                                        Toast.makeText(
-                                            this@MainActivity,
-                                            if (watchBuzzEnabled) "Watch buzz ON (${settings.targetLow}–${settings.targetHigh})" else "Watch buzz OFF",
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-                                    },
-                                    onAddLap = {
-                                        if (liveSamples.isNotEmpty()) {
-                                            lapIndices.add(liveSamples.lastIndex)
-                                            Toast.makeText(this@MainActivity, "Lap ${lapIndices.size} marked", Toast.LENGTH_SHORT).show()
-                                        }
-                                    },
-                                    onResistanceChange = { newLv ->
-                                        resistanceLevel = newLv
-                                        prefs.edit().putInt(KEY_RESISTANCE_LV, newLv).apply()
-                                    },
-                                    onImportGpx = { gpxPickerLauncher.launch(arrayOf("*/*")) },
-                                    onDismissHrr = { hrrCountdown = null }
-                                )
+                                    }
+                                    if (!isRunning && sessionStartedAtMs == 0L) {
+                                        sessionStartedAtMs = System.currentTimeMillis()
+                                        hrrCountdown = null
+                                    }
+                                    isRunning = !isRunning
+                                }
+                                val onFinishAction: () -> Unit = {
+                                    if (elapsedSeconds >= 5 && liveSamples.isNotEmpty()) {
+                                        val bpms = liveSamples.map { it.bpm }
+                                        val finished = CyclingSession(
+                                            startedAtMs = if (sessionStartedAtMs > 0L) sessionStartedAtMs else System.currentTimeMillis(),
+                                            endedAtMs = System.currentTimeMillis(),
+                                            durationSeconds = elapsedSeconds,
+                                            targetLow = settings.targetLow,
+                                            targetHigh = settings.targetHigh,
+                                            timeBelowSeconds = timeBelowSeconds,
+                                            timeInTargetSeconds = timeInTargetSeconds,
+                                            timeAboveSeconds = timeAboveSeconds,
+                                            avgHr = bpms.average().toInt(),
+                                            minHr = bpms.minOrNull() ?: 0,
+                                            maxHr = bpms.maxOrNull() ?: 0,
+                                            cardiacDriftPercent = RideAnalytics.computeCardiacDriftPercent(bpms),
+                                            trimp = RideAnalytics.computeEstimatedTrimp(
+                                                timeBelowSeconds, timeInTargetSeconds, timeAboveSeconds
+                                            ),
+                                            samples = liveSamples.toList()
+                                        )
+                                        val savedId = db.saveSession(finished)
+                                        lastSavedSessionId = savedId
+                                        journeyLibrary.setProgressKm(activeRouteId, journeyCompletedKm)
+                                        allRoutes = journeyLibrary.loadAll()
+                                        sessions = db.getAllSessions()
+                                        hrrStartBpm = currentHr ?: bpms.last()
+                                        hrrDropBpm = 0
+                                        hrrCountdown = 60
+                                        Toast.makeText(this@MainActivity, "Ride saved locally", Toast.LENGTH_SHORT).show()
+                                    }
+                                    isRunning = false
+                                    sessionStartedAtMs = 0L
+                                    elapsedSeconds = 0
+                                    timeBelowSeconds = 0
+                                    timeInTargetSeconds = 0
+                                    timeAboveSeconds = 0
+                                    liveSamples.clear()
+                                    lapIndices.clear()
+                                    alertController.reset()
+                                }
+                                val onToggleBuzzAction: () -> Unit = {
+                                    watchBuzzEnabled = !watchBuzzEnabled
+                                    if (watchBuzzEnabled) {
+                                        bleClient.sendWatchNotification(
+                                            "Aerion",
+                                            "Zone ${settings.targetLow}–${settings.targetHigh} alerts ON"
+                                        )
+                                    }
+                                    Toast.makeText(
+                                        this@MainActivity,
+                                        if (watchBuzzEnabled) "Watch buzz ON (${settings.targetLow}–${settings.targetHigh})" else "Watch buzz OFF",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                                val onAddLapAction: () -> Unit = {
+                                    if (liveSamples.isNotEmpty()) {
+                                        lapIndices.add(liveSamples.lastIndex)
+                                        Toast.makeText(this@MainActivity, "Lap ${lapIndices.size} marked", Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                                val onResistanceAction: (Int) -> Unit = { newLv ->
+                                    resistanceLevel = newLv
+                                    prefs.edit().putInt(KEY_RESISTANCE_LV, newLv).apply()
+                                }
+
+                                if (rideMapMode) {
+                                    FullScreenJourneyRide(
+                                        state = rideState,
+                                        journey = baseJourney.copy(completedKm = journeyCompletedKm),
+                                        routeCount = allRoutes.size,
+                                        onPrevRoute = {
+                                            if (allRoutes.size > 1) {
+                                                journeyLibrary.setProgressKm(activeRouteId, journeyCompletedKm)
+                                                val idx = allRoutes.indexOfFirst { it.id == activeRouteId }.coerceAtLeast(0)
+                                                val next = allRoutes[(idx - 1 + allRoutes.size) % allRoutes.size]
+                                                activeRouteId = next.id
+                                                journeyLibrary.setActiveRouteId(next.id)
+                                            }
+                                        },
+                                        onNextRoute = {
+                                            if (allRoutes.size > 1) {
+                                                journeyLibrary.setProgressKm(activeRouteId, journeyCompletedKm)
+                                                val idx = allRoutes.indexOfFirst { it.id == activeRouteId }.coerceAtLeast(0)
+                                                val next = allRoutes[(idx + 1) % allRoutes.size]
+                                                activeRouteId = next.id
+                                                journeyLibrary.setActiveRouteId(next.id)
+                                            }
+                                        },
+                                        onTogglePause = onTogglePauseAction,
+                                        onFinish = onFinishAction,
+                                        onConnectionClick = { activeTab = AerionTab.SETTINGS },
+                                        onToggleWatchBuzz = onToggleBuzzAction,
+                                        onAddLap = onAddLapAction,
+                                        onResistanceChange = onResistanceAction,
+                                        onResetRoute = {
+                                            journeyCompletedKm = 0.0
+                                            journeyLibrary.setProgressKm(activeRouteId, 0.0)
+                                            allRoutes = journeyLibrary.loadAll()
+                                            Toast.makeText(this@MainActivity, "Route reset to start", Toast.LENGTH_SHORT).show()
+                                        },
+                                        onSwitchToCockpit = { rideMapMode = false }
+                                    )
+                                } else {
+                                    RideScreen(
+                                        state = rideState,
+                                        onTogglePause = onTogglePauseAction,
+                                        onFinish = onFinishAction,
+                                        onConnectionClick = { activeTab = AerionTab.SETTINGS },
+                                        onToggleLiveStream = { liveStreamWanted = !liveStreamWanted },
+                                        onToggleWatchBuzz = onToggleBuzzAction,
+                                        onAddLap = onAddLapAction,
+                                        onResistanceChange = onResistanceAction,
+                                        onImportGpx = { gpxPickerLauncher.launch(arrayOf("*/*")) },
+                                        onSwitchToMap = { rideMapMode = true },
+                                        onDismissHrr = { hrrCountdown = null }
+                                    )
+                                }
                             }
 
                             AerionTab.TODAY -> TodayScreen(
@@ -456,6 +519,31 @@ class MainActivity : ComponentActivity() {
                                 onSaveCheckIn = {
                                     db.saveCheckIn(it)
                                     todayCheckIn = it
+                                },
+                                onAddManualRide = { durationMin, avgHr, notes ->
+                                    val now = System.currentTimeMillis()
+                                    val durSec = durationMin * 60
+                                    val inTarget = if (avgHr in settings.targetLow..settings.targetHigh) durSec else 0
+                                    val below = if (avgHr < settings.targetLow) durSec else 0
+                                    val above = if (avgHr > settings.targetHigh) durSec else 0
+                                    val manual = CyclingSession(
+                                        startedAtMs = now - durSec * 1000L,
+                                        endedAtMs = now,
+                                        durationSeconds = durSec,
+                                        targetLow = settings.targetLow,
+                                        targetHigh = settings.targetHigh,
+                                        timeBelowSeconds = below,
+                                        timeInTargetSeconds = inTarget,
+                                        timeAboveSeconds = above,
+                                        avgHr = avgHr,
+                                        minHr = avgHr,
+                                        maxHr = avgHr,
+                                        trimp = RideAnalytics.computeEstimatedTrimp(below, inTarget, above),
+                                        notes = if (notes.isBlank()) "Manual entry" else notes
+                                    )
+                                    db.saveSession(manual)
+                                    sessions = db.getAllSessions()
+                                    Toast.makeText(this@MainActivity, "Manual workout saved", Toast.LENGTH_SHORT).show()
                                 },
                                 onStartRide = { activeTab = AerionTab.RIDE }
                             )
@@ -476,27 +564,43 @@ class MainActivity : ComponentActivity() {
                                 }
                             )
 
-                            AerionTab.SETTINGS -> SettingsScreen(
-                                settings = settings,
-                                isConnected = connState == WatchConnectionState.CONNECTED,
-                                statusMessage = statusMessage,
-                                currentRouteName = baseJourney.name,
-                                currentRouteKm = baseJourney.totalKm,
-                                onSaveAndConnect = { updated ->
-                                    saveSettings(updated)
-                                    settings = updated
-                                    requestBlePermissionsAndConnect()
-                                },
-                                onDisconnect = {
-                                    bleClient.stopRealtimeStats()
-                                    bleClient.disconnect()
-                                },
-                                onImportGpx = { gpxPickerLauncher.launch(arrayOf("*/*")) },
-                                onPushWatchAlerts = { low, high ->
-                                    bleClient.sendWatchNotification("Aerion Test", "Zone $low–$high bpm ready")
-                                    Toast.makeText(this@MainActivity, "Sent test buzz to watch", Toast.LENGTH_SHORT).show()
-                                }
-                            )
+                            AerionTab.SETTINGS -> {
+                                val lastAgeSec = liveStats?.timestampMs?.let { ((System.currentTimeMillis() - it) / 1000L).toInt().coerceAtLeast(0) }
+                                SettingsScreen(
+                                    settings = settings,
+                                    isConnected = connState == WatchConnectionState.CONNECTED,
+                                    statusMessage = statusMessage,
+                                    routes = allRoutes,
+                                    activeRouteId = activeRouteId,
+                                    totalSamplesCaptured = previewHrHistory.size,
+                                    lastSampleAgeSec = lastAgeSec,
+                                    onSaveAndConnect = { updated ->
+                                        saveSettings(updated)
+                                        settings = updated
+                                        requestBlePermissionsAndConnect()
+                                    },
+                                    onDisconnect = {
+                                        bleClient.stopRealtimeStats()
+                                        bleClient.disconnect()
+                                    },
+                                    onImportGpx = { gpxPickerLauncher.launch(arrayOf("*/*")) },
+                                    onSelectRoute = { id ->
+                                        journeyLibrary.setProgressKm(activeRouteId, journeyCompletedKm)
+                                        activeRouteId = id
+                                        journeyLibrary.setActiveRouteId(id)
+                                    },
+                                    onDeleteRoute = { id ->
+                                        journeyLibrary.deleteRoute(id)
+                                        allRoutes = journeyLibrary.loadAll()
+                                        activeRouteId = journeyLibrary.getActiveRouteId()
+                                    },
+                                    onExportBackup = { shareBackupJson(sessions) },
+                                    onPushWatchAlerts = { low, high ->
+                                        bleClient.sendWatchNotification("Aerion Test", "Zone $low–$high bpm ready")
+                                        Toast.makeText(this@MainActivity, "Sent test buzz to watch", Toast.LENGTH_SHORT).show()
+                                    }
+                                )
+                            }
                         }
                     }
                 }
@@ -504,13 +608,22 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun loadSavedOrDemoJourney(): VirtualJourney {
-        val file = File(filesDir, "route.gpx")
-        if (file.exists()) {
-            val parsed = runCatching { GpxParser.parse(file.readText()) }.getOrNull()
-            if (parsed != null) return parsed
+    private fun shareBackupJson(sessions: List<CyclingSession>) {
+        val json = buildString {
+            appendLine("[")
+            sessions.forEachIndexed { i, s ->
+                val comma = if (i < sessions.lastIndex) "," else ""
+                val safeNotes = s.notes.replace("\"", "'")
+                appendLine("""  {"id":${s.id},"startedAtMs":${s.startedAtMs},"durationSec":${s.durationSeconds},"avgHr":${s.avgHr},"minHr":${s.minHr},"maxHr":${s.maxHr},"inTargetSec":${s.timeInTargetSeconds},"hrr60s":${s.hrr60s ?: "null"},"trimp":${s.trimp},"notes":"$safeNotes"}$comma""")
+            }
+            appendLine("]")
         }
-        return GpxParser.sampleJourney()
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "application/json"
+            putExtra(Intent.EXTRA_SUBJECT, "Aerion Backup JSON")
+            putExtra(Intent.EXTRA_TEXT, json)
+        }
+        startActivity(Intent.createChooser(intent, "Export Aerion Backup"))
     }
 
     private fun shareCsv(session: CyclingSession) {

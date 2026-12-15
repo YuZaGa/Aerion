@@ -52,6 +52,7 @@ fun HistoryScreen(
     onDeleteSession: (Long) -> Unit
 ) {
     var selectedSession by remember { mutableStateOf<CyclingSession?>(null) }
+    var searchQuery by remember { mutableStateOf("") }
 
     val detail = selectedSession
     if (detail != null) {
@@ -80,7 +81,31 @@ fun HistoryScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text("History", color = AerionColors.TextPrimary, fontSize = 32.sp, fontWeight = FontWeight.Bold)
-        if (sessions.isEmpty()) {
+        val weekAgo = System.currentTimeMillis() - 7L * 24 * 60 * 60 * 1000
+        val weekSessions = sessions.filter { it.startedAtMs >= weekAgo }
+        if (sessions.isNotEmpty()) {
+            Text(
+                text = "This week: ${weekSessions.size} rides · ${weekSessions.sumOf { it.durationSeconds } / 60} min total · ${sessions.size} all-time",
+                color = AerionColors.TextMuted,
+                fontSize = 12.sp
+            )
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                label = { Text("Filter by notes or BPM") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        val filtered = remember(sessions, searchQuery) {
+            val q = searchQuery.trim().lowercase()
+            if (q.isEmpty()) sessions else sessions.filter {
+                it.notes.lowercase().contains(q) ||
+                    it.avgHr.toString().contains(q) ||
+                    (it.talkTest?.lowercase()?.contains(q) == true)
+            }
+        }
+        if (filtered.isEmpty()) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
@@ -96,7 +121,7 @@ fun HistoryScreen(
         } else {
             val fmt = remember { SimpleDateFormat("MMM d · HH:mm", Locale.getDefault()) }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(sessions, key = { it.id }) { session ->
+                items(filtered, key = { it.id }) { session ->
                     Card(
                         modifier = Modifier.fillMaxWidth().clickable { selectedSession = session },
                         shape = RoundedCornerShape(22.dp),

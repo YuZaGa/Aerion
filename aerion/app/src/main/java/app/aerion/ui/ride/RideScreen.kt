@@ -93,6 +93,7 @@ fun RideScreen(
     onAddLap: () -> Unit = {},
     onResistanceChange: (Int) -> Unit = {},
     onImportGpx: () -> Unit = {},
+    onSwitchToMap: () -> Unit = {},
     onDismissHrr: () -> Unit = {}
 ) {
     var showElevationInPortrait by remember { mutableStateOf(false) }
@@ -152,6 +153,14 @@ fun RideScreen(
                     onClick = onConnectionClick
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (state.journey != null) {
+                        HeaderPill(
+                            text = "MAP",
+                            color = AerionColors.BelowSky,
+                            bg = AerionColors.BelowSky.copy(alpha = 0.14f),
+                            onClick = onSwitchToMap
+                        )
+                    }
                     if (state.isRunning) {
                         HeaderPill(
                             text = if (state.lapIndices.isEmpty()) "LAP" else "LAP ${state.lapIndices.size}",
@@ -647,6 +656,12 @@ private fun HrTraceCard(
                 ) {
                     listOf("1m", "5m", "ALL").forEachIndexed { idx, label ->
                         val selected = windowMode == idx
+                        val display = if (idx == 2 && samples.size >= 2) {
+                            val mins = samples.size / 60
+                            if (mins >= 1) "ALL (${mins}m)" else "ALL (${samples.size}s)"
+                        } else {
+                            label
+                        }
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(50))
@@ -655,7 +670,7 @@ private fun HrTraceCard(
                                 .padding(horizontal = 9.dp, vertical = 2.dp)
                         ) {
                             Text(
-                                text = label,
+                                text = display,
                                 color = if (selected) AerionColors.TextPrimary else AerionColors.TextMuted,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold

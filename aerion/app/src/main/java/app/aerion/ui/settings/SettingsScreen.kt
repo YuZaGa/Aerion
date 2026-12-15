@@ -1,6 +1,7 @@
 package app.aerion.ui.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.aerion.data.SavedJourney
 import app.aerion.ui.theme.AerionColors
 
 data class AerionSettings(
@@ -47,11 +49,16 @@ fun SettingsScreen(
     settings: AerionSettings,
     isConnected: Boolean,
     statusMessage: String,
-    currentRouteName: String,
-    currentRouteKm: Double,
+    routes: List<SavedJourney>,
+    activeRouteId: String,
+    totalSamplesCaptured: Int,
+    lastSampleAgeSec: Int?,
     onSaveAndConnect: (AerionSettings) -> Unit,
     onDisconnect: () -> Unit,
     onImportGpx: () -> Unit,
+    onSelectRoute: (String) -> Unit,
+    onDeleteRoute: (String) -> Unit,
+    onExportBackup: () -> Unit = {},
     onPushWatchAlerts: (Int, Int) -> Unit
 ) {
     var mac by remember(settings.watchMac) { mutableStateOf(settings.watchMac) }
@@ -149,16 +156,48 @@ fun SettingsScreen(
             }
         }
 
-        // Virtual Journey / GPX Route card
+        // Virtual Journey / Multi-GPX Route Library card
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = AerionColors.Surface)) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("VIRTUAL ROUTE (GPX)", color = AerionColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
-                Text(
-                    text = "$currentRouteName · %.1f km".format(currentRouteKm),
-                    color = AerionColors.TextPrimary,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium
-                )
+                Text("ROUTE LIBRARY (${routes.size} GPX)", color = AerionColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
+                routes.forEach { saved ->
+                    val isActive = saved.id == activeRouteId
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                if (isActive) AerionColors.TargetGreen.copy(alpha = 0.12f) else AerionColors.SurfaceElevated,
+                                RoundedCornerShape(14.dp)
+                            )
+                            .clickable { onSelectRoute(saved.id) }
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                text = saved.journey.name,
+                                color = if (isActive) AerionColors.TargetGreen else AerionColors.TextPrimary,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = "%.1f / %.1f km".format(saved.journey.completedKm, saved.journey.totalKm),
+                                color = AerionColors.TextMuted,
+                                fontSize = 11.sp
+                            )
+                        }
+                        if (!saved.isBuiltIn) {
+                            Text(
+                                text = "Remove",
+                                color = AerionColors.AboveCoral,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.clickable { onDeleteRoute(saved.id) }.padding(start = 12.dp)
+                            )
+                        }
+                    }
+                }
                 OutlinedButton(
                     onClick = onImportGpx,
                     modifier = Modifier.fillMaxWidth(),
@@ -173,10 +212,24 @@ fun SettingsScreen(
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = AerionColors.Surface)) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("DATA QUALITY & PRIVACY", color = AerionColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
+                Text("• Live samples in buffer: $totalSamplesCaptured", color = AerionColors.TextPrimary, fontSize = 13.sp)
+                Text(
+                    text = "• Last reading age: ${lastSampleAgeSec?.let { "${it}s ago" } ?: "none yet"}",
+                    color = if (lastSampleAgeSec != null && lastSampleAgeSec <= 3) AerionColors.TargetGreen else AerionColors.TextMuted,
+                    fontSize = 13.sp
+                )
                 Text("• Measured: Live 1s HR & steps from Redmi Watch 2 Lite.", color = AerionColors.TextPrimary, fontSize = 13.sp)
-                Text("• Estimated: TRIMP load, cardiac drift, future watts.", color = AerionColors.TextPrimary, fontSize = 13.sp)
+                Text("• Estimated: TRIMP load, cardiac drift, kcal*, watts*.", color = AerionColors.TextPrimary, fontSize = 13.sp)
                 Text("• Storage: 100% local on-device SQLite (aerion.db).", color = AerionColors.TextMuted, fontSize = 13.sp)
                 Text("• License: AGPL-3.0 (Xiaomi BLE ported from Gadgetbridge).", color = AerionColors.TextMuted, fontSize = 12.sp)
+                Spacer(Modifier.height(4.dp))
+                OutlinedButton(
+                    onClick = onExportBackup,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp)
+                ) {
+                    Text("Export Sessions Backup (JSON)", color = AerionColors.TextPrimary, fontWeight = FontWeight.SemiBold)
+                }
             }
         }
 

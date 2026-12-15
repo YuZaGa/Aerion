@@ -191,6 +191,49 @@ class AerionDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
         writableDatabase.update("cycling_sessions", values, "id = ?", arrayOf(sessionId.toString()))
     }
 
+    fun updateSessionHrr(sessionId: Long, hrr60s: Int) {
+        val values = ContentValues().apply {
+            put("hrr_60s", hrr60s)
+        }
+        writableDatabase.update("cycling_sessions", values, "id = ?", arrayOf(sessionId.toString()))
+    }
+
+    fun saveSleepEntry(entry: SleepEntry) {
+        val values = ContentValues().apply {
+            put("date_iso", entry.dateIso)
+            put("start_ms", entry.startMs)
+            put("end_ms", entry.endMs)
+            put("duration_minutes", entry.durationMinutes)
+            put("time_in_bed_minutes", entry.timeInBedMinutes)
+            if (entry.avgSleepingHr != null) put("avg_sleeping_hr", entry.avgSleepingHr) else putNull("avg_sleeping_hr")
+            put("wake_ups", entry.wakeUps)
+        }
+        writableDatabase.insertWithOnConflict("sleep_entries", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    fun getRecentSleepEntries(limit: Int = 14): List<SleepEntry> {
+        val result = mutableListOf<SleepEntry>()
+        readableDatabase.rawQuery(
+            "SELECT date_iso, start_ms, end_ms, duration_minutes, time_in_bed_minutes, avg_sleeping_hr, wake_ups FROM sleep_entries ORDER BY date_iso DESC LIMIT ?",
+            arrayOf(limit.toString())
+        ).use { c ->
+            while (c.moveToNext()) {
+                result.add(
+                    SleepEntry(
+                        dateIso = c.getString(0),
+                        startMs = c.getLong(1),
+                        endMs = c.getLong(2),
+                        durationMinutes = c.getInt(3),
+                        timeInBedMinutes = c.getInt(4),
+                        avgSleepingHr = if (c.isNull(5)) null else c.getInt(5),
+                        wakeUps = c.getInt(6)
+                    )
+                )
+            }
+        }
+        return result
+    }
+
     fun deleteSession(sessionId: Long) {
         writableDatabase.delete("cycling_sessions", "id = ?", arrayOf(sessionId.toString()))
     }

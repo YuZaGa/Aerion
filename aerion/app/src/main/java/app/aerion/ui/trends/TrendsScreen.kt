@@ -2,6 +2,7 @@ package app.aerion.ui.trends
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,10 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -131,22 +136,42 @@ fun TrendsScreen(sessions: List<CyclingSession>) {
             }
         }
 
-        // Ride A vs Ride B comparison
+        // Ride A vs Ride B comparison with selectable ride cycling
         if (sessions.size >= 2) {
-            val rideB = sessions[0]
-            val rideA = sessions[1]
+            var idxA by remember(sessions.size) { mutableIntStateOf(1.coerceAtMost(sessions.lastIndex)) }
+            var idxB by remember(sessions.size) { mutableIntStateOf(0) }
+            val rideA = sessions[idxA.coerceIn(0, sessions.lastIndex)]
+            val rideB = sessions[idxB.coerceIn(0, sessions.lastIndex)]
+            val dateFmt = remember { SimpleDateFormat("MMM d", Locale.getDefault()) }
+
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = AerionColors.Surface)
             ) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("COMPARE LATEST TWO RIDES", color = AerionColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
-                    CompareRow("Metric", "Previous", "Latest")
+                    Text("COMPARE RIDES (TAP TO CYCLE)", color = AerionColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Metric", color = AerionColors.TextMuted, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                        Text(
+                            text = "A: ${dateFmt.format(Date(rideA.startedAtMs))} ↻",
+                            color = AerionColors.BelowSky,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f).clickable { idxA = (idxA + 1) % sessions.size }
+                        )
+                        Text(
+                            text = "B: ${dateFmt.format(Date(rideB.startedAtMs))} ↻",
+                            color = AerionColors.TargetGreen,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f).clickable { idxB = (idxB + 1) % sessions.size }
+                        )
+                    }
                     CompareRow("Duration", RideAnalytics.formatDuration(rideA.durationSeconds), RideAnalytics.formatDuration(rideB.durationSeconds))
                     CompareRow("Avg HR", "${rideA.avgHr} bpm", "${rideB.avgHr} bpm")
                     CompareRow("In Target", RideAnalytics.formatDuration(rideA.timeInTargetSeconds), RideAnalytics.formatDuration(rideB.timeInTargetSeconds))
-                    CompareRow("Drift", RideAnalytics.formatDrift(rideA.cardiacDriftPercent), RideAnalytics.formatDrift(rideB.cardiacDriftPercent))
+                    CompareRow("Drift*", RideAnalytics.formatDrift(rideA.cardiacDriftPercent), RideAnalytics.formatDrift(rideB.cardiacDriftPercent))
                     CompareRow("HRR 60s", rideA.hrr60s?.let { "−$it bpm" } ?: "--", rideB.hrr60s?.let { "−$it bpm" } ?: "--")
                 }
             }
