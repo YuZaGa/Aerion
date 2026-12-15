@@ -1,0 +1,16 @@
+# Upstream Gadgetbridge reference clone (tracked separately on branch baseline-live-hr)
+Gadgetbridge/
+
+# Local logs and captures
+*.log
+redmi-live-hr.txt
+
+# Android / Gradle build outputs
+**/build/
+**/.gradle/
+**/local.properties
+**/*.apk
+**/*.aab
+.idea/
+*.iml
+.DS_Store
