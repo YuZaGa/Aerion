@@ -95,7 +95,7 @@ fun RideScreen(
         // Status header
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.Start,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
@@ -113,13 +113,6 @@ fun RideScreen(
                     letterSpacing = 0.6.sp
                 )
             }
-            Text(
-                text = "TARGET ${state.targetLow}–${state.targetHigh} · MEASURED",
-                color = AerionColors.TextMuted,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold,
-                style = TextStyle(fontFeatureSettings = "tnum")
-            )
         }
 
         // Optional HRR 60s recovery banner
@@ -176,7 +169,7 @@ fun RideScreen(
                     verticalArrangement = Arrangement.SpaceBetween,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    HeroBpmBlock(displayHr, zoneColor, zoneLabel)
+                    HeroBpmBlock(displayHr, zoneColor, zoneLabel, state.targetLow, state.targetHigh)
                     ActionButtonsRow(state.isRunning, onTogglePause, onFinish)
                 }
                 Column(
@@ -208,7 +201,7 @@ fun RideScreen(
                     .fillMaxWidth(),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                HeroBpmBlock(displayHr, zoneColor, zoneLabel)
+                HeroBpmBlock(displayHr, zoneColor, zoneLabel, state.targetLow, state.targetHigh)
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     MetricsStrip(state)
                     ZoneDistributionBar(
@@ -231,7 +224,13 @@ fun RideScreen(
 }
 
 @Composable
-private fun HeroBpmBlock(displayHr: Int?, zoneColor: Color, zoneLabel: String) {
+private fun HeroBpmBlock(
+    displayHr: Int?,
+    zoneColor: Color,
+    zoneLabel: String,
+    targetLow: Int,
+    targetHigh: Int
+) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -264,6 +263,15 @@ private fun HeroBpmBlock(displayHr: Int?, zoneColor: Color, zoneLabel: String) {
                 letterSpacing = 1.sp
             )
         }
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            text = "TARGET $targetLow–$targetHigh",
+            color = AerionColors.TextMuted,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 0.8.sp,
+            style = TextStyle(fontFeatureSettings = "tnum")
+        )
     }
 }
 
