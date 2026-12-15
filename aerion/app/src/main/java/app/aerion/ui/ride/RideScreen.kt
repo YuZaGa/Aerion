@@ -321,7 +321,9 @@ private fun MetricTile(label: String, value: String, modifier: Modifier = Modifi
 
 @Composable
 fun ZoneDistributionBar(below: Int, target: Int, above: Int, modifier: Modifier = Modifier) {
-    val total = (below + target + above).coerceAtLeast(1).toFloat()
+    val total = below + target + above
+    if (total <= 0) return
+    val totalF = total.toFloat()
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -330,9 +332,9 @@ fun ZoneDistributionBar(below: Int, target: Int, above: Int, modifier: Modifier 
             .background(AerionColors.Surface),
         horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        if (below > 0) Box(Modifier.weight(below / total).fillMaxHeight().background(AerionColors.BelowSky))
-        if (target > 0) Box(Modifier.weight(target / total).fillMaxHeight().background(AerionColors.TargetGreen))
-        if (above > 0) Box(Modifier.weight(above / total).fillMaxHeight().background(AerionColors.AboveCoral))
+        if (below > 0) Box(Modifier.weight(below / totalF).fillMaxHeight().background(AerionColors.BelowSky))
+        if (target > 0) Box(Modifier.weight(target / totalF).fillMaxHeight().background(AerionColors.TargetGreen))
+        if (above > 0) Box(Modifier.weight(above / totalF).fillMaxHeight().background(AerionColors.AboveCoral))
     }
 }
 
@@ -379,17 +381,26 @@ fun HrTraceChart(
         )
 
         if (samples.size >= 2) {
-            val path = Path()
-            samples.forEachIndexed { idx, hr ->
-                val x = size.width * idx / (samples.size - 1)
-                val y = yFor(hr.toFloat())
-                if (idx == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            for (idx in 0 until samples.size - 1) {
+                val hr1 = samples[idx]
+                val hr2 = samples[idx + 1]
+                val x1 = size.width * idx / (samples.size - 1)
+                val y1 = yFor(hr1.toFloat())
+                val x2 = size.width * (idx + 1) / (samples.size - 1)
+                val y2 = yFor(hr2.toFloat())
+                val segColor = when {
+                    hr2 < targetLow -> AerionColors.BelowSky
+                    hr2 <= targetHigh -> AerionColors.TargetGreen
+                    else -> AerionColors.AboveCoral
+                }
+                drawLine(
+                    color = segColor,
+                    start = Offset(x1, y1),
+                    end = Offset(x2, y2),
+                    strokeWidth = 5f,
+                    cap = StrokeCap.Round
+                )
             }
-            drawPath(
-                path = path,
-                color = lineColor,
-                style = Stroke(width = 5f, cap = StrokeCap.Round)
-            )
         }
     }
 }

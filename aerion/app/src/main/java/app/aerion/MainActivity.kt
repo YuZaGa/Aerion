@@ -111,6 +111,7 @@ class MainActivity : ComponentActivity() {
                 var timeInTargetSeconds by remember { mutableIntStateOf(0) }
                 var timeAboveSeconds by remember { mutableIntStateOf(0) }
                 val liveSamples = remember { mutableStateListOf<HrSample>() }
+                val previewHrHistory = remember { mutableStateListOf<Int>() }
 
                 // 60s HR Recovery tracking after finish
                 var hrrCountdown by remember { mutableStateOf<Int?>(null) }
@@ -118,13 +119,30 @@ class MainActivity : ComponentActivity() {
                 var hrrDropBpm by remember { mutableStateOf<Int?>(null) }
 
                 val currentHr = liveStats?.heartRate?.takeIf { it > 0 }
-                val recentBpms = liveSamples.map { it.bpm }
-                val smoothedHr = RideAnalytics.smoothedBpm(recentBpms, window = 5) ?: currentHr
+                val recentBpms = if (isRunning) liveSamples.map { it.bpm } else previewHrHistory.toList()
+                val smoothedHr = RideAnalytics.smoothedBpm(previewHrHistory, window = 5) ?: currentHr
 
-                // Record live 1s HR samples & fire zone alerts when running
+                // Auto-connect on app open (up to 3 attempts) if auth key is saved
+                LaunchedEffect(Unit) {
+                    if (settings.authKey.isBlank()) return@LaunchedEffect
+                    for (attempt in 1..3) {
+                        if (connState == WatchConnectionState.CONNECTED ||
+                            connState == WatchConnectionState.CONNECTING ||
+                            connState == WatchConnectionState.AUTHENTICATING
+                        ) {
+                            break
+                        }
+                        requestBlePermissionsAndConnect()
+                        delay(4000L)
+                    }
+                }
+
+                // Always keep a rolling live preview trace + record samples when running
                 LaunchedEffect(liveStats?.timestampMs) {
                     val stats = liveStats ?: return@LaunchedEffect
                     if (stats.heartRate <= 0) return@LaunchedEffect
+                    previewHrHistory.add(stats.heartRate)
+                    if (previewHrHistory.size > 120) previewHrHistory.removeAt(0)
                     if (isRunning) {
                         liveSamples.add(HrSample(stats.timestampMs, stats.heartRate, stats.steps))
                         alertController.onHeartRate(
