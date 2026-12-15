@@ -48,6 +48,7 @@ fun SettingsScreen(
     isConnected: Boolean,
     statusMessage: String,
     onSaveAndConnect: (AerionSettings) -> Unit,
+    onDisconnect: () -> Unit,
     onPushWatchAlerts: (Int, Int) -> Unit
 ) {
     var mac by remember(settings.watchMac) { mutableStateOf(settings.watchMac) }
@@ -79,25 +80,36 @@ fun SettingsScreen(
                 )
                 OutlinedTextField(value = mac, onValueChange = { mac = it }, label = { Text("Watch MAC") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = auth, onValueChange = { auth = it }, label = { Text("Auth Key (0x...)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Button(
-                    onClick = {
-                        onSaveAndConnect(
-                            AerionSettings(
-                                watchMac = mac.trim(),
-                                authKey = auth.trim(),
-                                targetLow = lowText.toIntOrNull()?.coerceIn(60, 200) ?: 120,
-                                targetHigh = highText.toIntOrNull()?.coerceIn(70, 220) ?: 140,
-                                soundAlerts = sound,
-                                hapticAlerts = haptic,
-                                weeklyGoalMinutes = goalText.toIntOrNull()?.coerceIn(30, 1000) ?: 150
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(
+                        onClick = {
+                            onSaveAndConnect(
+                                AerionSettings(
+                                    watchMac = mac.trim(),
+                                    authKey = auth.trim(),
+                                    targetLow = lowText.toIntOrNull()?.coerceIn(60, 200) ?: 120,
+                                    targetHigh = highText.toIntOrNull()?.coerceIn(70, 220) ?: 140,
+                                    soundAlerts = sound,
+                                    hapticAlerts = haptic,
+                                    weeklyGoalMinutes = goalText.toIntOrNull()?.coerceIn(30, 1000) ?: 150
+                                )
                             )
-                        )
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = AerionColors.TargetGreen, contentColor = AerionColors.Background)
-                ) {
-                    Text("Save & Connect", fontWeight = FontWeight.Bold)
+                        },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = AerionColors.TargetGreen, contentColor = AerionColors.Background)
+                    ) {
+                        Text(if (isConnected) "Reconnect" else "Connect", fontWeight = FontWeight.Bold)
+                    }
+                    if (isConnected) {
+                        OutlinedButton(
+                            onClick = onDisconnect,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(24.dp)
+                        ) {
+                            Text("Disconnect", color = AerionColors.AboveCoral, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
                 }
             }
         }

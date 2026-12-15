@@ -320,6 +320,10 @@ class MainActivity : ComponentActivity() {
                                     settings = updated
                                     requestBlePermissionsAndConnect()
                                 },
+                                onDisconnect = {
+                                    bleClient.stopRealtimeStats()
+                                    bleClient.disconnect()
+                                },
                                 onPushWatchAlerts = { low, high ->
                                     bleClient.setHeartRateAlerts(enabled = true, highBpm = high, lowBpm = low)
                                     Toast.makeText(this@MainActivity, "Sent $low–$high bpm buzz alert to watch", Toast.LENGTH_SHORT).show()
