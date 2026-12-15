@@ -47,8 +47,11 @@ fun SettingsScreen(
     settings: AerionSettings,
     isConnected: Boolean,
     statusMessage: String,
+    currentRouteName: String,
+    currentRouteKm: Double,
     onSaveAndConnect: (AerionSettings) -> Unit,
     onDisconnect: () -> Unit,
+    onImportGpx: () -> Unit,
     onPushWatchAlerts: (Int, Int) -> Unit
 ) {
     var mac by remember(settings.watchMac) { mutableStateOf(settings.watchMac) }
@@ -142,6 +145,26 @@ fun SettingsScreen(
                     shape = RoundedCornerShape(24.dp)
                 ) {
                     Text("Push High/Low Buzz to Watch", color = AerionColors.TextPrimary)
+                }
+            }
+        }
+
+        // Virtual Journey / GPX Route card
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = AerionColors.Surface)) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("VIRTUAL ROUTE (GPX)", color = AerionColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
+                Text(
+                    text = "$currentRouteName · %.1f km".format(currentRouteKm),
+                    color = AerionColors.TextPrimary,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium
+                )
+                OutlinedButton(
+                    onClick = onImportGpx,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp)
+                ) {
+                    Text("Import GPX Route", color = AerionColors.TargetGreen, fontWeight = FontWeight.SemiBold)
                 }
             }
         }

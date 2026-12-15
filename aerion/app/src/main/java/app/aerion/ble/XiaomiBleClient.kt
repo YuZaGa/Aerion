@@ -43,6 +43,9 @@ class XiaomiBleClient(private val context: Context) {
     private val _liveStats = MutableStateFlow<LiveWatchStats?>(null)
     val liveStats: StateFlow<LiveWatchStats?> = _liveStats.asStateFlow()
 
+    private val _isRealtimeStreaming = MutableStateFlow(false)
+    val isRealtimeStreaming: StateFlow<Boolean> = _isRealtimeStreaming.asStateFlow()
+
     private val _statusMessage = MutableStateFlow("Disconnected")
     val statusMessage: StateFlow<String> = _statusMessage.asStateFlow()
 
@@ -93,18 +96,22 @@ class XiaomiBleClient(private val context: Context) {
     }
 
     fun startRealtimeStats() {
+        if (_connectionState.value != WatchConnectionState.CONNECTED || _isRealtimeStreaming.value) return
         val cmd = XiaomiProto.Command.newBuilder()
             .setType(HEALTH_COMMAND_TYPE)
             .setSubtype(CMD_REALTIME_STATS_START)
             .build()
+        _isRealtimeStreaming.value = true
         sendCommand(cmd)
     }
 
     fun stopRealtimeStats() {
+        if (!_isRealtimeStreaming.value) return
         val cmd = XiaomiProto.Command.newBuilder()
             .setType(HEALTH_COMMAND_TYPE)
             .setSubtype(CMD_REALTIME_STATS_STOP)
             .build()
+        _isRealtimeStreaming.value = false
         sendCommand(cmd)
     }
 
@@ -150,6 +157,7 @@ class XiaomiBleClient(private val context: Context) {
         charCmdRead = null
         charCmdWrite = null
         charActivityData = null
+        _isRealtimeStreaming.value = false
         _connectionState.value = WatchConnectionState.DISCONNECTED
         _statusMessage.value = "Disconnected"
     }

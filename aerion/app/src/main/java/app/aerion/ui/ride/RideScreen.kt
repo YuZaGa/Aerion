@@ -2,6 +2,7 @@ package app.aerion.ui.ride
 
 import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -15,7 +16,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -24,13 +27,18 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
@@ -40,6 +48,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.aerion.data.RideAnalytics
+import app.aerion.data.VirtualJourney
 import app.aerion.ui.theme.AerionColors
 import app.aerion.ui.theme.AerionTheme
 
@@ -54,11 +63,16 @@ data class RideUiState(
     val timeAboveSeconds: Int = 0,
     val avgHeartRate: Int? = null,
     val isConnected: Boolean = false,
+    val isLiveStreaming: Boolean = false,
     val statusText: String = "DISCONNECTED",
     val isRunning: Boolean = false,
     val hrrCountdownSeconds: Int? = null,
     val hrrDropBpm: Int? = null,
-    val hrHistory: List<Int> = emptyList()
+    val hrHistory: List<Int> = emptyList(),
+    val journey: VirtualJourney? = null,
+    val resistanceLevel: Int = 3,
+    val estimatedWatts: Int = 0,
+    val estimatedSpeedKmh: Double = 0.0
 )
 
 @Composable
@@ -67,8 +81,12 @@ fun RideScreen(
     onTogglePause: () -> Unit = {},
     onFinish: () -> Unit = {},
     onConnectionClick: () -> Unit = {},
+    onToggleLiveStream: () -> Unit = {},
+    onResistanceChange: (Int) -> Unit = {},
+    onImportGpx: () -> Unit = {},
     onDismissHrr: () -> Unit = {}
 ) {
+    var showElevationInPortrait by remember { mutableStateOf(false) }
     val displayHr = state.smoothedHr ?: state.heartRate
     val targetColor = when {
         displayHr == null -> AerionColors.TextMuted
@@ -95,7 +113,7 @@ fun RideScreen(
         // Status header
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Start,
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
@@ -112,6 +130,23 @@ fun RideScreen(
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 0.6.sp
                 )
+            }
+            if (state.isConnected) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(if (state.isLiveStreaming) AerionColors.TargetGreen.copy(alpha = 0.16f) else AerionColors.Surface)
+                        .clickable { onToggleLiveStream() }
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                    Text(
+                        text = if (state.isLiveStreaming) "LIVE ON" else "LIVE OFF",
+                        color = if (state.isLiveStreaming) AerionColors.TargetGreen else AerionColors.TextMuted,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.6.sp
+                    )
+                }
             }
         }
 
@@ -159,24 +194,27 @@ fun RideScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                horizontalArrangement = Arrangement.spacedBy(24.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(
                     modifier = Modifier
-                        .weight(0.45f)
-                        .fillMaxHeight(),
+                        .weight(0.42f)
+                        .fillMaxHeight()
+                        .padding(vertical = 8.dp),
                     verticalArrangement = Arrangement.SpaceBetween,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    Spacer(modifier = Modifier.height(8.dp))
                     HeroBpmBlock(displayHr, zoneColor, zoneLabel, state.targetLow, state.targetHigh)
                     ActionButtonsRow(state.isRunning, onTogglePause, onFinish)
                 }
                 Column(
                     modifier = Modifier
-                        .weight(0.55f)
-                        .fillMaxHeight(),
-                    verticalArrangement = Arrangement.SpaceBetween
+                        .weight(0.58f)
+                        .fillMaxHeight()
+                        .padding(vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     MetricsStrip(state)
                     ZoneDistributionBar(
@@ -191,35 +229,104 @@ fun RideScreen(
                             .fillMaxWidth()
                             .weight(1f)
                     )
+                    state.journey?.let { journey ->
+                        JourneyCard(
+                            journey = journey,
+                            resistanceLevel = state.resistanceLevel,
+                            estimatedWatts = state.estimatedWatts,
+                            estimatedSpeedKmh = state.estimatedSpeedKmh,
+                            onResistanceChange = onResistanceChange,
+                            onImportGpx = onImportGpx
+                        )
+                    }
                 }
             }
         } else {
-            // Phone Portrait layout
+            // Scrollable Phone Portrait layout with clean HR Trace / Elevation toggle
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxWidth(),
-                verticalArrangement = Arrangement.SpaceBetween
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 HeroBpmBlock(displayHr, zoneColor, zoneLabel, state.targetLow, state.targetHigh)
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    MetricsStrip(state)
-                    ZoneDistributionBar(
-                        state.timeBelowSeconds,
-                        state.timeInTargetSeconds,
-                        state.timeAboveSeconds
+                MetricsStrip(state)
+                ZoneDistributionBar(
+                    state.timeBelowSeconds,
+                    state.timeInTargetSeconds,
+                    state.timeAboveSeconds
+                )
+                if (state.journey != null) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(50))
+                            .background(AerionColors.Surface)
+                            .padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        ToggleTab(
+                            label = "HR TRACE",
+                            selected = !showElevationInPortrait,
+                            onClick = { showElevationInPortrait = false },
+                            modifier = Modifier.weight(1f)
+                        )
+                        ToggleTab(
+                            label = "ELEVATION",
+                            selected = showElevationInPortrait,
+                            onClick = { showElevationInPortrait = true },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+                if (showElevationInPortrait && state.journey != null) {
+                    JourneyCard(
+                        journey = state.journey,
+                        resistanceLevel = state.resistanceLevel,
+                        estimatedWatts = state.estimatedWatts,
+                        estimatedSpeedKmh = state.estimatedSpeedKmh,
+                        onResistanceChange = onResistanceChange,
+                        onImportGpx = onImportGpx
+                    )
+                } else {
+                    HrTraceCard(
+                        state = state,
+                        lineColor = zoneColor,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(170.dp)
                     )
                 }
-                HrTraceCard(
-                    state = state,
-                    lineColor = zoneColor,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(150.dp)
-                )
                 ActionButtonsRow(state.isRunning, onTogglePause, onFinish)
+                Spacer(modifier = Modifier.height(4.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun ToggleTab(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (selected) AerionColors.SurfaceElevated else Color.Transparent)
+            .clickable { onClick() }
+            .padding(vertical = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            color = if (selected) AerionColors.TextPrimary else AerionColors.TextMuted,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 0.8.sp
+        )
     }
 }
 
@@ -231,47 +338,60 @@ private fun HeroBpmBlock(
     targetLow: Int,
     targetHigh: Int
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                Brush.radialGradient(
+                    colors = listOf(zoneColor.copy(alpha = 0.14f), Color.Transparent),
+                    radius = 380f
+                )
+            )
+            .padding(vertical = 8.dp),
+        contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = displayHr?.toString() ?: "--",
-            color = zoneColor,
-            fontSize = 104.sp,
-            fontWeight = FontWeight.Bold,
-            style = TextStyle(fontFeatureSettings = "tnum")
-        )
-        Text(
-            text = "BPM",
-            color = AerionColors.TextMuted,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 2.sp
-        )
-        Spacer(modifier = Modifier.height(10.dp))
-        Box(
-            modifier = Modifier
-                .background(zoneColor.copy(alpha = 0.16f), RoundedCornerShape(50))
-                .padding(horizontal = 20.dp, vertical = 7.dp)
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = zoneLabel,
+                text = displayHr?.toString() ?: "--",
                 color = zoneColor,
-                fontSize = 12.sp,
+                fontSize = 108.sp,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp
+                style = TextStyle(fontFeatureSettings = "tnum")
+            )
+            Text(
+                text = "BPM",
+                color = AerionColors.TextMuted,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 2.5.sp
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            Box(
+                modifier = Modifier
+                    .background(zoneColor.copy(alpha = 0.16f), RoundedCornerShape(50))
+                    .padding(horizontal = 20.dp, vertical = 7.dp)
+            ) {
+                Text(
+                    text = zoneLabel,
+                    color = zoneColor,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp
+                )
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "TARGET $targetLow–$targetHigh",
+                color = AerionColors.TextMuted,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.8.sp,
+                style = TextStyle(fontFeatureSettings = "tnum")
             )
         }
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = "TARGET $targetLow–$targetHigh",
-            color = AerionColors.TextMuted,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 0.8.sp,
-            style = TextStyle(fontFeatureSettings = "tnum")
-        )
     }
 }
 
@@ -291,7 +411,8 @@ private fun MetricsStrip(state: RideUiState) {
 private fun MetricTile(label: String, value: String, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(22.dp),
+        border = BorderStroke(1.dp, AerionColors.CardBorder),
         colors = CardDefaults.cardColors(containerColor = AerionColors.Surface)
     ) {
         Column(
@@ -327,8 +448,8 @@ fun ZoneDistributionBar(below: Int, target: Int, above: Int, modifier: Modifier 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(10.dp)
-            .clip(RoundedCornerShape(5.dp))
+            .height(8.dp)
+            .clip(RoundedCornerShape(4.dp))
             .background(AerionColors.Surface),
         horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
@@ -343,6 +464,7 @@ private fun HrTraceCard(state: RideUiState, lineColor: Color, modifier: Modifier
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(1.dp, AerionColors.CardBorder),
         colors = CardDefaults.cardColors(containerColor = AerionColors.Surface)
     ) {
         HrTraceChart(
@@ -375,12 +497,45 @@ fun HrTraceChart(
         val bandTop = yFor(targetHigh.toFloat())
         val bandBottom = yFor(targetLow.toFloat())
         drawRect(
-            color = AerionColors.TargetGreen.copy(alpha = 0.12f),
+            color = AerionColors.TargetGreen.copy(alpha = 0.09f),
             topLeft = Offset(0f, bandTop),
             size = Size(size.width, (bandBottom - bandTop).coerceAtLeast(0f))
         )
+        val dashEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f), 0f)
+        drawLine(
+            color = AerionColors.TargetGreen.copy(alpha = 0.30f),
+            start = Offset(0f, bandTop),
+            end = Offset(size.width, bandTop),
+            strokeWidth = 1.5f,
+            pathEffect = dashEffect
+        )
+        drawLine(
+            color = AerionColors.TargetGreen.copy(alpha = 0.30f),
+            start = Offset(0f, bandBottom),
+            end = Offset(size.width, bandBottom),
+            strokeWidth = 1.5f,
+            pathEffect = dashEffect
+        )
 
         if (samples.size >= 2) {
+            val fillPath = Path()
+            samples.forEachIndexed { idx, hr ->
+                val x = size.width * idx / (samples.size - 1)
+                val y = yFor(hr.toFloat())
+                if (idx == 0) fillPath.moveTo(x, y) else fillPath.lineTo(x, y)
+            }
+            fillPath.lineTo(size.width, size.height)
+            fillPath.lineTo(0f, size.height)
+            fillPath.close()
+            drawPath(
+                path = fillPath,
+                brush = Brush.verticalGradient(
+                    colors = listOf(lineColor.copy(alpha = 0.16f), Color.Transparent),
+                    startY = 0f,
+                    endY = size.height
+                )
+            )
+
             for (idx in 0 until samples.size - 1) {
                 val hr1 = samples[idx]
                 val hr2 = samples[idx + 1]
@@ -401,6 +556,12 @@ fun HrTraceChart(
                     cap = StrokeCap.Round
                 )
             }
+
+            // Glowing live head dot on latest reading
+            val lastY = yFor(samples.last().toFloat())
+            val head = Offset(size.width, lastY)
+            drawCircle(color = lineColor.copy(alpha = 0.28f), radius = 11f, center = head)
+            drawCircle(color = lineColor, radius = 5f, center = head)
         }
     }
 }

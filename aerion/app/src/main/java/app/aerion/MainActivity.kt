@@ -12,13 +12,26 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DirectionsBike
+import androidx.compose.material.icons.automirrored.outlined.DirectionsBike
+import androidx.compose.material.icons.automirrored.outlined.ShowChart
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.ShowChart
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -29,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -41,10 +55,14 @@ import androidx.core.content.ContextCompat
 import app.aerion.ble.WatchConnectionState
 import app.aerion.ble.XiaomiBleClient
 import app.aerion.data.AerionDatabase
+import app.aerion.data.BikeTelemetryEstimator
 import app.aerion.data.CyclingSession
+import app.aerion.data.GpxParser
 import app.aerion.data.HrSample
 import app.aerion.data.RideAnalytics
+import app.aerion.data.VirtualJourney
 import app.aerion.data.ZoneAlertController
+import java.io.File
 import app.aerion.ui.history.HistoryScreen
 import app.aerion.ui.ride.RideScreen
 import app.aerion.ui.ride.RideUiState
@@ -60,9 +78,9 @@ import java.util.Date
 import java.util.Locale
 
 private enum class AerionTab(val label: String, val icon: ImageVector) {
-    RIDE("Ride", Icons.Outlined.DirectionsBike),
+    RIDE("Ride", Icons.AutoMirrored.Outlined.DirectionsBike),
     TODAY("Today", Icons.Outlined.Today),
-    TRENDS("Trends", Icons.Outlined.ShowChart),
+    TRENDS("Trends", Icons.AutoMirrored.Outlined.ShowChart),
     HISTORY("History", Icons.Outlined.History),
     SETTINGS("Settings", Icons.Outlined.Settings)
 }
@@ -73,6 +91,28 @@ class MainActivity : ComponentActivity() {
     private lateinit var db: AerionDatabase
     private lateinit var alertController: ZoneAlertController
     private val prefs by lazy { getSharedPreferences("aerion_prefs", Context.MODE_PRIVATE) }
+
+    private var onGpxLoaded: ((VirtualJourney) -> Unit)? = null
+
+    private val gpxPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        uri ?: return@registerForActivityResult
+        try {
+            val xml = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: return@registerForActivityResult
+            val parsed = GpxParser.parse(xml)
+            if (parsed != null) {
+                File(filesDir, "route.gpx").writeText(xml)
+                prefs.edit().putFloat(KEY_JOURNEY_KM, 0f).apply()
+                onGpxLoaded?.invoke(parsed)
+                Toast.makeText(this, "Loaded ${parsed.name} (%.1f km)".format(parsed.totalKm), Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, "Could not parse GPX file", Toast.LENGTH_SHORT).show()
+            }
+        } catch (e: Exception) {
+            Toast.makeText(this, "GPX import failed: ${e.message}", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -94,10 +134,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             AerionTheme {
                 val connState by bleClient.connectionState.collectAsState()
+                val isLiveStreaming by bleClient.isRealtimeStreaming.collectAsState()
                 val statusMessage by bleClient.statusMessage.collectAsState()
                 val liveStats by bleClient.liveStats.collectAsState()
 
                 var activeTab by remember { mutableStateOf(AerionTab.RIDE) }
+                var liveStreamWanted by remember { mutableStateOf(true) }
                 var settings by remember { mutableStateOf(loadSettings()) }
                 var sessions by remember { mutableStateOf(db.getAllSessions()) }
                 val todayIso = remember { SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()) }
@@ -112,6 +154,18 @@ class MainActivity : ComponentActivity() {
                 var timeAboveSeconds by remember { mutableIntStateOf(0) }
                 val liveSamples = remember { mutableStateListOf<HrSample>() }
                 val previewHrHistory = remember { mutableStateListOf<Int>() }
+                var baseJourney by remember { mutableStateOf(loadSavedOrDemoJourney()) }
+                var journeyCompletedKm by remember { mutableDoubleStateOf(prefs.getFloat(KEY_JOURNEY_KM, 0f).toDouble()) }
+                var resistanceLevel by remember { mutableIntStateOf(prefs.getInt(KEY_RESISTANCE_LV, 3)) }
+                var navBarPeeked by remember { mutableStateOf(false) }
+
+                onGpxLoaded = { imported ->
+                    baseJourney = imported
+                    journeyCompletedKm = 0.0
+                }
+                val estimatedSpeedKmh = BikeTelemetryEstimator.estimateSpeedKmh(resistanceLevel, cadenceRpm = null)
+                val estimatedWatts = BikeTelemetryEstimator.estimateWatts(resistanceLevel, cadenceRpm = null)
+                val showNavBar = !(activeTab == AerionTab.RIDE && isRunning) || navBarPeeked
 
                 // 60s HR Recovery tracking after finish
                 var hrrCountdown by remember { mutableStateOf<Int?>(null) }
@@ -134,6 +188,17 @@ class MainActivity : ComponentActivity() {
                         }
                         requestBlePermissionsAndConnect()
                         delay(4000L)
+                    }
+                }
+
+                // Auto-start 1s live HR on Ride tab (or active ride); auto-stop elsewhere to save watch battery
+                LaunchedEffect(connState, activeTab, isRunning, liveStreamWanted) {
+                    if (connState != WatchConnectionState.CONNECTED) return@LaunchedEffect
+                    val shouldStream = liveStreamWanted && (activeTab == AerionTab.RIDE || isRunning)
+                    if (shouldStream) {
+                        bleClient.startRealtimeStats()
+                    } else {
+                        bleClient.stopRealtimeStats()
                     }
                 }
 
@@ -161,6 +226,8 @@ class MainActivity : ComponentActivity() {
                     while (true) {
                         delay(1000L)
                         elapsedSeconds++
+                        journeyCompletedKm = (journeyCompletedKm + (estimatedSpeedKmh / 3600.0))
+                            .coerceAtMost(baseJourney.totalKm)
                         val hr = currentHr
                         if (hr != null) {
                             when {
@@ -188,21 +255,52 @@ class MainActivity : ComponentActivity() {
                 Scaffold(
                     containerColor = AerionColors.Background,
                     bottomBar = {
-                        NavigationBar(containerColor = AerionColors.Surface) {
-                            AerionTab.entries.forEach { tab ->
-                                NavigationBarItem(
-                                    selected = activeTab == tab,
-                                    onClick = { activeTab = tab },
-                                    icon = { Icon(tab.icon, contentDescription = tab.label) },
-                                    label = { Text(tab.label) },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = AerionColors.TargetGreen,
-                                        selectedTextColor = AerionColors.TargetGreen,
-                                        unselectedIconColor = AerionColors.TextMuted,
-                                        unselectedTextColor = AerionColors.TextMuted,
-                                        indicatorColor = AerionColors.TargetGreen.copy(alpha = 0.14f)
-                                    )
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(AerionColors.Background)
+                                .pointerInput(activeTab, isRunning) {
+                                    detectVerticalDragGestures { _, dragAmount ->
+                                        if (activeTab == AerionTab.RIDE && isRunning) {
+                                            if (dragAmount < -12f) navBarPeeked = true
+                                            if (dragAmount > 12f) navBarPeeked = false
+                                        }
+                                    }
+                                },
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            if (activeTab == AerionTab.RIDE && isRunning) {
+                                Box(
+                                    modifier = Modifier
+                                        .clickable { navBarPeeked = !navBarPeeked }
+                                        .padding(vertical = 8.dp)
+                                        .width(48.dp)
+                                        .height(4.dp)
+                                        .clip(RoundedCornerShape(2.dp))
+                                        .background(AerionColors.TextMuted.copy(alpha = 0.45f))
                                 )
+                            }
+                            AnimatedVisibility(visible = showNavBar) {
+                                NavigationBar(containerColor = AerionColors.Surface) {
+                                    AerionTab.entries.forEach { tab ->
+                                        NavigationBarItem(
+                                            selected = activeTab == tab,
+                                            onClick = {
+                                                activeTab = tab
+                                                if (tab != AerionTab.RIDE) navBarPeeked = false
+                                            },
+                                            icon = { Icon(tab.icon, contentDescription = tab.label) },
+                                            label = { Text(tab.label) },
+                                            colors = NavigationBarItemDefaults.colors(
+                                                selectedIconColor = AerionColors.TargetGreen,
+                                                selectedTextColor = AerionColors.TargetGreen,
+                                                unselectedIconColor = AerionColors.TextMuted,
+                                                unselectedTextColor = AerionColors.TextMuted,
+                                                indicatorColor = AerionColors.TargetGreen.copy(alpha = 0.14f)
+                                            )
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -223,11 +321,16 @@ class MainActivity : ComponentActivity() {
                                         timeAboveSeconds = timeAboveSeconds,
                                         avgHeartRate = avgHr,
                                         isConnected = connState == WatchConnectionState.CONNECTED,
+                                        isLiveStreaming = isLiveStreaming,
                                         statusText = statusMessage.uppercase(),
                                         isRunning = isRunning,
                                         hrrCountdownSeconds = hrrCountdown,
                                         hrrDropBpm = hrrDropBpm,
-                                        hrHistory = recentBpms.takeLast(120)
+                                        hrHistory = recentBpms.takeLast(120),
+                                        journey = baseJourney.copy(completedKm = journeyCompletedKm),
+                                        resistanceLevel = resistanceLevel,
+                                        estimatedWatts = estimatedWatts,
+                                        estimatedSpeedKmh = estimatedSpeedKmh
                                     ),
                                     onTogglePause = {
                                         if (connState != WatchConnectionState.CONNECTED && !isRunning) {
@@ -264,6 +367,7 @@ class MainActivity : ComponentActivity() {
                                                 samples = liveSamples.toList()
                                             )
                                             db.saveSession(finished)
+                                            prefs.edit().putFloat(KEY_JOURNEY_KM, journeyCompletedKm.toFloat()).apply()
                                             sessions = db.getAllSessions()
                                             hrrStartBpm = currentHr ?: bpms.last()
                                             hrrDropBpm = 0
@@ -280,6 +384,12 @@ class MainActivity : ComponentActivity() {
                                         alertController.reset()
                                     },
                                     onConnectionClick = { activeTab = AerionTab.SETTINGS },
+                                    onToggleLiveStream = { liveStreamWanted = !liveStreamWanted },
+                                    onResistanceChange = { newLv ->
+                                        resistanceLevel = newLv
+                                        prefs.edit().putInt(KEY_RESISTANCE_LV, newLv).apply()
+                                    },
+                                    onImportGpx = { gpxPickerLauncher.launch(arrayOf("*/*")) },
                                     onDismissHrr = { hrrCountdown = null }
                                 )
                             }
@@ -315,6 +425,8 @@ class MainActivity : ComponentActivity() {
                                 settings = settings,
                                 isConnected = connState == WatchConnectionState.CONNECTED,
                                 statusMessage = statusMessage,
+                                currentRouteName = baseJourney.name,
+                                currentRouteKm = baseJourney.totalKm,
                                 onSaveAndConnect = { updated ->
                                     saveSettings(updated)
                                     settings = updated
@@ -324,6 +436,7 @@ class MainActivity : ComponentActivity() {
                                     bleClient.stopRealtimeStats()
                                     bleClient.disconnect()
                                 },
+                                onImportGpx = { gpxPickerLauncher.launch(arrayOf("*/*")) },
                                 onPushWatchAlerts = { low, high ->
                                     bleClient.setHeartRateAlerts(enabled = true, highBpm = high, lowBpm = low)
                                     Toast.makeText(this@MainActivity, "Sent $low–$high bpm buzz alert to watch", Toast.LENGTH_SHORT).show()
@@ -334,6 +447,15 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun loadSavedOrDemoJourney(): VirtualJourney {
+        val file = File(filesDir, "route.gpx")
+        if (file.exists()) {
+            val parsed = runCatching { GpxParser.parse(file.readText()) }.getOrNull()
+            if (parsed != null) return parsed
+        }
+        return GpxParser.sampleJourney()
     }
 
     private fun shareCsv(session: CyclingSession) {
@@ -406,6 +528,8 @@ class MainActivity : ComponentActivity() {
         private const val KEY_SOUND = "sound_alerts"
         private const val KEY_HAPTIC = "haptic_alerts"
         private const val KEY_WEEKLY_GOAL = "weekly_goal_min"
+        private const val KEY_JOURNEY_KM = "journey_completed_km"
+        private const val KEY_RESISTANCE_LV = "resistance_level"
         private const val DEFAULT_MAC = ""
     }
 }

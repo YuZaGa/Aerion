@@ -6,11 +6,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 object AerionColors {
-    val Background = Color(0xFF0B0D10)
-    val Surface = Color(0xFF151920)
-    val SurfaceElevated = Color(0xFF1D222C)
+    val Background = Color(0xFF090C10)
+    val Surface = Color(0xFF13171F)
+    val SurfaceElevated = Color(0xFF1B212C)
+    val CardBorder = Color(0xFF212836)
     val TextPrimary = Color(0xFFF3F6FA)
-    val TextMuted = Color(0xFF8C96A8)
+    val TextMuted = Color(0xFF8A94A6)
 
     val TargetGreen = Color(0xFF34D399)
     val BelowSky = Color(0xFF38BDF8)
@@ -26,6 +27,7 @@ private val AerionDarkColorScheme = darkColorScheme(
     background = AerionColors.Background,
     surface = AerionColors.Surface,
     surfaceVariant = AerionColors.SurfaceElevated,
+    outline = AerionColors.CardBorder,
     onPrimary = AerionColors.Background,
     onBackground = AerionColors.TextPrimary,
     onSurface = AerionColors.TextPrimary,
