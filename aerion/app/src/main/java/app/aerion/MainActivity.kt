@@ -2,43 +2,76 @@ package app.aerion
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DirectionsBike
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.ShowChart
+import androidx.compose.material.icons.outlined.Today
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.core.content.ContextCompat
 import app.aerion.ble.WatchConnectionState
 import app.aerion.ble.XiaomiBleClient
+import app.aerion.data.AerionDatabase
+import app.aerion.data.CyclingSession
+import app.aerion.data.HrSample
+import app.aerion.data.RideAnalytics
+import app.aerion.data.ZoneAlertController
+import app.aerion.ui.history.HistoryScreen
 import app.aerion.ui.ride.RideScreen
 import app.aerion.ui.ride.RideUiState
+import app.aerion.ui.settings.AerionSettings
+import app.aerion.ui.settings.SettingsScreen
+import app.aerion.ui.theme.AerionColors
 import app.aerion.ui.theme.AerionTheme
+import app.aerion.ui.today.TodayScreen
+import app.aerion.ui.trends.TrendsScreen
 import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+private enum class AerionTab(val label: String, val icon: ImageVector) {
+    RIDE("Ride", Icons.Outlined.DirectionsBike),
+    TODAY("Today", Icons.Outlined.Today),
+    TRENDS("Trends", Icons.Outlined.ShowChart),
+    HISTORY("History", Icons.Outlined.History),
+    SETTINGS("Settings", Icons.Outlined.Settings)
+}
 
 class MainActivity : ComponentActivity() {
 
     private lateinit var bleClient: XiaomiBleClient
+    private lateinit var db: AerionDatabase
+    private lateinit var alertController: ZoneAlertController
     private val prefs by lazy { getSharedPreferences("aerion_prefs", Context.MODE_PRIVATE) }
 
     private val permissionLauncher = registerForActivityResult(
@@ -53,7 +86,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         enableEdgeToEdge()
+
         bleClient = XiaomiBleClient(this)
+        db = AerionDatabase(this)
+        alertController = ZoneAlertController(this)
 
         setContent {
             AerionTheme {
@@ -61,119 +97,253 @@ class MainActivity : ComponentActivity() {
                 val statusMessage by bleClient.statusMessage.collectAsState()
                 val liveStats by bleClient.liveStats.collectAsState()
 
-                var showConfigDialog by remember { mutableStateOf(false) }
-                var macInput by remember { mutableStateOf(prefs.getString(KEY_MAC, DEFAULT_MAC) ?: DEFAULT_MAC) }
-                var authKeyInput by remember { mutableStateOf(prefs.getString(KEY_AUTH, "") ?: "") }
+                var activeTab by remember { mutableStateOf(AerionTab.RIDE) }
+                var settings by remember { mutableStateOf(loadSettings()) }
+                var sessions by remember { mutableStateOf(db.getAllSessions()) }
+                val todayIso = remember { SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()) }
+                var todayCheckIn by remember { mutableStateOf(db.getCheckIn(todayIso)) }
 
+                // Live Ride session state
                 var isRunning by remember { mutableStateOf(false) }
+                var sessionStartedAtMs by remember { mutableLongStateOf(0L) }
                 var elapsedSeconds by remember { mutableIntStateOf(0) }
+                var timeBelowSeconds by remember { mutableIntStateOf(0) }
                 var timeInTargetSeconds by remember { mutableIntStateOf(0) }
-                val hrHistory = remember { mutableStateListOf<Int>() }
-                val targetLow = 120
-                val targetHigh = 140
+                var timeAboveSeconds by remember { mutableIntStateOf(0) }
+                val liveSamples = remember { mutableStateListOf<HrSample>() }
+
+                // 60s HR Recovery tracking after finish
+                var hrrCountdown by remember { mutableStateOf<Int?>(null) }
+                var hrrStartBpm by remember { mutableIntStateOf(0) }
+                var hrrDropBpm by remember { mutableStateOf<Int?>(null) }
 
                 val currentHr = liveStats?.heartRate?.takeIf { it > 0 }
+                val recentBpms = liveSamples.map { it.bpm }
+                val smoothedHr = RideAnalytics.smoothedBpm(recentBpms, window = 5) ?: currentHr
 
-                // Track live HR points as they arrive
+                // Record live 1s HR samples & fire zone alerts when running
                 LaunchedEffect(liveStats?.timestampMs) {
-                    val hr = liveStats?.heartRate ?: return@LaunchedEffect
-                    if (hr > 0) {
-                        hrHistory.add(hr)
-                        if (hrHistory.size > 120) hrHistory.removeAt(0)
+                    val stats = liveStats ?: return@LaunchedEffect
+                    if (stats.heartRate <= 0) return@LaunchedEffect
+                    if (isRunning) {
+                        liveSamples.add(HrSample(stats.timestampMs, stats.heartRate, stats.steps))
+                        alertController.onHeartRate(
+                            bpm = stats.heartRate,
+                            targetLow = settings.targetLow,
+                            targetHigh = settings.targetHigh,
+                            soundEnabled = settings.soundAlerts,
+                            hapticEnabled = settings.hapticAlerts
+                        )
                     }
                 }
 
-                // 1-second workout timer
-                LaunchedEffect(isRunning, currentHr) {
+                // 1-second session timer
+                LaunchedEffect(isRunning) {
                     if (!isRunning) return@LaunchedEffect
                     while (true) {
                         delay(1000L)
                         elapsedSeconds++
                         val hr = currentHr
-                        if (hr != null && hr in targetLow..targetHigh) {
-                            timeInTargetSeconds++
+                        if (hr != null) {
+                            when {
+                                hr < settings.targetLow -> timeBelowSeconds++
+                                hr <= settings.targetHigh -> timeInTargetSeconds++
+                                else -> timeAboveSeconds++
+                            }
                         }
                     }
                 }
 
-                val avgHr = if (hrHistory.isNotEmpty()) hrHistory.average().toInt() else null
-
-                RideScreen(
-                    state = RideUiState(
-                        heartRate = currentHr,
-                        targetLow = targetLow,
-                        targetHigh = targetHigh,
-                        elapsedSeconds = elapsedSeconds,
-                        timeInTargetSeconds = timeInTargetSeconds,
-                        avgHeartRate = avgHr,
-                        isConnected = connState == WatchConnectionState.CONNECTED,
-                        statusText = statusMessage.uppercase(),
-                        isRunning = isRunning,
-                        hrHistory = hrHistory.toList()
-                    ),
-                    onTogglePause = {
-                        if (connState != WatchConnectionState.CONNECTED && !isRunning) {
-                            if (authKeyInput.isBlank()) {
-                                showConfigDialog = true
-                            } else {
-                                requestBlePermissionsAndConnect()
-                            }
+                // 60s HR Recovery countdown after finish
+                LaunchedEffect(hrrCountdown) {
+                    val count = hrrCountdown ?: return@LaunchedEffect
+                    if (count > 0) {
+                        delay(1000L)
+                        val hr = currentHr
+                        if (hr != null && hrrStartBpm > 0) {
+                            hrrDropBpm = (hrrStartBpm - hr).coerceAtLeast(0)
                         }
-                        isRunning = !isRunning
-                    },
-                    onFinish = {
-                        isRunning = false
-                        elapsedSeconds = 0
-                        timeInTargetSeconds = 0
-                        hrHistory.clear()
-                    },
-                    onConnectionClick = { showConfigDialog = true }
-                )
+                        hrrCountdown = count - 1
+                    }
+                }
 
-                if (showConfigDialog) {
-                    AlertDialog(
-                        onDismissRequest = { showConfigDialog = false },
-                        title = { Text("Watch Connection") },
-                        text = {
-                            Column {
-                                OutlinedTextField(
-                                    value = macInput,
-                                    onValueChange = { macInput = it },
-                                    label = { Text("Watch MAC") },
-                                    singleLine = true,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                OutlinedTextField(
-                                    value = authKeyInput,
-                                    onValueChange = { authKeyInput = it },
-                                    label = { Text("Auth Key (0x...)") },
-                                    singleLine = true,
-                                    modifier = Modifier.fillMaxWidth()
+                Scaffold(
+                    containerColor = AerionColors.Background,
+                    bottomBar = {
+                        NavigationBar(containerColor = AerionColors.Surface) {
+                            AerionTab.entries.forEach { tab ->
+                                NavigationBarItem(
+                                    selected = activeTab == tab,
+                                    onClick = { activeTab = tab },
+                                    icon = { Icon(tab.icon, contentDescription = tab.label) },
+                                    label = { Text(tab.label) },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = AerionColors.TargetGreen,
+                                        selectedTextColor = AerionColors.TargetGreen,
+                                        unselectedIconColor = AerionColors.TextMuted,
+                                        unselectedTextColor = AerionColors.TextMuted,
+                                        indicatorColor = AerionColors.TargetGreen.copy(alpha = 0.14f)
+                                    )
                                 )
                             }
-                        },
-                        confirmButton = {
-                            TextButton(onClick = {
-                                prefs.edit()
-                                    .putString(KEY_MAC, macInput.trim())
-                                    .putString(KEY_AUTH, authKeyInput.trim())
-                                    .apply()
-                                showConfigDialog = false
-                                requestBlePermissionsAndConnect()
-                            }) {
-                                Text("Connect")
-                            }
-                        },
-                        dismissButton = {
-                            TextButton(onClick = { showConfigDialog = false }) {
-                                Text("Cancel")
-                            }
                         }
-                    )
+                    }
+                ) { paddingValues ->
+                    Box(modifier = Modifier.padding(paddingValues)) {
+                        when (activeTab) {
+                            AerionTab.RIDE -> {
+                                val avgHr = if (recentBpms.isNotEmpty()) recentBpms.average().toInt() else null
+                                RideScreen(
+                                    state = RideUiState(
+                                        heartRate = currentHr,
+                                        smoothedHr = smoothedHr,
+                                        targetLow = settings.targetLow,
+                                        targetHigh = settings.targetHigh,
+                                        elapsedSeconds = elapsedSeconds,
+                                        timeBelowSeconds = timeBelowSeconds,
+                                        timeInTargetSeconds = timeInTargetSeconds,
+                                        timeAboveSeconds = timeAboveSeconds,
+                                        avgHeartRate = avgHr,
+                                        isConnected = connState == WatchConnectionState.CONNECTED,
+                                        statusText = statusMessage.uppercase(),
+                                        isRunning = isRunning,
+                                        hrrCountdownSeconds = hrrCountdown,
+                                        hrrDropBpm = hrrDropBpm,
+                                        hrHistory = recentBpms.takeLast(120)
+                                    ),
+                                    onTogglePause = {
+                                        if (connState != WatchConnectionState.CONNECTED && !isRunning) {
+                                            if (settings.authKey.isBlank()) {
+                                                activeTab = AerionTab.SETTINGS
+                                                return@RideScreen
+                                            }
+                                            requestBlePermissionsAndConnect()
+                                        }
+                                        if (!isRunning && sessionStartedAtMs == 0L) {
+                                            sessionStartedAtMs = System.currentTimeMillis()
+                                        }
+                                        isRunning = !isRunning
+                                    },
+                                    onFinish = {
+                                        if (elapsedSeconds >= 5 && liveSamples.isNotEmpty()) {
+                                            val bpms = liveSamples.map { it.bpm }
+                                            val finished = CyclingSession(
+                                                startedAtMs = if (sessionStartedAtMs > 0L) sessionStartedAtMs else System.currentTimeMillis(),
+                                                endedAtMs = System.currentTimeMillis(),
+                                                durationSeconds = elapsedSeconds,
+                                                targetLow = settings.targetLow,
+                                                targetHigh = settings.targetHigh,
+                                                timeBelowSeconds = timeBelowSeconds,
+                                                timeInTargetSeconds = timeInTargetSeconds,
+                                                timeAboveSeconds = timeAboveSeconds,
+                                                avgHr = bpms.average().toInt(),
+                                                minHr = bpms.minOrNull() ?: 0,
+                                                maxHr = bpms.maxOrNull() ?: 0,
+                                                cardiacDriftPercent = RideAnalytics.computeCardiacDriftPercent(bpms),
+                                                trimp = RideAnalytics.computeEstimatedTrimp(
+                                                    timeBelowSeconds, timeInTargetSeconds, timeAboveSeconds
+                                                ),
+                                                samples = liveSamples.toList()
+                                            )
+                                            db.saveSession(finished)
+                                            sessions = db.getAllSessions()
+                                            hrrStartBpm = currentHr ?: bpms.last()
+                                            hrrDropBpm = 0
+                                            hrrCountdown = 60
+                                            Toast.makeText(this@MainActivity, "Ride saved locally", Toast.LENGTH_SHORT).show()
+                                        }
+                                        isRunning = false
+                                        sessionStartedAtMs = 0L
+                                        elapsedSeconds = 0
+                                        timeBelowSeconds = 0
+                                        timeInTargetSeconds = 0
+                                        timeAboveSeconds = 0
+                                        liveSamples.clear()
+                                        alertController.reset()
+                                    },
+                                    onConnectionClick = { activeTab = AerionTab.SETTINGS },
+                                    onDismissHrr = { hrrCountdown = null }
+                                )
+                            }
+
+                            AerionTab.TODAY -> TodayScreen(
+                                sessions = sessions,
+                                weeklyGoalMinutes = settings.weeklyGoalMinutes,
+                                todayCheckIn = todayCheckIn,
+                                onSaveCheckIn = {
+                                    db.saveCheckIn(it)
+                                    todayCheckIn = it
+                                },
+                                onStartRide = { activeTab = AerionTab.RIDE }
+                            )
+
+                            AerionTab.TRENDS -> TrendsScreen(sessions = sessions)
+
+                            AerionTab.HISTORY -> HistoryScreen(
+                                sessions = sessions,
+                                loadSamples = { db.getSamplesForSession(it) },
+                                onExportCsv = { shareCsv(it) },
+                                onUpdateNotes = { id, rpe, talk, notes ->
+                                    db.updateSessionNotes(id, rpe, talk, notes)
+                                    sessions = db.getAllSessions()
+                                },
+                                onDeleteSession = { id ->
+                                    db.deleteSession(id)
+                                    sessions = db.getAllSessions()
+                                }
+                            )
+
+                            AerionTab.SETTINGS -> SettingsScreen(
+                                settings = settings,
+                                isConnected = connState == WatchConnectionState.CONNECTED,
+                                statusMessage = statusMessage,
+                                onSaveAndConnect = { updated ->
+                                    saveSettings(updated)
+                                    settings = updated
+                                    requestBlePermissionsAndConnect()
+                                },
+                                onPushWatchAlerts = { low, high ->
+                                    bleClient.setHeartRateAlerts(enabled = true, highBpm = high, lowBpm = low)
+                                    Toast.makeText(this@MainActivity, "Sent $low–$high bpm buzz alert to watch", Toast.LENGTH_SHORT).show()
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }
+    }
+
+    private fun shareCsv(session: CyclingSession) {
+        val csv = RideAnalytics.sessionToCsv(session)
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(Intent.EXTRA_SUBJECT, "Aerion Ride CSV")
+            putExtra(Intent.EXTRA_TEXT, csv)
+        }
+        startActivity(Intent.createChooser(intent, "Export Ride CSV"))
+    }
+
+    private fun loadSettings(): AerionSettings = AerionSettings(
+        watchMac = prefs.getString(KEY_MAC, DEFAULT_MAC) ?: DEFAULT_MAC,
+        authKey = prefs.getString(KEY_AUTH, "") ?: "",
+        targetLow = prefs.getInt(KEY_TARGET_LOW, 120),
+        targetHigh = prefs.getInt(KEY_TARGET_HIGH, 140),
+        soundAlerts = prefs.getBoolean(KEY_SOUND, false),
+        hapticAlerts = prefs.getBoolean(KEY_HAPTIC, true),
+        weeklyGoalMinutes = prefs.getInt(KEY_WEEKLY_GOAL, 150)
+    )
+
+    private fun saveSettings(s: AerionSettings) {
+        prefs.edit()
+            .putString(KEY_MAC, s.watchMac)
+            .putString(KEY_AUTH, s.authKey)
+            .putInt(KEY_TARGET_LOW, s.targetLow)
+            .putInt(KEY_TARGET_HIGH, s.targetHigh)
+            .putBoolean(KEY_SOUND, s.soundAlerts)
+            .putBoolean(KEY_HAPTIC, s.hapticAlerts)
+            .putInt(KEY_WEEKLY_GOAL, s.weeklyGoalMinutes)
+            .apply()
     }
 
     private fun requestBlePermissionsAndConnect() {
@@ -209,6 +379,11 @@ class MainActivity : ComponentActivity() {
     companion object {
         private const val KEY_MAC = "watch_mac"
         private const val KEY_AUTH = "watch_auth_key"
+        private const val KEY_TARGET_LOW = "target_low"
+        private const val KEY_TARGET_HIGH = "target_high"
+        private const val KEY_SOUND = "sound_alerts"
+        private const val KEY_HAPTIC = "haptic_alerts"
+        private const val KEY_WEEKLY_GOAL = "weekly_goal_min"
         private const val DEFAULT_MAC = ""
     }
 }

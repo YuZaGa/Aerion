@@ -108,6 +108,34 @@ class XiaomiBleClient(private val context: Context) {
         sendCommand(cmd)
     }
 
+    /**
+     * Programs high/low heart-rate vibration alerts directly on the Redmi Watch 2 Lite.
+     */
+    fun setHeartRateAlerts(enabled: Boolean, highBpm: Int, lowBpm: Int) {
+        val heartRate = nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.HeartRate.newBuilder()
+            .setInterval(1)
+            .setDisabled(false)
+            .setAlarmHighEnabled(enabled && highBpm > 0)
+            .setAlarmHighThreshold(highBpm)
+            .setHeartRateAlarmLow(
+                nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.HeartRateAlarmLow.newBuilder()
+                    .setAlarmLowEnabled(enabled && lowBpm > 0)
+                    .setAlarmLowThreshold(lowBpm)
+                    .build()
+            )
+            .build()
+        val cmd = XiaomiProto.Command.newBuilder()
+            .setType(HEALTH_COMMAND_TYPE)
+            .setSubtype(CMD_CONFIG_HEART_RATE_SET)
+            .setHealth(
+                nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.Health.newBuilder()
+                    .setHeartRate(heartRate)
+                    .build()
+            )
+            .build()
+        sendCommand(cmd)
+    }
+
     fun disconnect() {
         gattQueue.clear()
         gattBusy = false
@@ -386,6 +414,7 @@ class XiaomiBleClient(private val context: Context) {
     companion object {
         private const val TAG = "XiaomiBleClient"
         const val HEALTH_COMMAND_TYPE = 8
+        const val CMD_CONFIG_HEART_RATE_SET = 11
         const val CMD_REALTIME_STATS_START = 45
         const val CMD_REALTIME_STATS_STOP = 46
         const val CMD_REALTIME_STATS_EVENT = 47
