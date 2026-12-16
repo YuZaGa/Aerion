@@ -1,6 +1,10 @@
 # Upstream Gadgetbridge reference clone (tracked separately on branch baseline-live-hr)
 Gadgetbridge/
 
+# Local working notes (not published)
+*.md
+!README.md
+
 # Local logs and captures
 *.log
 logs/
