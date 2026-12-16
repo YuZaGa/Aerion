@@ -12,7 +12,9 @@ data class VirtualJourney(
     val name: String,
     val points: List<RoutePoint>,
     val totalKm: Double,
-    val completedKm: Double = 0.0
+    val completedKm: Double = 0.0,
+    /** False for GPX files that do not contain elevation data. */
+    val hasElevation: Boolean = false
 ) {
     val remainingKm: Double
         get() = (totalKm - completedKm).coerceAtLeast(0.0)
@@ -51,8 +53,11 @@ object BikeTelemetryEstimator {
     /** Estimated kcal burned from average watts & duration (assuming ~24% human cycling efficiency). */
     fun estimateKcal(avgWatts: Int, durationSeconds: Int): Int {
         if (avgWatts <= 0 || durationSeconds <= 0) return 0
-        // Mechanical kJ ≈ kcal burned at ~24% gross efficiency (kJ / 4.184 / 0.24 ≈ kJ * 1.0)
-        return ((avgWatts * durationSeconds) / 1000.0).toInt()
+        // Mechanical kJ ≈ kcal burned at ~24% gross efficiency (kJ / 4.184 / 0.24 ≈ kJ * 1.0).
+        // Multiply in Long so long sessions cannot overflow Int math.
+        return ((avgWatts.toLong() * durationSeconds.toLong()) / 1000.0)
+            .coerceIn(0.0, Int.MAX_VALUE.toDouble())
+            .toInt()
     }
 
     /**

@@ -10,6 +10,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -34,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -46,6 +49,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.aerion.data.RideAnalytics
@@ -67,9 +71,15 @@ data class RideUiState(
     val cardiacDriftPercent: Float? = null,
     val isConnected: Boolean = false,
     val isLiveStreaming: Boolean = false,
+    /** Connected + streaming, but the watch is reporting 0 bpm (not worn / no signal). */
+    val isHrSignalMissing: Boolean = false,
     val watchBuzzEnabled: Boolean = false,
     val statusText: String = "DISCONNECTED",
     val isRunning: Boolean = false,
+    /** True between Start and Finish, including while paused. */
+    val hasActiveSession: Boolean = false,
+    /** True while waiting for the watch to connect before starting/resuming. */
+    val isStartPending: Boolean = false,
     val hrrCountdownSeconds: Int? = null,
     val hrrDropBpm: Int? = null,
     val hrHistory: List<Int> = emptyList(),
@@ -82,6 +92,7 @@ data class RideUiState(
     val estimatedKcal: Int = 0
 )
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RideScreen(
     state: RideUiState,
@@ -109,11 +120,20 @@ fun RideScreen(
         else -> AerionColors.AboveCoral
     }
     val zoneColor by animateColorAsState(targetColor, label = "zoneColor")
-    val zoneLabel = when {
+    val baseZoneLabel = when {
         displayHr == null -> "WAITING FOR WATCH"
         displayHr < state.targetLow -> "BELOW TARGET"
         displayHr <= state.targetHigh -> "IN TARGET RANGE"
         else -> "ABOVE TARGET"
+    }
+    val isPaused = state.hasActiveSession && !state.isRunning
+    val zoneLabel = when {
+        state.isStartPending -> "STARTING WHEN WATCH CONNECTS"
+        isPaused -> if (displayHr == null) "PAUSED · NO HR" else "PAUSED · $baseZoneLabel"
+        displayHr == null && state.isHrSignalMissing -> "NO HR SIGNAL · CHECK WATCH"
+        displayHr == null && state.isConnected && !state.isLiveStreaming -> "LIVE FEED OFF"
+        displayHr == null -> "WAITING FOR WATCH"
+        else -> baseZoneLabel
     }
 
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -132,6 +152,11 @@ fun RideScreen(
         }
         sliced to laps
     }
+    val allChartSeconds = if (state.hasActiveSession) {
+        maxOf(state.elapsedSeconds, state.hrHistory.size)
+    } else {
+        state.hrHistory.size
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -140,11 +165,12 @@ fun RideScreen(
                 .background(AerionColors.Background)
                 .padding(horizontal = 20.dp, vertical = 14.dp)
         ) {
-            // Header toolbar
-            Row(
+            // Header toolbar. FlowRow keeps every control reachable on phones without
+            // letting long connection messages push the action pills off-screen.
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 HeaderPill(
                     text = if (state.isConnected) "● ${state.statusText}" else "○ ${state.statusText}",
@@ -152,45 +178,43 @@ fun RideScreen(
                     bg = AerionColors.Surface,
                     onClick = onConnectionClick
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (state.journey != null) {
-                        HeaderPill(
-                            text = "MAP",
-                            color = AerionColors.BelowSky,
-                            bg = AerionColors.BelowSky.copy(alpha = 0.14f),
-                            onClick = onSwitchToMap
-                        )
-                    }
-                    if (state.isRunning) {
-                        HeaderPill(
-                            text = if (state.lapIndices.isEmpty()) "LAP" else "LAP ${state.lapIndices.size}",
-                            color = AerionColors.LoadAmber,
-                            bg = AerionColors.LoadAmber.copy(alpha = 0.14f),
-                            onClick = onAddLap
-                        )
-                    }
-                    if (state.isConnected) {
-                        HeaderPill(
-                            text = if (state.watchBuzzEnabled) "BUZZ ON" else "BUZZ",
-                            color = if (state.watchBuzzEnabled) AerionColors.SleepIndigo else AerionColors.TextMuted,
-                            bg = if (state.watchBuzzEnabled) AerionColors.SleepIndigo.copy(alpha = 0.16f) else AerionColors.Surface,
-                            onClick = onToggleWatchBuzz
-                        )
-                    }
+                if (state.journey != null) {
                     HeaderPill(
-                        text = if (isDimmed) "BRIGHT" else "DIM",
-                        color = if (isDimmed) AerionColors.LoadAmber else AerionColors.TextMuted,
-                        bg = AerionColors.Surface,
-                        onClick = { isDimmed = !isDimmed }
+                        text = "FULL MAP",
+                        color = AerionColors.BelowSky,
+                        bg = AerionColors.BelowSky.copy(alpha = 0.14f),
+                        onClick = onSwitchToMap
                     )
-                    if (state.isConnected) {
-                        HeaderPill(
-                            text = if (state.isLiveStreaming) "LIVE ON" else "LIVE OFF",
-                            color = if (state.isLiveStreaming) AerionColors.TargetGreen else AerionColors.TextMuted,
-                            bg = if (state.isLiveStreaming) AerionColors.TargetGreen.copy(alpha = 0.16f) else AerionColors.Surface,
-                            onClick = onToggleLiveStream
-                        )
-                    }
+                }
+                if (state.isRunning) {
+                    HeaderPill(
+                        text = if (state.lapIndices.isEmpty()) "LAP" else "LAP ${state.lapIndices.size}",
+                        color = AerionColors.LoadAmber,
+                        bg = AerionColors.LoadAmber.copy(alpha = 0.14f),
+                        onClick = onAddLap
+                    )
+                }
+                if (state.isConnected) {
+                    HeaderPill(
+                        text = if (state.watchBuzzEnabled) "BUZZ ON" else "BUZZ",
+                        color = if (state.watchBuzzEnabled) AerionColors.SleepIndigo else AerionColors.TextMuted,
+                        bg = if (state.watchBuzzEnabled) AerionColors.SleepIndigo.copy(alpha = 0.16f) else AerionColors.Surface,
+                        onClick = onToggleWatchBuzz
+                    )
+                }
+                HeaderPill(
+                    text = if (isDimmed) "BRIGHT" else "DIM",
+                    color = if (isDimmed) AerionColors.LoadAmber else AerionColors.TextMuted,
+                    bg = AerionColors.Surface,
+                    onClick = { isDimmed = !isDimmed }
+                )
+                if (state.isConnected) {
+                    HeaderPill(
+                        text = if (state.isLiveStreaming) "LIVE ON" else "LIVE OFF",
+                        color = if (state.isLiveStreaming) AerionColors.TargetGreen else AerionColors.TextMuted,
+                        bg = if (state.isLiveStreaming) AerionColors.TargetGreen.copy(alpha = 0.16f) else AerionColors.Surface,
+                        onClick = onToggleLiveStream
+                    )
                 }
             }
 
@@ -251,8 +275,14 @@ fun RideScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Spacer(modifier = Modifier.height(8.dp))
-                        HeroBpmBlock(displayHr, zoneColor, zoneLabel, state.targetLow, state.targetHigh)
-                        ActionButtonsRow(state.isRunning, onTogglePause, onFinish)
+                        HeroBpmBlock(displayHr, zoneColor, zoneLabel, state.targetLow, state.targetHigh, isPaused)
+                        ActionButtonsRow(
+                            isRunning = state.isRunning,
+                            hasActiveSession = state.hasActiveSession,
+                            isStartPending = state.isStartPending,
+                            onTogglePause = onTogglePause,
+                            onFinish = onFinish
+                        )
                     }
                     Column(
                         modifier = Modifier
@@ -276,6 +306,8 @@ fun RideScreen(
                             maxHr = state.maxHeartRate,
                             windowMode = chartWindowMode,
                             onWindowModeChange = { chartWindowMode = it },
+                            allSeconds = allChartSeconds,
+                            isPreview = !state.hasActiveSession,
                             lineColor = zoneColor,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -304,7 +336,7 @@ fun RideScreen(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    HeroBpmBlock(displayHr, zoneColor, zoneLabel, state.targetLow, state.targetHigh)
+                    HeroBpmBlock(displayHr, zoneColor, zoneLabel, state.targetLow, state.targetHigh, isPaused)
                     MetricsStrip(state)
                     ZoneBreakdownBlock(
                         state.timeBelowSeconds,
@@ -345,13 +377,21 @@ fun RideScreen(
                             maxHr = state.maxHeartRate,
                             windowMode = chartWindowMode,
                             onWindowModeChange = { chartWindowMode = it },
+                            allSeconds = allChartSeconds,
+                            isPreview = !state.hasActiveSession,
                             lineColor = zoneColor,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(200.dp)
                         )
                     }
-                    ActionButtonsRow(state.isRunning, onTogglePause, onFinish)
+                    ActionButtonsRow(
+                        isRunning = state.isRunning,
+                        hasActiveSession = state.hasActiveSession,
+                        isStartPending = state.isStartPending,
+                        onTogglePause = onTogglePause,
+                        onFinish = onFinish
+                    )
                     Spacer(modifier = Modifier.height(6.dp))
                 }
             }
@@ -383,7 +423,9 @@ private fun HeaderPill(text: String, color: Color, bg: Color, onClick: () -> Uni
             color = color,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
-            letterSpacing = 0.5.sp
+            letterSpacing = 0.5.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -394,8 +436,10 @@ private fun HeroBpmBlock(
     zoneColor: Color,
     zoneLabel: String,
     targetLow: Int,
-    targetHigh: Int
+    targetHigh: Int,
+    isPaused: Boolean = false
 ) {
+    val compact = LocalConfiguration.current.screenWidthDp < 520
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -405,18 +449,21 @@ private fun HeroBpmBlock(
                     radius = 400f
                 )
             )
-            .padding(vertical = 8.dp),
+            .padding(vertical = if (compact) 2.dp else 8.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .alpha(if (isPaused) 0.55f else 1f),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = displayHr?.toString() ?: "--",
                 color = zoneColor,
-                fontSize = 112.sp,
+                fontSize = if (compact) 84.sp else 112.sp,
                 fontWeight = FontWeight.Bold,
+                lineHeight = if (compact) 88.sp else 116.sp,
                 style = TextStyle(fontFeatureSettings = "tnum")
             )
             Text(
@@ -426,7 +473,7 @@ private fun HeroBpmBlock(
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 2.5.sp
             )
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(if (compact) 8.dp else 14.dp))
 
             // Horizontal Zone Gauge with live glowing position dot
             ZoneGaugeBar(
@@ -435,7 +482,7 @@ private fun HeroBpmBlock(
                 targetHigh = targetHigh,
                 dotColor = zoneColor,
                 modifier = Modifier
-                    .fillMaxWidth(0.76f)
+                    .fillMaxWidth(if (compact) 0.9f else 0.76f)
                     .height(18.dp)
             )
 
@@ -524,16 +571,37 @@ private fun ZoneGaugeBar(
 private fun MetricsStrip(state: RideUiState) {
     val totalZone = state.timeBelowSeconds + state.timeInTargetSeconds + state.timeAboveSeconds
     val pctTarget = if (totalZone > 0) "${(state.timeInTargetSeconds * 100) / totalZone}%" else null
+    val compact = LocalConfiguration.current.screenWidthDp < 520
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        MetricTile("SESSION", RideAnalytics.formatDuration(state.elapsedSeconds), null, Modifier.weight(1f))
-        MetricTile("IN TARGET", RideAnalytics.formatDuration(state.timeInTargetSeconds), pctTarget, Modifier.weight(1f))
-        MetricTile("AVG HR", state.avgHeartRate?.toString() ?: "--", null, Modifier.weight(1f))
-        MetricTile("KCAL*", state.estimatedKcal.toString(), null, Modifier.weight(0.85f))
-        MetricTile("DRIFT*", RideAnalytics.formatDrift(state.cardiacDriftPercent), null, Modifier.weight(0.85f))
+    if (compact) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                MetricTile("SESSION", RideAnalytics.formatDuration(state.elapsedSeconds), null, Modifier.weight(1f))
+                MetricTile("IN TARGET", RideAnalytics.formatDuration(state.timeInTargetSeconds), pctTarget, Modifier.weight(1f))
+                MetricTile("AVG HR", state.avgHeartRate?.toString() ?: "--", null, Modifier.weight(1f))
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                MetricTile("KCAL*", state.estimatedKcal.toString(), null, Modifier.weight(1f))
+                MetricTile("DRIFT*", RideAnalytics.formatDrift(state.cardiacDriftPercent), null, Modifier.weight(1f))
+            }
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            MetricTile("SESSION", RideAnalytics.formatDuration(state.elapsedSeconds), null, Modifier.weight(1f))
+            MetricTile("IN TARGET", RideAnalytics.formatDuration(state.timeInTargetSeconds), pctTarget, Modifier.weight(1f))
+            MetricTile("AVG HR", state.avgHeartRate?.toString() ?: "--", null, Modifier.weight(1f))
+            MetricTile("KCAL*", state.estimatedKcal.toString(), null, Modifier.weight(0.85f))
+            MetricTile("DRIFT*", RideAnalytics.formatDrift(state.cardiacDriftPercent), null, Modifier.weight(0.85f))
+        }
     }
 }
 
@@ -615,6 +683,8 @@ private fun HrTraceCard(
     maxHr: Int?,
     windowMode: Int,
     onWindowModeChange: (Int) -> Unit,
+    allSeconds: Int,
+    isPreview: Boolean = false,
     lineColor: Color,
     modifier: Modifier = Modifier
 ) {
@@ -636,8 +706,22 @@ private fun HrTraceCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("HR TRACE", color = AerionColors.TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
-                    if (minHr != null && maxHr != null) {
+                    Text(
+                        if (isPreview) "LIVE PREVIEW" else "HR TRACE",
+                        color = AerionColors.TextMuted,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.8.sp
+                    )
+                    if (isPreview) {
+                        Text(
+                            text = "NOT RECORDING",
+                            color = AerionColors.LoadAmber,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = 0.4.sp
+                        )
+                    } else if (minHr != null && maxHr != null) {
                         Text(
                             text = "MIN $minHr · PEAK $maxHr",
                             color = AerionColors.TextPrimary.copy(alpha = 0.72f),
@@ -656,9 +740,8 @@ private fun HrTraceCard(
                 ) {
                     listOf("1m", "5m", "ALL").forEachIndexed { idx, label ->
                         val selected = windowMode == idx
-                        val display = if (idx == 2 && samples.size >= 2) {
-                            val mins = samples.size / 60
-                            if (mins >= 1) "ALL (${mins}m)" else "ALL (${samples.size}s)"
+                        val display = if (idx == 2 && allSeconds > 0) {
+                            if (allSeconds >= 60) "ALL (${allSeconds / 60}m)" else "ALL (${allSeconds}s)"
                         } else {
                             label
                         }
@@ -837,13 +920,20 @@ private fun ToggleTab(label: String, selected: Boolean, onClick: () -> Unit, mod
 }
 
 @Composable
-private fun ActionButtonsRow(isRunning: Boolean, onTogglePause: () -> Unit, onFinish: () -> Unit) {
+private fun ActionButtonsRow(
+    isRunning: Boolean,
+    hasActiveSession: Boolean,
+    isStartPending: Boolean,
+    onTogglePause: () -> Unit,
+    onFinish: () -> Unit
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Button(
             onClick = onTogglePause,
+            enabled = !isStartPending,
             modifier = Modifier
                 .weight(1f)
                 .height(54.dp),
@@ -853,16 +943,28 @@ private fun ActionButtonsRow(isRunning: Boolean, onTogglePause: () -> Unit, onFi
                 contentColor = AerionColors.Background
             )
         ) {
-            Text(if (isRunning) "Pause" else "Start", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            val label = when {
+                isRunning -> "Pause"
+                isStartPending -> "Connecting…"
+                hasActiveSession -> "Resume"
+                else -> "Start"
+            }
+            Text(label, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         }
         OutlinedButton(
             onClick = onFinish,
+            enabled = hasActiveSession || isRunning,
             modifier = Modifier
                 .weight(1f)
                 .height(54.dp),
             shape = RoundedCornerShape(27.dp)
         ) {
-            Text("Finish", color = AerionColors.TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(
+                "Finish",
+                color = if (hasActiveSession || isRunning) AerionColors.TextPrimary else AerionColors.TextMuted,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold
+            )
         }
     }
 }

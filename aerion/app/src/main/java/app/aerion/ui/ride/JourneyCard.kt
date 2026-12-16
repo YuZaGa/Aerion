@@ -18,10 +18,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,8 +47,6 @@ fun JourneyCard(
     onImportGpx: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    var showMap by remember { mutableStateOf(false) }
-
     val currentPoint = journey.pointAt(journey.completedKm)
     val grade = currentPoint?.gradePercent ?: 0.0
     val gradeArrow = when {
@@ -108,16 +102,13 @@ fun JourneyCard(
                         Text("+ GPX", color = AerionColors.TargetGreen, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                 }
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(AerionColors.SurfaceElevated)
-                        .padding(2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    MiniToggle("ELEV", !showMap) { showMap = false }
-                    MiniToggle("MAP", showMap) { showMap = true }
-                }
+                Text(
+                    text = "ELEVATION",
+                    color = AerionColors.TextMuted,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.6.sp
+                )
             }
 
             // Progress + Grade + Coaching Pill
@@ -153,24 +144,13 @@ fun JourneyCard(
                 }
             }
 
-            // Elevation OR 2D Offline Route Map
-            if (showMap) {
-                RouteMapCanvas(
-                    journey = journey,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(82.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Color(0xFF0D1117))
-                )
-            } else {
-                ElevationCanvas(
-                    journey = journey,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(72.dp)
-                )
-            }
+            // Elevation profile
+            ElevationCanvas(
+                journey = journey,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(72.dp)
+            )
 
             // Large sweat-friendly resistance stepper + Watts / Speed / Kcal
             Row(

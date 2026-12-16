@@ -27,18 +27,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DirectionsBike
 import androidx.compose.material.icons.automirrored.outlined.ShowChart
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Today
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -48,22 +52,30 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import app.aerion.ble.WatchConnectionState
 import app.aerion.ble.XiaomiBleClient
+import app.aerion.data.ActiveRideSnapshot
+import app.aerion.data.ActiveRideStore
 import app.aerion.data.AerionDatabase
 import app.aerion.data.BikeTelemetryEstimator
 import app.aerion.data.CyclingSession
 import app.aerion.data.GpxParser
+import app.aerion.data.HealthDashboardState
+import app.aerion.data.HealthSample
 import app.aerion.data.HrSample
 import app.aerion.data.JourneyLibrary
+import app.aerion.data.ParsedHealthFile
 import app.aerion.data.RideAnalytics
 import app.aerion.data.SavedJourney
 import app.aerion.data.VirtualJourney
 import app.aerion.data.ZoneAlertController
+import app.aerion.ui.health.HealthScreen
 import app.aerion.ui.history.HistoryScreen
 import app.aerion.ui.ride.FullScreenJourneyRide
 import app.aerion.ui.ride.RideScreen
@@ -75,15 +87,20 @@ import app.aerion.ui.theme.AerionTheme
 import app.aerion.ui.today.TodayScreen
 import app.aerion.ui.trends.TrendsScreen
 import kotlinx.coroutines.delay
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
 private enum class AerionTab(val label: String, val icon: ImageVector) {
     RIDE("Ride", Icons.AutoMirrored.Outlined.DirectionsBike),
     TODAY("Today", Icons.Outlined.Today),
+    HEALTH("Health", Icons.Outlined.FavoriteBorder),
     TRENDS("Trends", Icons.AutoMirrored.Outlined.ShowChart),
-    HISTORY("History", Icons.Outlined.History),
+    HISTORY("Rides", Icons.Outlined.History),
     SETTINGS("Settings", Icons.Outlined.Settings)
 }
 
@@ -93,9 +110,13 @@ class MainActivity : ComponentActivity() {
     private lateinit var db: AerionDatabase
     private lateinit var alertController: ZoneAlertController
     private lateinit var journeyLibrary: JourneyLibrary
+    private lateinit var activeRideStore: ActiveRideStore
     private val prefs by lazy { getSharedPreferences("aerion_prefs", Context.MODE_PRIVATE) }
 
     private var onGpxLoaded: ((SavedJourney) -> Unit)? = null
+    private var onHealthDataChanged: ((String?) -> Unit)? = null
+    private var permissionDeniedHandler: (() -> Unit)? = null
+    private var permissionGrantedHandler: (() -> Unit)? = null
 
     private val gpxPickerLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -119,7 +140,20 @@ class MainActivity : ComponentActivity() {
         ActivityResultContracts.RequestMultiplePermissions()
     ) { results ->
         if (results.values.all { it }) {
-            connectSavedWatch()
+            permissionDeniedHandler = null
+            val action = permissionGrantedHandler
+            permissionGrantedHandler = null
+            if (action != null) action() else connectSavedWatch()
+        } else {
+            permissionGrantedHandler = null
+            val aborted = permissionDeniedHandler
+            permissionDeniedHandler = null
+            aborted?.invoke()
+            Toast.makeText(
+                this,
+                "Bluetooth permission is required to read heart rate",
+                Toast.LENGTH_LONG
+            ).show()
         }
     }
 
@@ -130,8 +164,14 @@ class MainActivity : ComponentActivity() {
 
         bleClient = XiaomiBleClient(this)
         db = AerionDatabase(this)
+        runCatching { db.backfillLegacyZoneTimes() }
         alertController = ZoneAlertController(this)
         journeyLibrary = JourneyLibrary(this)
+        activeRideStore = ActiveRideStore(this)
+        bleClient.activityFileListener = { parsed ->
+            val changedDate = runCatching { applyParsedHealthFile(parsed) }.getOrNull()
+            runOnUiThread { onHealthDataChanged?.invoke(changedDate) }
+        }
 
         setContent {
             AerionTheme {
@@ -139,18 +179,35 @@ class MainActivity : ComponentActivity() {
                 val isLiveStreaming by bleClient.isRealtimeStreaming.collectAsState()
                 val statusMessage by bleClient.statusMessage.collectAsState()
                 val liveStats by bleClient.liveStats.collectAsState()
+                val healthSyncState by bleClient.healthSyncState.collectAsState()
+                val scanResults by bleClient.scanResults.collectAsState()
+                val isScanningWatch by bleClient.isScanning.collectAsState()
+                val watchBatteryPercent by bleClient.watchBatteryPercent.collectAsState()
+                val watchCharging by bleClient.watchCharging.collectAsState()
+                val watchWorn by bleClient.watchWorn.collectAsState()
+                val watchSleeping by bleClient.watchSleeping.collectAsState()
 
                 var activeTab by remember { mutableStateOf(AerionTab.RIDE) }
                 var rideMapMode by remember { mutableStateOf(true) }
                 var liveStreamWanted by remember { mutableStateOf(true) }
                 var settings by remember { mutableStateOf(loadSettings()) }
                 var sessions by remember { mutableStateOf(db.getAllSessions()) }
+                var healthVersion by remember { mutableIntStateOf(0) }
+                var lastLiveStatsSaveMs by remember { mutableLongStateOf(0L) }
                 val todayIso = remember { SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()) }
                 var todayCheckIn by remember { mutableStateOf(db.getCheckIn(todayIso)) }
+                onHealthDataChanged = { healthVersion++ }
+                val healthState = remember(healthVersion, todayIso) {
+                    runCatching { loadHealthDashboard(todayIso) }
+                        .getOrElse { HealthDashboardState() }
+                }
 
                 // Live Ride session state
                 var isRunning by remember { mutableStateOf(false) }
                 var sessionStartedAtMs by remember { mutableLongStateOf(0L) }
+                var sessionStartJourneyKm by remember { mutableDoubleStateOf(0.0) }
+                var sessionTargetLow by remember { mutableIntStateOf(120) }
+                var sessionTargetHigh by remember { mutableIntStateOf(140) }
                 var elapsedSeconds by remember { mutableIntStateOf(0) }
                 var timeBelowSeconds by remember { mutableIntStateOf(0) }
                 var timeInTargetSeconds by remember { mutableIntStateOf(0) }
@@ -167,12 +224,34 @@ class MainActivity : ComponentActivity() {
                 var journeyCompletedKm by remember(activeSaved.id) { mutableDoubleStateOf(activeSaved.journey.completedKm) }
                 var resistanceLevel by remember { mutableIntStateOf(prefs.getInt(KEY_RESISTANCE_LV, 3)) }
                 var navBarPeeked by remember { mutableStateOf(false) }
+                var startWhenConnected by remember { mutableStateOf(false) }
+                var resumeWhenConnected by remember { mutableStateOf(false) }
+                var clockTickMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+                var sessionRunningSinceMs by remember { mutableLongStateOf(0L) }
+                var sessionAccumulatedMs by remember { mutableLongStateOf(0L) }
+                var runSegmentId by remember { mutableIntStateOf(0) }
+                var reconnectAttempts by remember { mutableIntStateOf(0) }
+                var suppressAutoReconnect by remember { mutableStateOf(false) }
+                var pendingRestore by remember { mutableStateOf(activeRideStore.load()) }
 
                 onGpxLoaded = { imported ->
+                    val sessionOpen = sessionStartedAtMs > 0L
+                    if (!sessionOpen) {
+                        journeyLibrary.setProgressKm(activeRouteId, journeyCompletedKm)
+                    }
                     allRoutes = journeyLibrary.loadAll()
-                    activeRouteId = imported.id
-                    baseJourney = imported.journey
-                    journeyCompletedKm = 0.0
+                    if (sessionOpen) {
+                        Toast.makeText(
+                            this@MainActivity,
+                            "Route added — finish the current ride to switch to it",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    } else {
+                        activeRouteId = imported.id
+                        journeyLibrary.setActiveRouteId(imported.id)
+                        baseJourney = imported.journey
+                        journeyCompletedKm = 0.0
+                    }
                 }
                 val estimatedSpeedKmh = BikeTelemetryEstimator.estimateSpeedKmh(resistanceLevel, cadenceRpm = null)
                 val estimatedWatts = BikeTelemetryEstimator.estimateWatts(resistanceLevel, cadenceRpm = null)
@@ -185,29 +264,271 @@ class MainActivity : ComponentActivity() {
                 var hrrDropBpm by remember { mutableIntStateOf(0) }
                 var lastSavedSessionId by remember { mutableLongStateOf(-1L) }
 
-                val currentHr = liveStats?.heartRate?.takeIf { it > 0 }
-                val recentBpms = if (isRunning) liveSamples.map { it.bpm } else previewHrHistory.toList()
-                val smoothedHr = RideAnalytics.smoothedBpm(previewHrHistory, window = 5) ?: currentHr
+                // clockTickMs can lag a fresh packet by a few ms; only cap the upper age so
+                // the label doesn't flicker between "no HR signal" and "waiting" each tick.
+                val freshStats = liveStats?.takeIf { clockTickMs - it.timestampMs <= 5_000L }
+                val currentHr = freshStats?.takeIf { isLiveStreaming }?.heartRate?.takeIf { it > 0 }
+                val hrSignalMissing = connState == WatchConnectionState.CONNECTED &&
+                    isLiveStreaming &&
+                    freshStats != null &&
+                    freshStats.heartRate <= 0
+                val sessionActive = sessionStartedAtMs > 0L
+                // A ride keeps the target range it started with, even if settings are
+                // edited from another tab mid-session.
+                val effectiveTargetLow = if (sessionActive) sessionTargetLow else settings.targetLow
+                val effectiveTargetHigh = if (sessionActive) sessionTargetHigh else settings.targetHigh
+                val sessionBpms = if (sessionActive) liveSamples.map { it.bpm } else emptyList()
+                val chartBpms = if (sessionActive) sessionBpms else previewHrHistory.toList()
+                val smoothedHr = when {
+                    hrSignalMissing -> null
+                    sessionActive -> RideAnalytics.smoothedBpm(sessionBpms, window = 5) ?: currentHr
+                    currentHr == null -> null
+                    else -> RideAnalytics.smoothedBpm(previewHrHistory, window = 5) ?: currentHr
+                }
 
-                // Auto-connect on app open (up to 3 attempts) if auth key is saved
-                LaunchedEffect(Unit) {
-                    if (settings.authKey.isBlank()) return@LaunchedEffect
-                    for (attempt in 1..3) {
-                        if (connState == WatchConnectionState.CONNECTED ||
-                            connState == WatchConnectionState.CONNECTING ||
-                            connState == WatchConnectionState.AUTHENTICATING
-                        ) {
-                            break
+                // Latest values for long-lived coroutines (LaunchedEffect closures would otherwise freeze).
+                val latestHr by rememberUpdatedState(currentHr)
+                val latestSpeedKmh by rememberUpdatedState(estimatedSpeedKmh)
+                val latestJourney by rememberUpdatedState(baseJourney)
+                val latestRouteId by rememberUpdatedState(activeRouteId)
+
+                val advanceSessionTo: (Int, Int?, Double, Double) -> Unit = { newElapsed, hr, speedKmh, totalKm ->
+                    val delta = newElapsed - elapsedSeconds
+                    if (delta > 0) {
+                        elapsedSeconds = newElapsed
+                        if (speedKmh.isFinite() && speedKmh > 0.0 && totalKm > 0.0) {
+                            journeyCompletedKm = (journeyCompletedKm + speedKmh * delta / 3600.0)
+                                .coerceIn(0.0, totalKm)
                         }
-                        requestBlePermissionsAndConnect()
-                        delay(4000L)
+                        if (hr != null) {
+                            when {
+                                hr < effectiveTargetLow -> timeBelowSeconds += delta
+                                hr <= effectiveTargetHigh -> timeInTargetSeconds += delta
+                                else -> timeAboveSeconds += delta
+                            }
+                        }
                     }
                 }
 
-                // Auto-start 1s live HR on Ride tab (or active ride); auto-stop elsewhere to save watch battery
-                LaunchedEffect(connState, activeTab, isRunning, liveStreamWanted) {
+                val makeRideSnapshot: (Long, Int) -> ActiveRideSnapshot = { accumulatedMs, elapsed ->
+                    ActiveRideSnapshot(
+                        startedAtMs = sessionStartedAtMs,
+                        accumulatedMs = accumulatedMs,
+                        elapsedSeconds = elapsed,
+                        timeBelowSeconds = timeBelowSeconds,
+                        timeInTargetSeconds = timeInTargetSeconds,
+                        timeAboveSeconds = timeAboveSeconds,
+                        targetLow = sessionTargetLow,
+                        targetHigh = sessionTargetHigh,
+                        resistanceLevel = resistanceLevel,
+                        routeId = activeRouteId,
+                        completedKm = journeyCompletedKm,
+                        startJourneyKm = sessionStartJourneyKm,
+                        samples = liveSamples.toList()
+                    )
+                }
+
+                val persistCompletedHrr: () -> Unit = {
+                    if (hrrCountdown == 0 && lastSavedSessionId > 0L) {
+                        db.updateSessionHrr(lastSavedSessionId, hrrDropBpm)
+                        sessions = db.getAllSessions()
+                    }
+                    lastSavedSessionId = -1L
+                }
+
+                val startNewSession: () -> Unit = {
+                    if (hrrCountdown != null) {
+                        persistCompletedHrr()
+                        hrrCountdown = null
+                    }
+                    val now = System.currentTimeMillis()
+                    startWhenConnected = false
+                    resumeWhenConnected = false
+                    suppressAutoReconnect = false
+                    reconnectAttempts = 0
+                    liveStreamWanted = true
+                    sessionStartedAtMs = now
+                    sessionRunningSinceMs = now
+                    sessionAccumulatedMs = 0L
+                    runSegmentId++
+                    sessionStartJourneyKm = journeyCompletedKm
+                    sessionTargetLow = settings.targetLow
+                    sessionTargetHigh = settings.targetHigh
+                    elapsedSeconds = 0
+                    timeBelowSeconds = 0
+                    timeInTargetSeconds = 0
+                    timeAboveSeconds = 0
+                    liveSamples.clear()
+                    lapIndices.clear()
+                    hrrStartBpm = 0
+                    hrrDropBpm = 0
+                    lastWatchBuzzMs = 0L
+                    alertController.reset()
+                    activeRideStore.clear()
+                    isRunning = true
+                }
+
+                val restoreRideSnapshot: (ActiveRideSnapshot) -> Unit = { snap ->
+                    val hasRoute = snap.routeId.isNotBlank() && allRoutes.any { it.id == snap.routeId }
+                    val targetRouteId = if (hasRoute) snap.routeId else activeRouteId
+                    journeyLibrary.setProgressKm(targetRouteId, snap.completedKm)
+                    val freshRoutes = journeyLibrary.loadAll()
+                    allRoutes = freshRoutes
+                    if (hasRoute) {
+                        activeRouteId = snap.routeId
+                        journeyLibrary.setActiveRouteId(snap.routeId)
+                    }
+                    freshRoutes.find { it.id == targetRouteId }?.let { saved ->
+                        val maxKm = saved.journey.totalKm
+                        journeyCompletedKm = snap.completedKm.coerceIn(0.0, maxKm)
+                    }
+                    sessionStartedAtMs = snap.startedAtMs
+                    sessionAccumulatedMs = snap.accumulatedMs.coerceAtLeast(snap.elapsedSeconds * 1000L)
+                    sessionRunningSinceMs = 0L
+                    elapsedSeconds = snap.elapsedSeconds
+                    timeBelowSeconds = snap.timeBelowSeconds
+                    timeInTargetSeconds = snap.timeInTargetSeconds
+                    timeAboveSeconds = snap.timeAboveSeconds
+                    sessionTargetLow = snap.targetLow
+                    sessionTargetHigh = snap.targetHigh
+                    sessionStartJourneyKm = snap.startJourneyKm
+                    liveSamples.clear()
+                    liveSamples.addAll(snap.samples)
+                    lapIndices.clear()
+                    resistanceLevel = snap.resistanceLevel.coerceIn(1, 8)
+                    prefs.edit().putInt(KEY_RESISTANCE_LV, resistanceLevel).apply()
+                    hrrCountdown = null
+                    hrrStartBpm = 0
+                    hrrDropBpm = 0
+                    lastSavedSessionId = -1L
+                    startWhenConnected = false
+                    resumeWhenConnected = false
+                    suppressAutoReconnect = false
+                    reconnectAttempts = 0
+                    liveStreamWanted = true
+                    alertController.reset()
+                    isRunning = false
+                }
+
+                val discardRideSnapshot: (ActiveRideSnapshot) -> Unit = { snap ->
+                    val targetRouteId = if (snap.routeId.isNotBlank() && allRoutes.any { it.id == snap.routeId }) {
+                        snap.routeId
+                    } else {
+                        activeRouteId
+                    }
+                    journeyLibrary.setProgressKm(targetRouteId, snap.startJourneyKm)
+                    val freshRoutes = journeyLibrary.loadAll()
+                    allRoutes = freshRoutes
+                    if (targetRouteId == activeRouteId) {
+                        val maxKm = freshRoutes.find { it.id == activeRouteId }?.journey?.totalKm ?: baseJourney.totalKm
+                        journeyCompletedKm = snap.startJourneyKm.coerceIn(0.0, maxKm)
+                    }
+                    activeRideStore.clear()
+                }
+
+                // Auto-connect once on app open if an auth key is already saved.
+                LaunchedEffect(Unit) {
+                    if (settings.authKey.isBlank()) return@LaunchedEffect
+                    val state = bleClient.connectionState.value
+                    if (state == WatchConnectionState.CONNECTED ||
+                        state == WatchConnectionState.CONNECTING ||
+                        state == WatchConnectionState.AUTHENTICATING
+                    ) {
+                        return@LaunchedEffect
+                    }
+                    requestBlePermissionsAndConnect()
+                }
+
+                // A ride requested while the watch was still connecting starts automatically.
+                LaunchedEffect(connState) {
+                    when (connState) {
+                        WatchConnectionState.CONNECTED -> when {
+                            startWhenConnected -> startNewSession()
+                            resumeWhenConnected -> {
+                                resumeWhenConnected = false
+                                liveStreamWanted = true
+                                sessionRunningSinceMs = System.currentTimeMillis()
+                                runSegmentId++
+                                isRunning = true
+                            }
+                            else -> Unit
+                        }
+                        WatchConnectionState.ERROR -> {
+                            if (startWhenConnected || resumeWhenConnected) {
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    "Could not connect to the watch",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                            startWhenConnected = false
+                            resumeWhenConnected = false
+                        }
+                        else -> Unit
+                    }
+                }
+
+                // Pull daily activity / sleep / manual health history shortly after connect.
+                LaunchedEffect(connState) {
+                    if (connState == WatchConnectionState.CONNECTED) {
+                        delay(1500L)
+                        bleClient.syncHealthData()
+                    }
+                }
+
+                // Persist the extra realtime fields (calories / standing hours) at a
+                // low rate so they survive app restarts without hammering SQLite.
+                LaunchedEffect(liveStats?.timestampMs, connState) {
+                    val stats = liveStats ?: return@LaunchedEffect
                     if (connState != WatchConnectionState.CONNECTED) return@LaunchedEffect
-                    val shouldStream = liveStreamWanted && (activeTab == AerionTab.RIDE || isRunning)
+                    val nowMs = System.currentTimeMillis()
+                    if (nowMs - lastLiveStatsSaveMs < 30_000L) return@LaunchedEffect
+                    val calories = stats.calories.takeIf { it > 0 }
+                    val standing = stats.standingHours.takeIf { it > 0 }
+                    if (calories == null && standing == null) return@LaunchedEffect
+                    lastLiveStatsSaveMs = nowMs
+                    runCatching {
+                        db.updateLiveWatchStats(todayIso, stats.timestampMs, calories, standing)
+                    }
+                    healthVersion++
+                }
+
+                // Auto-reconnect with a small retry budget after drops/timeouts
+                // (including transient startup failures like GATT status 62).
+                LaunchedEffect(connState, isRunning, sessionActive, suppressAutoReconnect) {
+                    if (connState == WatchConnectionState.CONNECTED) {
+                        reconnectAttempts = 0
+                        return@LaunchedEffect
+                    }
+                    if (connState == WatchConnectionState.DISCONNECTED || connState == WatchConnectionState.ERROR) {
+                        if (!suppressAutoReconnect &&
+                            settings.authKey.isNotBlank() &&
+                            reconnectAttempts < 3
+                        ) {
+                            reconnectAttempts++
+                            delay(2500L)
+                            val current = bleClient.connectionState.value
+                            if (current == WatchConnectionState.DISCONNECTED || current == WatchConnectionState.ERROR) {
+                                if (isRunning && sessionActive) {
+                                    Toast.makeText(
+                                        this@MainActivity,
+                                        "Watch disconnected — reconnecting…",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                                requestBlePermissionsAndConnect()
+                            }
+                        }
+                    }
+                }
+
+                // Auto-start 1s live HR on Ride tab (or active ride / HR recovery); stop elsewhere to save watch battery.
+                val hrrActive = hrrCountdown != null
+
+                LaunchedEffect(connState, activeTab, isRunning, liveStreamWanted, hrrActive) {
+                    if (connState != WatchConnectionState.CONNECTED) return@LaunchedEffect
+                    val shouldStream = hrrActive ||
+                        (liveStreamWanted && (activeTab == AerionTab.RIDE || isRunning))
                     if (shouldStream) {
                         bleClient.startRealtimeStats()
                     } else {
@@ -215,27 +536,34 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                // Always keep a rolling live preview trace + record samples when running
+                // Keep a rolling live preview trace, record session samples, and track HR recovery.
                 LaunchedEffect(liveStats?.timestampMs) {
                     val stats = liveStats ?: return@LaunchedEffect
                     if (stats.heartRate <= 0) return@LaunchedEffect
+
                     previewHrHistory.add(stats.heartRate)
-                    if (previewHrHistory.size > 3600) previewHrHistory.removeAt(0)
+                    if (previewHrHistory.size > 28800) previewHrHistory.removeAt(0)
+
+                    val countdown = hrrCountdown
+                    if (countdown != null && countdown > 0 && hrrStartBpm > 0) {
+                        hrrDropBpm = (hrrStartBpm - stats.heartRate).coerceAtLeast(0)
+                    }
+
                     if (isRunning) {
                         liveSamples.add(HrSample(stats.timestampMs, stats.heartRate, stats.steps))
                         alertController.onHeartRate(
                             bpm = stats.heartRate,
-                            targetLow = settings.targetLow,
-                            targetHigh = settings.targetHigh,
+                            targetLow = effectiveTargetLow,
+                            targetHigh = effectiveTargetHigh,
                             soundEnabled = settings.soundAlerts,
                             hapticEnabled = settings.hapticAlerts
                         )
                         if (watchBuzzEnabled && connState == WatchConnectionState.CONNECTED) {
                             val now = System.currentTimeMillis()
-                            val outOfZone = stats.heartRate < settings.targetLow || stats.heartRate > settings.targetHigh
+                            val outOfZone = stats.heartRate < effectiveTargetLow || stats.heartRate > effectiveTargetHigh
                             if (outOfZone && now - lastWatchBuzzMs >= 30_000L) {
                                 lastWatchBuzzMs = now
-                                if (stats.heartRate > settings.targetHigh) {
+                                if (stats.heartRate > effectiveTargetHigh) {
                                     bleClient.sendWatchNotification("Above Target", "${stats.heartRate} BPM — Ease off")
                                 } else {
                                     bleClient.sendWatchNotification("Below Target", "${stats.heartRate} BPM — Pick it up")
@@ -245,39 +573,68 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                // 1-second session timer
-                LaunchedEffect(isRunning) {
+                // Wall-clock session timer. The effect captures the current running
+                // segment once and exits immediately if the session was paused/finished,
+                // so a pending tick can never read reset state (0 timestamps) and
+                // corrupt elapsed time / kcal.
+                LaunchedEffect(isRunning, runSegmentId) {
                     if (!isRunning) return@LaunchedEffect
+                    val effectSegment = runSegmentId
+                    val segmentStartMs = sessionRunningSinceMs.takeIf { it > 0L } ?: System.currentTimeMillis()
+                    val accumulatedAtStartMs = sessionAccumulatedMs
+                    var lastProgressBucket = elapsedSeconds / 10
+                    var lastSnapshotBucket = elapsedSeconds / 5
                     while (true) {
-                        delay(1000L)
-                        elapsedSeconds++
-                        journeyCompletedKm = (journeyCompletedKm + (estimatedSpeedKmh / 3600.0))
-                            .coerceAtMost(baseJourney.totalKm)
-                        val hr = currentHr
-                        if (hr != null) {
-                            when {
-                                hr < settings.targetLow -> timeBelowSeconds++
-                                hr <= settings.targetHigh -> timeInTargetSeconds++
-                                else -> timeAboveSeconds++
+                        delay(200L)
+                        if (!isRunning || runSegmentId != effectSegment || sessionStartedAtMs <= 0L) break
+                        val now = System.currentTimeMillis()
+                        val totalMs = accumulatedAtStartMs + (now - segmentStartMs).coerceAtLeast(0L)
+                        val newElapsed = (totalMs / 1000L).toInt()
+                        if (newElapsed > elapsedSeconds) {
+                            val speedKmh = latestSpeedKmh.takeIf { it.isFinite() && it > 0.0 } ?: 0.0
+                            advanceSessionTo(newElapsed, latestHr, speedKmh, latestJourney.totalKm)
+
+                            val progressBucket = newElapsed / 10
+                            if (progressBucket > lastProgressBucket) {
+                                lastProgressBucket = progressBucket
+                                journeyLibrary.setProgressKm(latestRouteId, journeyCompletedKm)
+                            }
+
+                            val snapshotBucket = newElapsed / 5
+                            if (snapshotBucket > lastSnapshotBucket && sessionStartedAtMs > 0L) {
+                                lastSnapshotBucket = snapshotBucket
+                                runCatching {
+                                    activeRideStore.save(makeRideSnapshot(totalMs, newElapsed))
+                                }
                             }
                         }
                     }
                 }
 
-                // 60s HR Recovery countdown after finish
+                // 60s HR Recovery countdown after finish; persisted into aerion.db when complete.
                 LaunchedEffect(hrrCountdown) {
                     val count = hrrCountdown ?: return@LaunchedEffect
                     if (count > 0) {
                         delay(1000L)
-                        val hr = currentHr
-                        if (hr != null && hrrStartBpm > 0) {
-                            hrrDropBpm = (hrrStartBpm - hr).coerceAtLeast(0)
-                        }
                         hrrCountdown = count - 1
                     } else if (lastSavedSessionId > 0L) {
                         db.updateSessionHrr(lastSavedSessionId, hrrDropBpm)
                         sessions = db.getAllSessions()
                         lastSavedSessionId = -1L
+                        Toast.makeText(
+                            this@MainActivity,
+                            "HRR 60s saved: −$hrrDropBpm bpm",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+
+                // One global 1s clock keeps relative ages/freshness labels honest even
+                // when the watch stops sending packets or live streaming is turned off.
+                LaunchedEffect(Unit) {
+                    while (true) {
+                        delay(1000L)
+                        clockTickMs = System.currentTimeMillis()
                     }
                 }
 
@@ -319,7 +676,7 @@ class MainActivity : ComponentActivity() {
                                                 if (tab != AerionTab.RIDE) navBarPeeked = false
                                             },
                                             icon = { Icon(tab.icon, contentDescription = tab.label) },
-                                            label = { Text(tab.label) },
+                                            label = { Text(tab.label, fontSize = 10.sp, maxLines = 1) },
                                             colors = NavigationBarItemDefaults.colors(
                                                 selectedIconColor = AerionColors.TargetGreen,
                                                 selectedTextColor = AerionColors.TargetGreen,
@@ -337,23 +694,23 @@ class MainActivity : ComponentActivity() {
                     Box(modifier = Modifier.padding(paddingValues)) {
                         when (activeTab) {
                             AerionTab.RIDE -> {
-                                val avgHr = if (recentBpms.isNotEmpty()) recentBpms.average().toInt() else null
-                                val minHr = recentBpms.minOrNull()
-                                val maxHr = recentBpms.maxOrNull()
-                                val liveDrift = if (isRunning) RideAnalytics.computeCardiacDriftPercent(recentBpms) else null
+                                val avgHr = if (sessionActive && sessionBpms.isNotEmpty()) sessionBpms.average().toInt() else null
+                                val minHr = if (sessionActive) sessionBpms.minOrNull() else null
+                                val maxHr = if (sessionActive) sessionBpms.maxOrNull() else null
+                                val liveDrift = if (sessionActive) RideAnalytics.computeCardiacDriftPercent(sessionBpms) else null
                                 val currentGrade = baseJourney.pointAt(journeyCompletedKm)?.gradePercent ?: 0.0
                                 val recommendedLevel = BikeTelemetryEstimator.recommendResistance(
                                     currentLevel = resistanceLevel,
                                     gradePercent = currentGrade,
                                     heartRate = smoothedHr,
-                                    targetLow = settings.targetLow,
-                                    targetHigh = settings.targetHigh
+                                    targetLow = effectiveTargetLow,
+                                    targetHigh = effectiveTargetHigh
                                 )
                                 val rideState = RideUiState(
                                     heartRate = currentHr,
                                     smoothedHr = smoothedHr,
-                                    targetLow = settings.targetLow,
-                                    targetHigh = settings.targetHigh,
+                                    targetLow = effectiveTargetLow,
+                                    targetHigh = effectiveTargetHigh,
                                     elapsedSeconds = elapsedSeconds,
                                     timeBelowSeconds = timeBelowSeconds,
                                     timeInTargetSeconds = timeInTargetSeconds,
@@ -364,12 +721,15 @@ class MainActivity : ComponentActivity() {
                                     cardiacDriftPercent = liveDrift,
                                     isConnected = connState == WatchConnectionState.CONNECTED,
                                     isLiveStreaming = isLiveStreaming,
+                                    isHrSignalMissing = hrSignalMissing,
                                     watchBuzzEnabled = watchBuzzEnabled,
                                     statusText = statusMessage.uppercase(),
                                     isRunning = isRunning,
+                                    hasActiveSession = sessionActive,
+                                    isStartPending = startWhenConnected || resumeWhenConnected,
                                     hrrCountdownSeconds = hrrCountdown,
                                     hrrDropBpm = hrrDropBpm,
-                                    hrHistory = recentBpms,
+                                    hrHistory = chartBpms,
                                     lapIndices = lapIndices.toList(),
                                     journey = baseJourney.copy(completedKm = journeyCompletedKm),
                                     resistanceLevel = resistanceLevel,
@@ -379,52 +739,138 @@ class MainActivity : ComponentActivity() {
                                     estimatedKcal = estimatedKcal
                                 )
                                 val onTogglePauseAction: () -> Unit = {
-                                    if (connState != WatchConnectionState.CONNECTED && !isRunning) {
-                                        if (settings.authKey.isBlank()) {
-                                            activeTab = AerionTab.SETTINGS
-                                        } else {
-                                            requestBlePermissionsAndConnect()
+                                    when {
+                                        isRunning -> {
+                                            val now = System.currentTimeMillis()
+                                            val elapsedSinceMs = if (sessionRunningSinceMs > 0L) {
+                                                (now - sessionRunningSinceMs).coerceAtLeast(0L)
+                                            } else {
+                                                0L
+                                            }
+                                            val totalMs = sessionAccumulatedMs + elapsedSinceMs
+                                            val newElapsed = (totalMs / 1000L).toInt()
+                                            advanceSessionTo(newElapsed, currentHr, estimatedSpeedKmh, baseJourney.totalKm)
+                                            isRunning = false
+                                            sessionAccumulatedMs = totalMs
+                                            sessionRunningSinceMs = 0L
+                                            journeyLibrary.setProgressKm(activeRouteId, journeyCompletedKm)
+                                            runCatching {
+                                                activeRideStore.save(makeRideSnapshot(totalMs, elapsedSeconds))
+                                            }
+                                        }
+                                        sessionActive -> {
+                                            suppressAutoReconnect = false
+                                            if (connState == WatchConnectionState.CONNECTED) {
+                                                liveStreamWanted = true
+                                                sessionRunningSinceMs = System.currentTimeMillis()
+                                                runSegmentId++
+                                                isRunning = true
+                                            } else if (settings.authKey.isBlank()) {
+                                                activeTab = AerionTab.SETTINGS
+                                                Toast.makeText(
+                                                    this@MainActivity,
+                                                    "Add your watch auth key in Settings first",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                            } else {
+                                                resumeWhenConnected = true
+                                                requestBlePermissionsAndConnect {
+                                                    resumeWhenConnected = false
+                                                }
+                                            }
+                                        }
+                                        else -> {
+                                            suppressAutoReconnect = false
+                                            if (connState == WatchConnectionState.CONNECTED) {
+                                                startNewSession()
+                                            } else if (settings.authKey.isBlank()) {
+                                                activeTab = AerionTab.SETTINGS
+                                                Toast.makeText(
+                                                    this@MainActivity,
+                                                    "Add your watch auth key in Settings first",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                            } else {
+                                                startWhenConnected = true
+                                                liveStreamWanted = true
+                                                requestBlePermissionsAndConnect {
+                                                    startWhenConnected = false
+                                                }
+                                            }
                                         }
                                     }
-                                    if (!isRunning && sessionStartedAtMs == 0L) {
-                                        sessionStartedAtMs = System.currentTimeMillis()
-                                        hrrCountdown = null
-                                    }
-                                    isRunning = !isRunning
                                 }
                                 val onFinishAction: () -> Unit = {
-                                    if (elapsedSeconds >= 5 && liveSamples.isNotEmpty()) {
+                                    var savedSession = false
+                                    if (sessionActive) {
+                                        val now = System.currentTimeMillis()
+                                        val finalTotalMs = sessionAccumulatedMs + if (isRunning && sessionRunningSinceMs > 0L) {
+                                            (now - sessionRunningSinceMs).coerceAtLeast(0L)
+                                        } else {
+                                            0L
+                                        }
+                                        val finalElapsed = (finalTotalMs / 1000L).toInt()
+                                        advanceSessionTo(finalElapsed, currentHr, estimatedSpeedKmh, baseJourney.totalKm)
                                         val bpms = liveSamples.map { it.bpm }
-                                        val finished = CyclingSession(
-                                            startedAtMs = if (sessionStartedAtMs > 0L) sessionStartedAtMs else System.currentTimeMillis(),
-                                            endedAtMs = System.currentTimeMillis(),
-                                            durationSeconds = elapsedSeconds,
-                                            targetLow = settings.targetLow,
-                                            targetHigh = settings.targetHigh,
-                                            timeBelowSeconds = timeBelowSeconds,
-                                            timeInTargetSeconds = timeInTargetSeconds,
-                                            timeAboveSeconds = timeAboveSeconds,
-                                            avgHr = bpms.average().toInt(),
-                                            minHr = bpms.minOrNull() ?: 0,
-                                            maxHr = bpms.maxOrNull() ?: 0,
-                                            cardiacDriftPercent = RideAnalytics.computeCardiacDriftPercent(bpms),
-                                            trimp = RideAnalytics.computeEstimatedTrimp(
-                                                timeBelowSeconds, timeInTargetSeconds, timeAboveSeconds
-                                            ),
-                                            samples = liveSamples.toList()
-                                        )
-                                        val savedId = db.saveSession(finished)
-                                        lastSavedSessionId = savedId
-                                        journeyLibrary.setProgressKm(activeRouteId, journeyCompletedKm)
-                                        allRoutes = journeyLibrary.loadAll()
-                                        sessions = db.getAllSessions()
-                                        hrrStartBpm = currentHr ?: bpms.last()
-                                        hrrDropBpm = 0
-                                        hrrCountdown = 60
-                                        Toast.makeText(this@MainActivity, "Ride saved locally", Toast.LENGTH_SHORT).show()
+                                        when {
+                                            finalElapsed < 5 -> Toast.makeText(
+                                                this@MainActivity,
+                                                "Ride too short to save",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                            bpms.isEmpty() -> Toast.makeText(
+                                                this@MainActivity,
+                                                "No heart-rate samples captured — ride not saved",
+                                                Toast.LENGTH_LONG
+                                            ).show()
+                                            else -> {
+                                                val finished = CyclingSession(
+                                                    startedAtMs = if (sessionStartedAtMs > 0L) sessionStartedAtMs else System.currentTimeMillis(),
+                                                    endedAtMs = System.currentTimeMillis(),
+                                                    durationSeconds = finalElapsed,
+                                                    targetLow = effectiveTargetLow,
+                                                    targetHigh = effectiveTargetHigh,
+                                                    timeBelowSeconds = timeBelowSeconds,
+                                                    timeInTargetSeconds = timeInTargetSeconds,
+                                                    timeAboveSeconds = timeAboveSeconds,
+                                                    avgHr = bpms.average().toInt(),
+                                                    minHr = bpms.minOrNull() ?: 0,
+                                                    maxHr = bpms.maxOrNull() ?: 0,
+                                                    cardiacDriftPercent = RideAnalytics.computeCardiacDriftPercent(bpms),
+                                                    trimp = RideAnalytics.computeEstimatedTrimp(
+                                                        timeBelowSeconds, timeInTargetSeconds, timeAboveSeconds
+                                                    ),
+                                                    resistanceLabel = "LV $resistanceLevel",
+                                                    samples = liveSamples.toList()
+                                                )
+                                                val savedId = db.saveSession(finished)
+                                                lastSavedSessionId = savedId
+                                                savedSession = true
+                                                journeyLibrary.setProgressKm(activeRouteId, journeyCompletedKm)
+                                                allRoutes = journeyLibrary.loadAll()
+                                                sessions = db.getAllSessions()
+                                                hrrStartBpm = currentHr ?: bpms.last()
+                                                hrrDropBpm = 0
+                                                hrrCountdown = 60
+                                                Toast.makeText(
+                                                    this@MainActivity,
+                                                    "Ride saved locally · 60s HR recovery started",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                            }
+                                        }
+                                        if (!savedSession) {
+                                            // A discarded ride should not silently move route progress.
+                                            journeyCompletedKm = sessionStartJourneyKm
+                                            journeyLibrary.setProgressKm(activeRouteId, sessionStartJourneyKm)
+                                            allRoutes = journeyLibrary.loadAll()
+                                        }
+                                        activeRideStore.clear()
                                     }
                                     isRunning = false
                                     sessionStartedAtMs = 0L
+                                    sessionRunningSinceMs = 0L
+                                    sessionAccumulatedMs = 0L
                                     elapsedSeconds = 0
                                     timeBelowSeconds = 0
                                     timeInTargetSeconds = 0
@@ -433,17 +879,21 @@ class MainActivity : ComponentActivity() {
                                     lapIndices.clear()
                                     alertController.reset()
                                 }
+                                val onDismissHrrAction: () -> Unit = {
+                                    persistCompletedHrr()
+                                    hrrCountdown = null
+                                }
                                 val onToggleBuzzAction: () -> Unit = {
                                     watchBuzzEnabled = !watchBuzzEnabled
                                     if (watchBuzzEnabled) {
                                         bleClient.sendWatchNotification(
                                             "Aerion",
-                                            "Zone ${settings.targetLow}–${settings.targetHigh} alerts ON"
+                                            "Zone $effectiveTargetLow–$effectiveTargetHigh alerts ON"
                                         )
                                     }
                                     Toast.makeText(
                                         this@MainActivity,
-                                        if (watchBuzzEnabled) "Watch buzz ON (${settings.targetLow}–${settings.targetHigh})" else "Watch buzz OFF",
+                                        if (watchBuzzEnabled) "Watch buzz ON ($effectiveTargetLow–$effectiveTargetHigh)" else "Watch buzz OFF",
                                         Toast.LENGTH_SHORT
                                     ).show()
                                 }
@@ -458,41 +908,74 @@ class MainActivity : ComponentActivity() {
                                     prefs.edit().putInt(KEY_RESISTANCE_LV, newLv).apply()
                                 }
 
+                                val switchRoute: (Int) -> Unit = { delta ->
+                                    if (sessionStartedAtMs > 0L) {
+                                        Toast.makeText(
+                                            this@MainActivity,
+                                            "Finish the current ride before switching routes",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    } else if (allRoutes.size > 1) {
+                                        journeyLibrary.setProgressKm(activeRouteId, journeyCompletedKm)
+                                        val fresh = journeyLibrary.loadAll()
+                                        allRoutes = fresh
+                                        val idx = fresh.indexOfFirst { it.id == activeRouteId }.coerceAtLeast(0)
+                                        val next = fresh[(idx + delta + fresh.size) % fresh.size]
+                                        activeRouteId = next.id
+                                        journeyLibrary.setActiveRouteId(next.id)
+                                    }
+                                }
+
+                                val onConnectionAction: () -> Unit = {
+                                    when (connState) {
+                                        WatchConnectionState.CONNECTED,
+                                        WatchConnectionState.CONNECTING,
+                                        WatchConnectionState.AUTHENTICATING -> activeTab = AerionTab.SETTINGS
+                                        else -> {
+                                            if (settings.authKey.isBlank()) {
+                                                activeTab = AerionTab.SETTINGS
+                                            } else {
+                                                suppressAutoReconnect = false
+                                                reconnectAttempts = 0
+                                                Toast.makeText(
+                                                    this@MainActivity,
+                                                    "Reconnecting to watch…",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                                requestBlePermissionsAndConnect()
+                                            }
+                                        }
+                                    }
+                                }
+
                                 if (rideMapMode) {
                                     FullScreenJourneyRide(
                                         state = rideState,
                                         journey = baseJourney.copy(completedKm = journeyCompletedKm),
                                         routeCount = allRoutes.size,
-                                        onPrevRoute = {
-                                            if (allRoutes.size > 1) {
-                                                journeyLibrary.setProgressKm(activeRouteId, journeyCompletedKm)
-                                                val idx = allRoutes.indexOfFirst { it.id == activeRouteId }.coerceAtLeast(0)
-                                                val next = allRoutes[(idx - 1 + allRoutes.size) % allRoutes.size]
-                                                activeRouteId = next.id
-                                                journeyLibrary.setActiveRouteId(next.id)
-                                            }
-                                        },
-                                        onNextRoute = {
-                                            if (allRoutes.size > 1) {
-                                                journeyLibrary.setProgressKm(activeRouteId, journeyCompletedKm)
-                                                val idx = allRoutes.indexOfFirst { it.id == activeRouteId }.coerceAtLeast(0)
-                                                val next = allRoutes[(idx + 1) % allRoutes.size]
-                                                activeRouteId = next.id
-                                                journeyLibrary.setActiveRouteId(next.id)
-                                            }
-                                        },
+                                        onPrevRoute = { switchRoute(-1) },
+                                        onNextRoute = { switchRoute(1) },
                                         onTogglePause = onTogglePauseAction,
                                         onFinish = onFinishAction,
-                                        onConnectionClick = { activeTab = AerionTab.SETTINGS },
+                                        onConnectionClick = onConnectionAction,
                                         onToggleWatchBuzz = onToggleBuzzAction,
                                         onAddLap = onAddLapAction,
                                         onResistanceChange = onResistanceAction,
                                         onResetRoute = {
-                                            journeyCompletedKm = 0.0
-                                            journeyLibrary.setProgressKm(activeRouteId, 0.0)
-                                            allRoutes = journeyLibrary.loadAll()
-                                            Toast.makeText(this@MainActivity, "Route reset to start", Toast.LENGTH_SHORT).show()
+                                            if (sessionStartedAtMs > 0L) {
+                                                Toast.makeText(
+                                                    this@MainActivity,
+                                                    "Finish the current ride before resetting the route",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                            } else {
+                                                journeyCompletedKm = 0.0
+                                                journeyLibrary.setProgressKm(activeRouteId, 0.0)
+                                                allRoutes = journeyLibrary.loadAll()
+                                                Toast.makeText(this@MainActivity, "Route reset to start", Toast.LENGTH_SHORT).show()
+                                            }
                                         },
+                                        onDismissHrr = onDismissHrrAction,
                                         onSwitchToCockpit = { rideMapMode = false }
                                     )
                                 } else {
@@ -500,14 +983,14 @@ class MainActivity : ComponentActivity() {
                                         state = rideState,
                                         onTogglePause = onTogglePauseAction,
                                         onFinish = onFinishAction,
-                                        onConnectionClick = { activeTab = AerionTab.SETTINGS },
+                                        onConnectionClick = onConnectionAction,
                                         onToggleLiveStream = { liveStreamWanted = !liveStreamWanted },
                                         onToggleWatchBuzz = onToggleBuzzAction,
                                         onAddLap = onAddLapAction,
                                         onResistanceChange = onResistanceAction,
                                         onImportGpx = { gpxPickerLauncher.launch(arrayOf("*/*")) },
                                         onSwitchToMap = { rideMapMode = true },
-                                        onDismissHrr = { hrrCountdown = null }
+                                        onDismissHrr = onDismissHrrAction
                                     )
                                 }
                             }
@@ -515,6 +998,7 @@ class MainActivity : ComponentActivity() {
                             AerionTab.TODAY -> TodayScreen(
                                 sessions = sessions,
                                 weeklyGoalMinutes = settings.weeklyGoalMinutes,
+                                health = healthState,
                                 todayCheckIn = todayCheckIn,
                                 onSaveCheckIn = {
                                     db.saveCheckIn(it)
@@ -545,7 +1029,32 @@ class MainActivity : ComponentActivity() {
                                     sessions = db.getAllSessions()
                                     Toast.makeText(this@MainActivity, "Manual workout saved", Toast.LENGTH_SHORT).show()
                                 },
-                                onStartRide = { activeTab = AerionTab.RIDE }
+                                onStartRide = { activeTab = AerionTab.RIDE },
+                                onOpenHealth = { activeTab = AerionTab.HEALTH }
+                            )
+
+                            AerionTab.HEALTH -> HealthScreen(
+                                health = healthState,
+                                syncState = healthSyncState,
+                                isConnected = connState == WatchConnectionState.CONNECTED,
+                                connectionStatus = statusMessage,
+                                batteryPercent = watchBatteryPercent,
+                                watchCharging = watchCharging,
+                                watchWorn = watchWorn,
+                                watchSleeping = watchSleeping,
+                                liveStats = liveStats,
+                                onSync = {
+                                    when {
+                                        connState == WatchConnectionState.CONNECTED -> bleClient.syncHealthData()
+                                        settings.authKey.isBlank() -> activeTab = AerionTab.SETTINGS
+                                        else -> {
+                                            suppressAutoReconnect = false
+                                            reconnectAttempts = 0
+                                            requestBlePermissionsAndConnect()
+                                        }
+                                    }
+                                },
+                                loadDaySamples = { dateIso -> loadDaySamples(dateIso) }
                             )
 
                             AerionTab.TRENDS -> TrendsScreen(sessions = sessions)
@@ -565,7 +1074,8 @@ class MainActivity : ComponentActivity() {
                             )
 
                             AerionTab.SETTINGS -> {
-                                val lastAgeSec = liveStats?.timestampMs?.let { ((System.currentTimeMillis() - it) / 1000L).toInt().coerceAtLeast(0) }
+                                val lastAgeSec = liveStats?.timestampMs
+                                    ?.let { ((clockTickMs - it) / 1000L).toInt().coerceAtLeast(0) }
                                 SettingsScreen(
                                     settings = settings,
                                     isConnected = connState == WatchConnectionState.CONNECTED,
@@ -574,25 +1084,58 @@ class MainActivity : ComponentActivity() {
                                     activeRouteId = activeRouteId,
                                     totalSamplesCaptured = previewHrHistory.size,
                                     lastSampleAgeSec = lastAgeSec,
+                                    onSaveSettings = { updated ->
+                                        saveSettings(updated)
+                                        settings = updated
+                                        Toast.makeText(this@MainActivity, "Settings saved", Toast.LENGTH_SHORT).show()
+                                    },
                                     onSaveAndConnect = { updated ->
                                         saveSettings(updated)
                                         settings = updated
+                                        suppressAutoReconnect = false
+                                        Toast.makeText(this@MainActivity, "Connecting to watch…", Toast.LENGTH_SHORT).show()
                                         requestBlePermissionsAndConnect()
                                     },
                                     onDisconnect = {
+                                        suppressAutoReconnect = true
                                         bleClient.stopRealtimeStats()
                                         bleClient.disconnect()
                                     },
+                                    scanResults = scanResults,
+                                    isScanning = isScanningWatch,
+                                    onScanWatch = { startWatchScan() },
+                                    watchBatteryPercent = watchBatteryPercent,
+                                    watchCharging = watchCharging,
+                                    watchWorn = watchWorn,
+                                    watchSleeping = watchSleeping,
                                     onImportGpx = { gpxPickerLauncher.launch(arrayOf("*/*")) },
                                     onSelectRoute = { id ->
-                                        journeyLibrary.setProgressKm(activeRouteId, journeyCompletedKm)
-                                        activeRouteId = id
-                                        journeyLibrary.setActiveRouteId(id)
+                                        if (sessionStartedAtMs > 0L) {
+                                            Toast.makeText(
+                                                this@MainActivity,
+                                                "Finish the current ride before switching routes",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        } else {
+                                            journeyLibrary.setProgressKm(activeRouteId, journeyCompletedKm)
+                                            activeRouteId = id
+                                            journeyLibrary.setActiveRouteId(id)
+                                            allRoutes = journeyLibrary.loadAll()
+                                        }
                                     },
                                     onDeleteRoute = { id ->
-                                        journeyLibrary.deleteRoute(id)
-                                        allRoutes = journeyLibrary.loadAll()
-                                        activeRouteId = journeyLibrary.getActiveRouteId()
+                                        if (sessionStartedAtMs > 0L) {
+                                            Toast.makeText(
+                                                this@MainActivity,
+                                                "Finish the current ride before removing routes",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        } else {
+                                            journeyLibrary.setProgressKm(activeRouteId, journeyCompletedKm)
+                                            journeyLibrary.deleteRoute(id)
+                                            allRoutes = journeyLibrary.loadAll()
+                                            activeRouteId = journeyLibrary.getActiveRouteId()
+                                        }
                                     },
                                     onExportBackup = { shareBackupJson(sessions) },
                                     onPushWatchAlerts = { low, high ->
@@ -604,26 +1147,168 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+                pendingRestore?.let { snap ->
+                    AlertDialog(
+                        onDismissRequest = { /* require an explicit Restore/Discard choice */ },
+                        title = { Text("Unfinished ride found") },
+                        text = {
+                            Text(
+                                "Restore the ride from ${
+                                    SimpleDateFormat("MMM d, HH:mm", Locale.getDefault()).format(Date(snap.startedAtMs))
+                                }? ${RideAnalytics.formatDuration(snap.elapsedSeconds)} · ${snap.samples.size} HR samples"
+                            )
+                        },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                restoreRideSnapshot(snap)
+                                pendingRestore = null
+                            }) { Text("Restore") }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = {
+                                discardRideSnapshot(snap)
+                                pendingRestore = null
+                            }) { Text("Discard") }
+                        }
+                    )
+                }
             }
         }
     }
 
-    private fun shareBackupJson(sessions: List<CyclingSession>) {
-        val json = buildString {
-            appendLine("[")
-            sessions.forEachIndexed { i, s ->
-                val comma = if (i < sessions.lastIndex) "," else ""
-                val safeNotes = s.notes.replace("\"", "'")
-                appendLine("""  {"id":${s.id},"startedAtMs":${s.startedAtMs},"durationSec":${s.durationSeconds},"avgHr":${s.avgHr},"minHr":${s.minHr},"maxHr":${s.maxHr},"inTargetSec":${s.timeInTargetSeconds},"hrr60s":${s.hrr60s ?: "null"},"trimp":${s.trimp},"notes":"$safeNotes"}$comma""")
+    private fun applyParsedHealthFile(parsed: ParsedHealthFile): String? {
+        return when (parsed) {
+            is ParsedHealthFile.DailyDetails -> {
+                db.upsertHealthSamples(parsed.samples)
+                val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+                val dates = parsed.samples.map { fmt.format(Date(it.timestampMs)) }.toSet()
+                for (date in dates) {
+                    val (start, end) = dayRangeForIso(date)
+                    db.refreshDailyHealthFromSamples(date, start, end)
+                }
+                dates.firstOrNull()
             }
-            appendLine("]")
+            is ParsedHealthFile.DailySummary -> {
+                db.upsertDailyHealth(parsed.daily)
+                parsed.daily.dateIso
+            }
+            is ParsedHealthFile.ManualSamples -> {
+                db.upsertManualSamples(parsed.samples)
+                null
+            }
+            is ParsedHealthFile.Sleep -> {
+                db.upsertSleepSession(parsed.session)
+                db.upsertSleepStages(parsed.session.startMs, parsed.stages)
+                parsed.session.dateIso
+            }
         }
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "application/json"
-            putExtra(Intent.EXTRA_SUBJECT, "Aerion Backup JSON")
-            putExtra(Intent.EXTRA_TEXT, json)
+    }
+
+    private fun dayRangeForIso(dateIso: String): Pair<Long, Long> {
+        val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        val parsedDate = runCatching { fmt.parse(dateIso) }.getOrNull() ?: Date()
+        val cal = Calendar.getInstance().apply {
+            time = parsedDate
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
         }
-        startActivity(Intent.createChooser(intent, "Export Aerion Backup"))
+        val start = cal.timeInMillis
+        cal.add(Calendar.DAY_OF_YEAR, 1)
+        return start to (cal.timeInMillis - 1)
+    }
+
+    private fun loadDaySamples(dateIso: String): List<HealthSample> {
+        val (start, end) = dayRangeForIso(dateIso)
+        return db.getHealthSamples(start, end)
+    }
+
+    private fun loadHealthDashboard(todayIso: String): HealthDashboardState {
+        val (start, end) = dayRangeForIso(todayIso)
+        val recentSleep = db.getRecentSleepSessions(14)
+        val lastSleep = recentSleep.firstOrNull()
+        return HealthDashboardState(
+            today = db.getDailyHealth(todayIso),
+            lastSleep = lastSleep,
+            latestSleepStages = lastSleep?.let { db.getSleepStages(it.startMs) }.orEmpty(),
+            recentDays = db.getRecentDailyHealth(30),
+            todaySamples = db.getHealthSamples(start, end),
+            recentSleep = recentSleep,
+            recentManualSamples = db.getRecentManualSamples(50)
+        )
+    }
+
+    private fun shareBackupJson(sessions: List<CyclingSession>) {
+        Thread {
+            try {
+                val exportDir = File(cacheDir, "exports").apply { mkdirs() }
+                exportDir.listFiles()?.forEach { it.delete() }
+                val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+                val file = File(exportDir, "aerion-backup-$stamp.json")
+
+                val array = JSONArray()
+                sessions.forEach { s ->
+                    val samplesArray = JSONArray()
+                    db.getSamplesForSession(s.id).forEach { sample ->
+                        samplesArray.put(
+                            JSONObject().apply {
+                                put("timestampMs", sample.timestampMs)
+                                put("bpm", sample.bpm)
+                                put("steps", sample.steps)
+                            }
+                        )
+                    }
+                    array.put(
+                        JSONObject().apply {
+                            put("id", s.id)
+                            put("startedAtMs", s.startedAtMs)
+                            put("endedAtMs", s.endedAtMs)
+                            put("durationSeconds", s.durationSeconds)
+                            put("targetLow", s.targetLow)
+                            put("targetHigh", s.targetHigh)
+                            put("timeBelowSeconds", s.timeBelowSeconds)
+                            put("timeInTargetSeconds", s.timeInTargetSeconds)
+                            put("timeAboveSeconds", s.timeAboveSeconds)
+                            put("avgHr", s.avgHr)
+                            put("minHr", s.minHr)
+                            put("maxHr", s.maxHr)
+                            put("hrr60s", s.hrr60s ?: JSONObject.NULL)
+                            put("cardiacDriftPercent", s.cardiacDriftPercent?.toDouble() ?: JSONObject.NULL)
+                            put("trimp", s.trimp.toDouble())
+                            put("rpe", s.rpe ?: JSONObject.NULL)
+                            put("talkTest", s.talkTest ?: JSONObject.NULL)
+                            put("notes", s.notes)
+                            put("resistanceLabel", s.resistanceLabel ?: JSONObject.NULL)
+                            put("samples", samplesArray)
+                        }
+                    )
+                }
+                file.writeText(array.toString(2))
+                runOnUiThread {
+                    val uri = FileProvider.getUriForFile(
+                        this@MainActivity,
+                        "$packageName.fileprovider",
+                        file
+                    )
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "application/json"
+                        putExtra(Intent.EXTRA_SUBJECT, "Aerion Backup JSON")
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(Intent.createChooser(intent, "Export Aerion Backup"))
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Backup export failed: ${e.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }.start()
     }
 
     private fun shareCsv(session: CyclingSession) {
@@ -658,7 +1343,18 @@ class MainActivity : ComponentActivity() {
             .apply()
     }
 
-    private fun requestBlePermissionsAndConnect() {
+    private fun requestBlePermissionsAndConnect(onDenied: (() -> Unit)? = null) {
+        requestBlePermissions(onGranted = { connectSavedWatch() }, onDenied = onDenied)
+    }
+
+    private fun startWatchScan() {
+        requestBlePermissions(onGranted = { bleClient.startScan() })
+    }
+
+    private fun requestBlePermissions(
+        onGranted: (() -> Unit)?,
+        onDenied: (() -> Unit)? = null
+    ) {
         val needed = mutableListOf<String>()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
@@ -669,9 +1365,13 @@ class MainActivity : ComponentActivity() {
             }
         }
         if (needed.isNotEmpty()) {
+            permissionGrantedHandler = onGranted
+            permissionDeniedHandler = onDenied
             permissionLauncher.launch(needed.toTypedArray())
         } else {
-            connectSavedWatch()
+            permissionGrantedHandler = null
+            permissionDeniedHandler = null
+            if (onGranted != null) onGranted() else connectSavedWatch()
         }
     }
 
@@ -684,6 +1384,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        alertController.release()
+        bleClient.stopScan()
         bleClient.disconnect()
         super.onDestroy()
     }

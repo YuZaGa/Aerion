@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -49,6 +51,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -69,6 +72,7 @@ import kotlin.math.roundToInt
  * - Full-width elevation profile docked along the bottom with grade + shift coaching
  * Shows BOTH Map and Elevation simultaneously with minimal chrome.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FullScreenJourneyRide(
     state: RideUiState,
@@ -83,6 +87,7 @@ fun FullScreenJourneyRide(
     onAddLap: () -> Unit,
     onResistanceChange: (Int) -> Unit,
     onResetRoute: () -> Unit = {},
+    onDismissHrr: () -> Unit = {},
     onSwitchToCockpit: () -> Unit
 ) {
     var followRider by remember { mutableStateOf(true) }
@@ -94,11 +99,20 @@ fun FullScreenJourneyRide(
         else -> AerionColors.AboveCoral
     }
     val zoneColor by animateColorAsState(targetColor, label = "mapZoneColor")
-    val zoneLabel = when {
+    val baseZoneLabel = when {
         displayHr == null -> "WAITING FOR WATCH"
         displayHr < state.targetLow -> "BELOW TARGET"
         displayHr <= state.targetHigh -> "IN TARGET"
         else -> "ABOVE TARGET"
+    }
+    val isPaused = state.hasActiveSession && !state.isRunning
+    val zoneLabel = when {
+        state.isStartPending -> "STARTING WHEN WATCH CONNECTS"
+        isPaused -> if (displayHr == null) "PAUSED · NO HR" else "PAUSED · $baseZoneLabel"
+        displayHr == null && state.isHrSignalMissing -> "NO HR SIGNAL · CHECK WATCH"
+        displayHr == null && state.isConnected && !state.isLiveStreaming -> "LIVE FEED OFF"
+        displayHr == null -> "WAITING FOR WATCH"
+        else -> baseZoneLabel
     }
 
     val currentPoint = journey.pointAt(journey.completedKm)
@@ -167,11 +181,13 @@ fun FullScreenJourneyRide(
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    // Thin meta row + route switcher
-                    Row(
+                    // Thin meta row + route switcher. FlowRow lets the route switcher
+                    // wrap below the timer/status on narrow phone screens instead of
+                    // clipping its buttons.
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -193,20 +209,39 @@ fun FullScreenJourneyRide(
                             )
                         }
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             if (routeCount > 1) {
-                                Text("‹", color = AerionColors.TargetGreen, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { onPrevRoute() }.padding(horizontal = 4.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .clip(RoundedCornerShape(50))
+                                        .clickable { onPrevRoute() },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text("‹", color = AerionColors.TargetGreen, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                }
                             }
                             Text(
-                                text = journey.name.take(20),
+                                text = journey.name,
                                 color = AerionColors.TextPrimary.copy(alpha = 0.85f),
                                 fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
                             )
                             if (routeCount > 1) {
-                                Text("›", color = AerionColors.TargetGreen, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { onNextRoute() }.padding(horizontal = 4.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .clip(RoundedCornerShape(50))
+                                        .clickable { onNextRoute() },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text("›", color = AerionColors.TargetGreen, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                }
                             }
                         }
                     }
@@ -292,35 +327,58 @@ fun FullScreenJourneyRide(
                         }
                     }
 
-                    // Quiet footer inside HUD card
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    // Quiet footer inside HUD card. The zone line gets full width and
+                    // metrics wrap naturally on phones.
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(
                             text = "$zoneLabel · ${state.targetLow}–${state.targetHigh}",
                             color = zoneColor,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             style = TextStyle(fontFeatureSettings = "tnum")
                         )
-                        Text(
-                            text = "%.1f km/h* · ${state.estimatedKcal} kcal* · Avg ${state.avgHeartRate ?: "--"}".format(state.estimatedSpeedKmh),
-                            color = AerionColors.TextMuted,
-                            fontSize = 11.sp,
-                            style = TextStyle(fontFeatureSettings = "tnum")
-                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                text = "%.1f km/h* · %d kcal*".format(state.estimatedSpeedKmh, state.estimatedKcal),
+                                color = AerionColors.TextMuted,
+                                fontSize = 11.sp,
+                                maxLines = 1,
+                                style = TextStyle(fontFeatureSettings = "tnum")
+                            )
+                            Text(
+                                text = "Avg ${state.avgHeartRate ?: "--"} · Drift ${RideAnalytics.formatDrift(state.cardiacDriftPercent)}",
+                                color = AerionColors.TextMuted,
+                                fontSize = 11.sp,
+                                maxLines = 1,
+                                style = TextStyle(fontFeatureSettings = "tnum")
+                            )
+                            Text(
+                                text = "%.1f / %.1f km* · %d%%".format(
+                                    journey.completedKm,
+                                    journey.totalKm,
+                                    (journey.progressFraction * 100f).roundToInt()
+                                ),
+                                color = AerionColors.TextMuted,
+                                fontSize = 11.sp,
+                                maxLines = 1,
+                                style = TextStyle(fontFeatureSettings = "tnum")
+                            )
+                        }
                     }
                 }
             }
 
             // Minimal floating secondary pills right below HUD card
-            Row(
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                FloatPill("STATS", AerionColors.TextPrimary, onSwitchToCockpit)
+                FloatPill("COCKPIT", AerionColors.TextPrimary, onSwitchToCockpit)
                 FloatPill(if (followRider) "NAV ZOOM" else "FULL ROUTE", AerionColors.BelowSky) {
                     followRider = !followRider
                 }
@@ -334,6 +392,41 @@ fun FullScreenJourneyRide(
                     FloatPill("RESET", AerionColors.TextMuted, onResetRoute)
                 }
             }
+
+            if (state.hrrCountdownSeconds != null) {
+                Card(
+                    modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    border = BorderStroke(1.dp, AerionColors.SleepIndigo.copy(alpha = 0.4f)),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xE60E161C))
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = if (state.hrrCountdownSeconds > 0) {
+                                "HR Recovery: ${state.hrrCountdownSeconds}s left (drop ${state.hrrDropBpm ?: 0} bpm)"
+                            } else {
+                                "HRR 60s saved: −${state.hrrDropBpm ?: 0} bpm"
+                            },
+                            color = AerionColors.SleepIndigo,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = "OK",
+                            color = AerionColors.TextPrimary,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.clickable { onDismissHrr() }.padding(start = 12.dp)
+                        )
+                    }
+                }
+            }
         }
 
         // 3. Bottom-docked grade badge + controls + full-width Elevation Strip
@@ -342,12 +435,12 @@ fun FullScreenJourneyRide(
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter)
         ) {
-            Row(
+            FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 // Grade & coaching badge
                 Row(
@@ -376,22 +469,37 @@ fun FullScreenJourneyRide(
 
                 // Compact Start/Pause & Finish buttons
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val startLabel = when {
+                        state.isRunning -> "Pause"
+                        state.isStartPending -> "Connecting…"
+                        state.hasActiveSession -> "Resume"
+                        else -> "Start"
+                    }
                     Button(
                         onClick = onTogglePause,
+                        enabled = !state.isStartPending,
                         shape = RoundedCornerShape(50),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = AerionColors.TargetGreen,
                             contentColor = AerionColors.Background
                         )
                     ) {
-                        Text(if (state.isRunning) "Pause" else "Start", fontWeight = FontWeight.Bold)
+                        Text(startLabel, fontWeight = FontWeight.Bold)
                     }
                     OutlinedButton(
                         onClick = onFinish,
+                        enabled = state.hasActiveSession || state.isRunning,
                         shape = RoundedCornerShape(50),
                         border = BorderStroke(1.dp, Color(0xFF2B3F49))
                     ) {
-                        Text("Finish", color = AerionColors.TextPrimary)
+                        Text(
+                            "Finish",
+                            color = if (state.hasActiveSession || state.isRunning) {
+                                AerionColors.TextPrimary
+                            } else {
+                                AerionColors.TextMuted
+                            }
+                        )
                     }
                 }
             }
@@ -555,72 +663,90 @@ private fun FullRouteMapBackground(
             drawCircle(Color(0xFF071318), 11f, dot)
             drawCircle(zoneColor, 8f, dot)
         }
-
-        // OpenStreetMap attribution
-        Text(
-            text = "© OpenStreetMap",
-            color = AerionColors.TextMuted.copy(alpha = 0.50f),
-            fontSize = 9.sp,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 10.dp, bottom = 88.dp)
-        )
     }
 }
 
 @Composable
 private fun DockedElevationStrip(journey: VirtualJourney, modifier: Modifier = Modifier) {
     val currentPoint = journey.pointAt(journey.completedKm)
-    Canvas(modifier = modifier.padding(top = 12.dp, bottom = 6.dp)) {
-        val pts = journey.points
-        if (pts.size < 2) return@Canvas
-        val minEle = pts.minOf { it.elevationM }
-        val maxEle = pts.maxOf { it.elevationM }
-        val eleRange = (maxEle - minEle).coerceAtLeast(10.0)
-        val totalKm = journey.totalKm.coerceAtLeast(0.1)
+    val pts = journey.points
+    val minEle = pts.minOfOrNull { it.elevationM } ?: 0.0
+    val maxEle = pts.maxOfOrNull { it.elevationM } ?: 0.0
+    val hasElevationProfile = journey.hasElevation && pts.size >= 2 && (maxEle - minEle) > 1.0
 
-        fun xyFor(km: Double, ele: Double): Offset {
-            val x = (km / totalKm).toFloat().coerceIn(0f, 1f) * size.width
-            val y = size.height * (1f - ((ele - minEle) / eleRange).toFloat())
-            return Offset(x, y)
-        }
+    Box(modifier = modifier, contentAlignment = Alignment.CenterEnd) {
+        Canvas(modifier = Modifier.fillMaxSize().padding(top = 12.dp, bottom = 6.dp)) {
+            if (pts.size < 2) return@Canvas
+            val eleRange = (maxEle - minEle).coerceAtLeast(1.0)
+            val totalKm = journey.totalKm.coerceAtLeast(0.1)
 
-        val fullPath = Path()
-        pts.forEachIndexed { i, p ->
-            val o = xyFor(p.cumulativeKm, p.elevationM)
-            if (i == 0) fullPath.moveTo(o.x, o.y) else fullPath.lineTo(o.x, o.y)
-        }
-        drawPath(fullPath, AerionColors.TextMuted.copy(alpha = 0.45f), style = Stroke(3f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-
-        val donePts = pts.filter { it.cumulativeKm <= journey.completedKm }
-        if (donePts.size >= 2) {
-            val donePath = Path()
-            val doneFill = Path()
-            donePts.forEachIndexed { i, p ->
-                val o = xyFor(p.cumulativeKm, p.elevationM)
-                if (i == 0) {
-                    donePath.moveTo(o.x, o.y)
-                    doneFill.moveTo(o.x, o.y)
+            fun xyFor(km: Double, ele: Double): Offset {
+                val x = (km / totalKm).toFloat().coerceIn(0f, 1f) * size.width
+                val y = if (hasElevationProfile) {
+                    size.height * (1f - ((ele - minEle) / eleRange).toFloat()).coerceIn(0f, 1f)
                 } else {
-                    donePath.lineTo(o.x, o.y)
-                    doneFill.lineTo(o.x, o.y)
+                    size.height * 0.5f
                 }
+                return Offset(x, y)
             }
-            doneFill.lineTo(xyFor(donePts.last().cumulativeKm, donePts.last().elevationM).x, size.height)
-            doneFill.lineTo(0f, size.height)
-            doneFill.close()
-            drawPath(
-                doneFill,
-                Brush.verticalGradient(listOf(AerionColors.TargetGreen.copy(alpha = 0.25f), Color.Transparent))
-            )
-            drawPath(donePath, AerionColors.TargetGreen, style = Stroke(4f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+
+            val fullPath = Path()
+            pts.forEachIndexed { i, p ->
+                val o = xyFor(p.cumulativeKm, p.elevationM)
+                if (i == 0) fullPath.moveTo(o.x, o.y) else fullPath.lineTo(o.x, o.y)
+            }
+            drawPath(fullPath, AerionColors.TextMuted.copy(alpha = 0.45f), style = Stroke(3f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+
+            val donePts = pts.filter { it.cumulativeKm <= journey.completedKm }
+            if (donePts.size >= 2) {
+                val donePath = Path()
+                val doneFill = Path()
+                donePts.forEachIndexed { i, p ->
+                    val o = xyFor(p.cumulativeKm, p.elevationM)
+                    if (i == 0) {
+                        donePath.moveTo(o.x, o.y)
+                        doneFill.moveTo(o.x, o.y)
+                    } else {
+                        donePath.lineTo(o.x, o.y)
+                        doneFill.lineTo(o.x, o.y)
+                    }
+                }
+                doneFill.lineTo(xyFor(donePts.last().cumulativeKm, donePts.last().elevationM).x, size.height)
+                doneFill.lineTo(0f, size.height)
+                doneFill.close()
+                drawPath(
+                    doneFill,
+                    Brush.verticalGradient(listOf(AerionColors.TargetGreen.copy(alpha = 0.25f), Color.Transparent))
+                )
+                drawPath(donePath, AerionColors.TargetGreen, style = Stroke(4f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+
+            val dotPoint = currentPoint ?: pts.first()
+            val dot = xyFor(dotPoint.cumulativeKm, dotPoint.elevationM)
+            drawLine(AerionColors.BelowSky.copy(alpha = 0.45f), Offset(dot.x, 0f), Offset(dot.x, size.height), 2f)
+            drawCircle(AerionColors.TargetGreen.copy(alpha = 0.30f), 11f, dot)
+            drawCircle(AerionColors.TargetGreen, 5.5f, dot)
         }
 
-        val dotPoint = currentPoint ?: pts.first()
-        val dot = xyFor(dotPoint.cumulativeKm, dotPoint.elevationM)
-        drawLine(AerionColors.BelowSky.copy(alpha = 0.45f), Offset(dot.x, 0f), Offset(dot.x, size.height), 2f)
-        drawCircle(AerionColors.TargetGreen.copy(alpha = 0.30f), 11f, dot)
-        drawCircle(AerionColors.TargetGreen, 5.5f, dot)
+        if (!hasElevationProfile && pts.size >= 2) {
+            Text(
+                text = "NO ELEVATION DATA",
+                color = AerionColors.TextMuted.copy(alpha = 0.50f),
+                fontSize = 9.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.6.sp,
+                modifier = Modifier.padding(end = 14.dp)
+            )
+        }
+
+        Text(
+            text = "© OpenStreetMap",
+            color = AerionColors.TextMuted.copy(alpha = 0.45f),
+            fontSize = 8.sp,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 12.dp, bottom = 4.dp)
+        )
     }
 }
 

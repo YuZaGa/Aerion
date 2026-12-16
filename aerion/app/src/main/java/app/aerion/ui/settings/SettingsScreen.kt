@@ -6,13 +6,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -21,6 +19,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,10 +27,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.aerion.ble.ScannedBleDevice
 import app.aerion.data.SavedJourney
+import app.aerion.ui.components.AerionScrollPage
 import app.aerion.ui.theme.AerionColors
 
 data class AerionSettings(
@@ -53,8 +58,16 @@ fun SettingsScreen(
     activeRouteId: String,
     totalSamplesCaptured: Int,
     lastSampleAgeSec: Int?,
+    onSaveSettings: (AerionSettings) -> Unit,
     onSaveAndConnect: (AerionSettings) -> Unit,
     onDisconnect: () -> Unit,
+    scanResults: List<ScannedBleDevice> = emptyList(),
+    isScanning: Boolean = false,
+    onScanWatch: () -> Unit = {},
+    watchBatteryPercent: Int? = null,
+    watchCharging: Boolean? = null,
+    watchWorn: Boolean? = null,
+    watchSleeping: Boolean? = null,
     onImportGpx: () -> Unit,
     onSelectRoute: (String) -> Unit,
     onDeleteRoute: (String) -> Unit,
@@ -63,63 +76,177 @@ fun SettingsScreen(
 ) {
     var mac by remember(settings.watchMac) { mutableStateOf(settings.watchMac) }
     var auth by remember(settings.authKey) { mutableStateOf(settings.authKey) }
+    var showAuth by remember { mutableStateOf(false) }
     var lowText by remember(settings.targetLow) { mutableStateOf(settings.targetLow.toString()) }
     var highText by remember(settings.targetHigh) { mutableStateOf(settings.targetHigh.toString()) }
     var goalText by remember(settings.weeklyGoalMinutes) { mutableStateOf(settings.weeklyGoalMinutes.toString()) }
     var sound by remember(settings.soundAlerts) { mutableStateOf(settings.soundAlerts) }
     var haptic by remember(settings.hapticAlerts) { mutableStateOf(settings.hapticAlerts) }
+    var routePendingDelete by remember { mutableStateOf<SavedJourney?>(null) }
+    val context = LocalContext.current
+    val rawWatchFiles = remember {
+        java.io.File(context.filesDir, "watch_raw").listFiles()?.size ?: 0
+    }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(AerionColors.Background)
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
+    val parsedLow = lowText.toIntOrNull()
+    val parsedHigh = highText.toIntOrNull()
+    val parsedGoal = goalText.toIntOrNull()
+    val zoneError = when {
+        parsedLow == null || parsedHigh == null -> "Enter both low and high BPM"
+        parsedLow !in 60..200 || parsedHigh !in 60..220 -> "Use 60–200 low and 60–220 high"
+        parsedLow >= parsedHigh -> "Low BPM must be lower than high BPM"
+        else -> null
+    }
+    val goalError = when {
+        parsedGoal == null -> "Enter a weekly goal"
+        parsedGoal !in 30..1000 -> "Use 30–1000 minutes per week"
+        else -> null
+    }
+    val canSave = zoneError == null && goalError == null
+    val canConnect = canSave && auth.isNotBlank()
+
+    fun buildSettings(): AerionSettings = AerionSettings(
+        watchMac = mac.trim(),
+        authKey = auth.trim(),
+        targetLow = parsedLow ?: settings.targetLow,
+        targetHigh = parsedHigh ?: settings.targetHigh,
+        soundAlerts = sound,
+        hapticAlerts = haptic,
+        weeklyGoalMinutes = parsedGoal ?: settings.weeklyGoalMinutes
+    )
+
+    AerionScrollPage {
         Text("Settings", color = AerionColors.TextPrimary, fontSize = 32.sp, fontWeight = FontWeight.Bold)
 
         // Watch connection card
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = AerionColors.Surface)) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("WATCH CONNECTION", color = AerionColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
+                val statusExtra = buildList {
+                    watchBatteryPercent?.let { add("Battery $it%" + if (watchCharging == true) " ⚡" else "") }
+                    watchWorn?.let { add(if (it) "On wrist" else "Off wrist") }
+                    watchSleeping?.let { if (it) add("Sleeping") }
+                }.joinToString(" · ")
                 Text(
-                    text = "Status: $statusMessage",
+                    text = "Status: $statusMessage" + if (statusExtra.isNotEmpty()) " · $statusExtra" else "",
                     color = if (isConnected) AerionColors.TargetGreen else AerionColors.TextMuted,
                     fontSize = 13.sp
                 )
                 OutlinedTextField(value = mac, onValueChange = { mac = it }, label = { Text("Watch MAC") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = auth, onValueChange = { auth = it }, label = { Text("Auth Key (0x...)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(
-                        onClick = {
-                            onSaveAndConnect(
-                                AerionSettings(
-                                    watchMac = mac.trim(),
-                                    authKey = auth.trim(),
-                                    targetLow = lowText.toIntOrNull()?.coerceIn(60, 200) ?: 120,
-                                    targetHigh = highText.toIntOrNull()?.coerceIn(70, 220) ?: 140,
-                                    soundAlerts = sound,
-                                    hapticAlerts = haptic,
-                                    weeklyGoalMinutes = goalText.toIntOrNull()?.coerceIn(30, 1000) ?: 150
-                                )
-                            )
-                        },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = AerionColors.TargetGreen, contentColor = AerionColors.Background)
+                OutlinedTextField(
+                    value = auth,
+                    onValueChange = { auth = it },
+                    label = { Text("Auth Key (0x...)") },
+                    singleLine = true,
+                    visualTransformation = if (showAuth) {
+                        VisualTransformation.None
+                    } else {
+                        PasswordVisualTransformation()
+                    },
+                    trailingIcon = {
+                        TextButton(onClick = { showAuth = !showAuth }) {
+                            Text(if (showAuth) "Hide" else "Show", fontSize = 11.sp)
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    supportingText = if (auth.isBlank()) {
+                        { Text("Required for the encrypted Xiaomi BLE handshake", fontSize = 11.sp) }
+                    } else null
+                )
+                if (!isConnected) {
+                    OutlinedButton(
+                        onClick = onScanWatch,
+                        enabled = !isScanning,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(20.dp)
                     ) {
-                        Text(if (isConnected) "Reconnect" else "Connect", fontWeight = FontWeight.Bold)
+                        Text(
+                            if (isScanning) "Scanning nearby Bluetooth…" else "Scan for Nearby Watch",
+                            color = if (isScanning) AerionColors.TextMuted else AerionColors.TargetGreen,
+                            fontWeight = FontWeight.SemiBold
+                        )
                     }
-                    if (isConnected) {
-                        OutlinedButton(
-                            onClick = onDisconnect,
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(24.dp)
-                        ) {
-                            Text("Disconnect", color = AerionColors.AboveCoral, fontWeight = FontWeight.SemiBold)
+                    if (scanResults.isNotEmpty()) {
+                        Text(
+                            "Tap your watch to fill the MAC field, then Save & Connect:",
+                            color = AerionColors.TextMuted,
+                            fontSize = 11.sp
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            scanResults.take(8).forEach { device ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(AerionColors.SurfaceElevated, RoundedCornerShape(12.dp))
+                                        .clickable { mac = device.address }
+                                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(
+                                            text = device.name + if (device.advertisesXiaomiService) " · Xiaomi BLE" else "",
+                                            color = if (device.advertisesXiaomiService) AerionColors.TargetGreen else AerionColors.TextPrimary,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        Text(device.address, color = AerionColors.TextMuted, fontSize = 11.sp)
+                                    }
+                                    Text("${device.rssi} dBm", color = AerionColors.TextMuted, fontSize = 11.sp)
+                                }
+                            }
                         }
                     }
+                }
+                if (LocalConfiguration.current.screenWidthDp < 520) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = { onSaveAndConnect(buildSettings()) },
+                            enabled = canConnect,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(24.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = AerionColors.TargetGreen, contentColor = AerionColors.Background)
+                        ) {
+                            Text(if (isConnected) "Save & Reconnect" else "Save & Connect", fontWeight = FontWeight.Bold)
+                        }
+                        if (isConnected) {
+                            OutlinedButton(
+                                onClick = onDisconnect,
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(24.dp)
+                            ) {
+                                Text("Disconnect", color = AerionColors.AboveCoral, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
+                } else {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Button(
+                            onClick = { onSaveAndConnect(buildSettings()) },
+                            enabled = canConnect,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(24.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = AerionColors.TargetGreen, contentColor = AerionColors.Background)
+                        ) {
+                            Text(if (isConnected) "Save & Reconnect" else "Save & Connect", fontWeight = FontWeight.Bold)
+                        }
+                        if (isConnected) {
+                            OutlinedButton(
+                                onClick = onDisconnect,
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(24.dp)
+                            ) {
+                                Text("Disconnect", color = AerionColors.AboveCoral, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
+                }
+                if (!canSave) {
+                    Text(
+                        "Fix the highlighted target/goal fields below before saving.",
+                        color = AerionColors.AboveCoral,
+                        fontSize = 11.sp
+                    )
                 }
             }
         }
@@ -129,10 +256,39 @@ fun SettingsScreen(
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("TARGET HR RANGE & ALERTS", color = AerionColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(value = lowText, onValueChange = { lowText = it.filter(Char::isDigit).take(3) }, label = { Text("Low BPM") }, singleLine = true, modifier = Modifier.weight(1f))
-                    OutlinedTextField(value = highText, onValueChange = { highText = it.filter(Char::isDigit).take(3) }, label = { Text("High BPM") }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(
+                        value = lowText,
+                        onValueChange = { lowText = it.filter(Char::isDigit).take(3) },
+                        label = { Text("Low BPM") },
+                        singleLine = true,
+                        isError = zoneError != null,
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = highText,
+                        onValueChange = { highText = it.filter(Char::isDigit).take(3) },
+                        label = { Text("High BPM") },
+                        singleLine = true,
+                        isError = zoneError != null,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
-                OutlinedTextField(value = goalText, onValueChange = { goalText = it.filter(Char::isDigit).take(4) }, label = { Text("Weekly target (min)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                if (zoneError != null) {
+                    Text(zoneError, color = AerionColors.AboveCoral, fontSize = 11.sp)
+                }
+                OutlinedTextField(
+                    value = goalText,
+                    onValueChange = { goalText = it.filter(Char::isDigit).take(4) },
+                    label = { Text("Weekly target (min)") },
+                    singleLine = true,
+                    isError = goalError != null,
+                    supportingText = if (goalError != null) {
+                        { Text(goalError, fontSize = 11.sp) }
+                    } else {
+                        { Text("Counts all ride minutes this week", fontSize = 11.sp) }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("Sound alert on zone exit", color = AerionColors.TextPrimary, fontSize = 14.sp)
                     Switch(checked = sound, onCheckedChange = { sound = it })
@@ -141,17 +297,28 @@ fun SettingsScreen(
                     Text("Phone vibration on zone exit", color = AerionColors.TextPrimary, fontSize = 14.sp)
                     Switch(checked = haptic, onCheckedChange = { haptic = it })
                 }
-                OutlinedButton(
-                    onClick = {
-                        val lo = lowText.toIntOrNull() ?: 120
-                        val hi = highText.toIntOrNull() ?: 140
-                        onPushWatchAlerts(lo, hi)
-                    },
-                    enabled = isConnected,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp)
-                ) {
-                    Text("Send Test Buzz to Watch", color = AerionColors.TextPrimary)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(
+                        onClick = { onSaveSettings(buildSettings()) },
+                        enabled = canSave,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = AerionColors.TargetGreen, contentColor = AerionColors.Background)
+                    ) {
+                        Text("Save Changes", fontWeight = FontWeight.Bold)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            val lo = parsedLow
+                            val hi = parsedHigh
+                            if (lo != null && hi != null) onPushWatchAlerts(lo, hi)
+                        },
+                        enabled = isConnected && zoneError == null,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(24.dp)
+                    ) {
+                        Text("Test Buzz", color = AerionColors.TextPrimary)
+                    }
                 }
             }
         }
@@ -187,13 +354,24 @@ fun SettingsScreen(
                                 fontSize = 11.sp
                             )
                         }
+                        if (isActive) {
+                            Text(
+                                text = "ACTIVE",
+                                color = AerionColors.TargetGreen,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(start = 12.dp)
+                            )
+                        }
                         if (!saved.isBuiltIn) {
                             Text(
                                 text = "Remove",
                                 color = AerionColors.AboveCoral,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.clickable { onDeleteRoute(saved.id) }.padding(start = 12.dp)
+                                modifier = Modifier
+                                    .clickable { routePendingDelete = saved }
+                                    .padding(start = 12.dp)
                             )
                         }
                     }
@@ -213,13 +391,14 @@ fun SettingsScreen(
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("DATA QUALITY & PRIVACY", color = AerionColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
                 Text("• Live samples in buffer: $totalSamplesCaptured", color = AerionColors.TextPrimary, fontSize = 13.sp)
+                Text("• Raw watch files saved: $rawWatchFiles (workouts/unparsed files)", color = AerionColors.TextPrimary, fontSize = 13.sp)
                 Text(
                     text = "• Last reading age: ${lastSampleAgeSec?.let { "${it}s ago" } ?: "none yet"}",
                     color = if (lastSampleAgeSec != null && lastSampleAgeSec <= 3) AerionColors.TargetGreen else AerionColors.TextMuted,
                     fontSize = 13.sp
                 )
-                Text("• Measured: Live 1s HR & steps from Redmi Watch 2 Lite.", color = AerionColors.TextPrimary, fontSize = 13.sp)
-                Text("• Estimated: TRIMP load, cardiac drift, kcal*, watts*.", color = AerionColors.TextPrimary, fontSize = 13.sp)
+                Text("• Measured: Live 1s HR & steps from Redmi Watch 2 Lite; synced daily activity, sleep, stress, SpO2 and manual spot checks.", color = AerionColors.TextPrimary, fontSize = 13.sp)
+                Text("• Estimated: TRIMP load, cardiac drift, kcal*, watts*, speed*, route distance*.", color = AerionColors.TextPrimary, fontSize = 13.sp)
                 Text("• Storage: 100% local on-device SQLite (aerion.db).", color = AerionColors.TextMuted, fontSize = 13.sp)
                 Text("• License: AGPL-3.0 (Xiaomi BLE ported from Gadgetbridge).", color = AerionColors.TextMuted, fontSize = 12.sp)
                 Spacer(Modifier.height(4.dp))
@@ -233,6 +412,25 @@ fun SettingsScreen(
             }
         }
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
+    }
+
+    routePendingDelete?.let { pending ->
+        AlertDialog(
+            onDismissRequest = { routePendingDelete = null },
+            title = { Text("Remove route?") },
+            text = { Text("Remove “${pending.journey.name}” and its saved progress?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    onDeleteRoute(pending.id)
+                    routePendingDelete = null
+                }) {
+                    Text("Remove", color = AerionColors.AboveCoral)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { routePendingDelete = null }) { Text("Cancel") }
+            }
+        )
     }
 }

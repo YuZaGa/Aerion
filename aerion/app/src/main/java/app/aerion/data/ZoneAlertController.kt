@@ -14,6 +14,7 @@ import android.os.VibratorManager
 class ZoneAlertController(private val context: Context) {
     private var lastAlertMs = 0L
     private var lastZone = Zone.TARGET
+    private var toneGenerator: ToneGenerator? = null
 
     enum class Zone { BELOW, TARGET, ABOVE }
 
@@ -56,10 +57,20 @@ class ZoneAlertController(private val context: Context) {
 
     private fun beep(toneType: Int) {
         try {
-            val tg = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 70)
+            val tg = toneGenerator ?: ToneGenerator(AudioManager.STREAM_NOTIFICATION, 70)
+                .also { toneGenerator = it }
             tg.startTone(toneType, 160)
         } catch (_: Exception) {
+            release()
         }
+    }
+
+    fun release() {
+        try {
+            toneGenerator?.release()
+        } catch (_: Exception) {
+        }
+        toneGenerator = null
     }
 
     companion object {

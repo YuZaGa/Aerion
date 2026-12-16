@@ -39,7 +39,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.aerion.data.CyclingSession
 import app.aerion.data.DailyCheckIn
+import app.aerion.data.HealthDashboardState
+import app.aerion.data.HealthFormat
 import app.aerion.data.RideAnalytics
+import app.aerion.ui.components.AerionScrollPage
 import app.aerion.ui.theme.AerionColors
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -49,17 +52,21 @@ import java.util.Locale
 fun TodayScreen(
     sessions: List<CyclingSession>,
     weeklyGoalMinutes: Int = 150,
+    health: HealthDashboardState? = null,
     todayCheckIn: DailyCheckIn?,
     onSaveCheckIn: (DailyCheckIn) -> Unit,
     onAddManualRide: (durationMin: Int, avgHr: Int, notes: String) -> Unit = { _, _, _ -> },
-    onStartRide: () -> Unit
+    onStartRide: () -> Unit,
+    onOpenHealth: () -> Unit = {}
 ) {
-    val weekAgo = System.currentTimeMillis() - 7L * 24 * 60 * 60 * 1000
-    val weeklySessions = sessions.filter { it.startedAtMs >= weekAgo }
-    val weeklyTargetMinutes = weeklySessions.sumOf { it.timeInTargetSeconds } / 60
+    val weekStart = RideAnalytics.startOfWeekMs(System.currentTimeMillis())
+    val weeklySessions = sessions.filter { it.startedAtMs >= weekStart }
+    val weeklyRideMinutes = weeklySessions.sumOf { it.durationSeconds } / 60
+    val weeklyInTargetMinutes = weeklySessions.sumOf { it.timeInTargetSeconds } / 60
+    val safeWeeklyGoal = weeklyGoalMinutes.coerceAtLeast(1)
     val weeklyTrimp = weeklySessions.sumOf { it.trimp.toDouble() }.toFloat()
     val latestSession = sessions.firstOrNull()
-    val todayIso = remember { SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()) }
+    val todayIso = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
 
     var rested by remember(todayCheckIn) { mutableIntStateOf(todayCheckIn?.restedScore ?: 3) }
     var energy by remember(todayCheckIn) { mutableIntStateOf(todayCheckIn?.energyScore ?: 3) }
@@ -67,14 +74,7 @@ fun TodayScreen(
     var savedBanner by remember { mutableStateOf(false) }
     var showManualDialog by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(AerionColors.Background)
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
+    AerionScrollPage {
         Text(
             text = "Today",
             color = AerionColors.TextPrimary,
@@ -87,7 +87,7 @@ fun TodayScreen(
             fontSize = 14.sp
         )
 
-        // Weekly Zone 2 progress card
+        // Weekly target progress card
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
@@ -96,21 +96,95 @@ fun TodayScreen(
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("WEEKLY TARGET TIME", color = AerionColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
-                    Text("${weeklySessions.size} rides", color = AerionColors.TargetGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text("${weeklySessions.size} ${if (weeklySessions.size == 1) "ride" else "rides"}", color = AerionColors.TargetGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
                 Text(
-                    text = "$weeklyTargetMinutes / $weeklyGoalMinutes min",
+                    text = "$weeklyRideMinutes / $safeWeeklyGoal min",
                     color = AerionColors.TextPrimary,
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
                     style = TextStyle(fontFeatureSettings = "tnum")
                 )
                 LinearProgressIndicator(
-                    progress = { (weeklyTargetMinutes.toFloat() / weeklyGoalMinutes).coerceIn(0f, 1f) },
+                    progress = { (weeklyRideMinutes.toFloat() / safeWeeklyGoal).coerceIn(0f, 1f) },
                     modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
                     color = AerionColors.TargetGreen,
                     trackColor = AerionColors.SurfaceElevated
                 )
+                Text(
+                    text = "Total ride time this week · $weeklyInTargetMinutes min in target zone",
+                    color = AerionColors.TextMuted,
+                    fontSize = 12.sp
+                )
+            }
+        }
+
+        // Watch health summary (from synced ACTIVITY_DAILY / sleep / manual samples)
+        Card(
+            modifier = Modifier.fillMaxWidth().clickable { onOpenHealth() },
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = AerionColors.Surface)
+        ) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("HEALTH TODAY · MEASURED", color = AerionColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
+                    Text("Open Health ›", color = AerionColors.TargetGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                }
+                val h = health
+                if (h == null || (h.today == null && h.lastSleep == null)) {
+                    Text(
+                        "Sync your watch on the Health tab to pull sleep, resting HR, stress, SpO2, steps and calories.",
+                        color = AerionColors.TextMuted,
+                        fontSize = 13.sp
+                    )
+                } else {
+                    val todayHealth = h.today
+                    val sleep = h.lastSleep
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        HealthMiniMetric(
+                            label = "SLEEP",
+                            value = HealthFormat.formatMinutes(sleep?.totalMinutes),
+                            sub = sleep?.efficiencyPercent?.let { "$it% · ${HealthFormat.sleepQualityLabel(it)}" } ?: "No sleep data",
+                            accent = AerionColors.SleepIndigo,
+                            modifier = Modifier.weight(1f)
+                        )
+                        HealthMiniMetric(
+                            label = "RESTING HR",
+                            value = todayHealth?.restingHr?.let { "$it bpm" } ?: "--",
+                            sub = todayHealth?.avgHr?.let { "avg $it bpm" } ?: "No HR data",
+                            accent = AerionColors.TargetGreen,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        HealthMiniMetric(
+                            label = "STRESS",
+                            value = todayHealth?.stressAvg?.let { "$it /100" } ?: "--",
+                            sub = todayHealth?.stressAvg?.let { HealthFormat.stressLabel(it) } ?: "No stress data",
+                            accent = AerionColors.LoadAmber,
+                            modifier = Modifier.weight(1f)
+                        )
+                        HealthMiniMetric(
+                            label = "CALORIES BURNT",
+                            value = todayHealth?.activeCalories?.let { "$it kcal" } ?: "--",
+                            sub = todayHealth?.steps?.let { "$it steps" } ?: "No activity data",
+                            accent = AerionColors.AboveCoral,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    val extras = buildList {
+                        todayHealth?.spo2Avg?.let { add("SpO2 $it%") }
+                        todayHealth?.distanceMeters?.let { add("Distance ${HealthFormat.formatDistance(it)}") }
+                        todayHealth?.totalCalories?.let { add("Total $it kcal") }
+                    }
+                    if (extras.isNotEmpty()) {
+                        Text(
+                            text = extras.joinToString(" · "),
+                            color = AerionColors.TextMuted,
+                            fontSize = 12.sp
+                        )
+                    }
+                }
             }
         }
 
@@ -119,7 +193,7 @@ fun TodayScreen(
             SummaryCard(
                 label = "LOAD (EST.)",
                 value = "%.0f".format(weeklyTrimp),
-                sub = "7-day TRIMP",
+                sub = "This week's TRIMP",
                 accent = AerionColors.LoadAmber,
                 modifier = Modifier.weight(1f)
             )
@@ -149,7 +223,7 @@ fun TodayScreen(
                     )
                 } else {
                     Text("No rides recorded yet", color = AerionColors.TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                    Text("Tap here to start your first live Zone 2 session.", color = AerionColors.TargetGreen, fontSize = 13.sp)
+                    Text("Tap to open the Ride cockpit and start a live session.", color = AerionColors.TargetGreen, fontSize = 13.sp)
                 }
             }
         }
@@ -196,23 +270,48 @@ fun TodayScreen(
             var durText by remember { mutableStateOf("30") }
             var hrText by remember { mutableStateOf("128") }
             var noteText by remember { mutableStateOf("") }
+            val durValue = durText.toIntOrNull()
+            val hrValue = hrText.toIntOrNull()
+            val validManual = durValue != null && durValue in 1..300 &&
+                hrValue != null && hrValue in 45..220
             AlertDialog(
                 onDismissRequest = { showManualDialog = false },
                 title = { Text("Log Manual Workout") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(value = durText, onValueChange = { durText = it.filter(Char::isDigit).take(3) }, label = { Text("Duration (min)") }, singleLine = true)
-                        OutlinedTextField(value = hrText, onValueChange = { hrText = it.filter(Char::isDigit).take(3) }, label = { Text("Avg HR (bpm)") }, singleLine = true)
+                        OutlinedTextField(
+                            value = durText,
+                            onValueChange = { durText = it.filter(Char::isDigit).take(3) },
+                            label = { Text("Duration (min)") },
+                            singleLine = true,
+                            isError = durText.isNotEmpty() && (durValue == null || durValue !in 1..300),
+                            supportingText = if (durText.isNotEmpty() && (durValue == null || durValue !in 1..300)) {
+                                { Text("Use 1–300 minutes", fontSize = 11.sp) }
+                            } else null
+                        )
+                        OutlinedTextField(
+                            value = hrText,
+                            onValueChange = { hrText = it.filter(Char::isDigit).take(3) },
+                            label = { Text("Avg HR (bpm)") },
+                            singleLine = true,
+                            isError = hrText.isNotEmpty() && (hrValue == null || hrValue !in 45..220),
+                            supportingText = if (hrText.isNotEmpty() && (hrValue == null || hrValue !in 45..220)) {
+                                { Text("Use 45–220 bpm", fontSize = 11.sp) }
+                            } else null
+                        )
                         OutlinedTextField(value = noteText, onValueChange = { noteText = it }, label = { Text("Notes / resistance") }, singleLine = true)
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = {
-                        val d = durText.toIntOrNull()?.coerceIn(1, 300) ?: 30
-                        val h = hrText.toIntOrNull()?.coerceIn(45, 220) ?: 125
-                        onAddManualRide(d, h, noteText.trim())
-                        showManualDialog = false
-                    }) { Text("Save") }
+                    TextButton(
+                        enabled = validManual,
+                        onClick = {
+                            if (durValue != null && hrValue != null) {
+                                onAddManualRide(durValue, hrValue, noteText.trim())
+                                showManualDialog = false
+                            }
+                        }
+                    ) { Text("Save") }
                 },
                 dismissButton = {
                     TextButton(onClick = { showManualDialog = false }) { Text("Cancel") }
@@ -221,6 +320,27 @@ fun TodayScreen(
         }
 
         Spacer(modifier = Modifier.height(8.dp))
+    }
+}
+
+@Composable
+private fun HealthMiniMetric(
+    label: String,
+    value: String,
+    sub: String,
+    accent: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(AerionColors.SurfaceElevated)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(label, color = AerionColors.TextMuted, fontSize = 9.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.7.sp)
+        Text(value, color = accent, fontSize = 18.sp, fontWeight = FontWeight.Bold, style = TextStyle(fontFeatureSettings = "tnum"))
+        Text(sub, color = AerionColors.TextMuted, fontSize = 11.sp)
     }
 }
 

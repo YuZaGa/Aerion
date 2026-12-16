@@ -73,6 +73,129 @@ class AerionDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
             )
             """.trimIndent()
         )
+        createHealthTables(db)
+    }
+
+    private fun createHealthTables(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS daily_health (
+                date_iso TEXT PRIMARY KEY,
+                timestamp_ms INTEGER NOT NULL,
+                steps INTEGER,
+                active_calories INTEGER,
+                total_calories INTEGER,
+                distance_meters INTEGER,
+                resting_hr INTEGER,
+                min_hr INTEGER,
+                max_hr INTEGER,
+                avg_hr INTEGER,
+                stress_avg INTEGER,
+                stress_max INTEGER,
+                stress_min INTEGER,
+                spo2_avg INTEGER,
+                spo2_min INTEGER,
+                spo2_max INTEGER,
+                active_minutes INTEGER,
+                hr_max_ts_ms INTEGER,
+                hr_min_ts_ms INTEGER,
+                spo2_max_ts_ms INTEGER,
+                spo2_min_ts_ms INTEGER,
+                standing_hours_bitmap INTEGER,
+                recovery_hours INTEGER,
+                training_load_day INTEGER,
+                training_load_week INTEGER,
+                training_load_level INTEGER,
+                vitality_current INTEGER,
+                vitality_light INTEGER,
+                vitality_moderate INTEGER,
+                vitality_high INTEGER,
+                live_calories INTEGER,
+                live_standing_hours INTEGER,
+                updated_at_ms INTEGER NOT NULL,
+                source TEXT
+            )
+            """.trimIndent()
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS health_samples (
+                timestamp_ms INTEGER PRIMARY KEY,
+                steps INTEGER,
+                active_calories INTEGER,
+                distance_cm INTEGER,
+                heart_rate INTEGER,
+                stress INTEGER,
+                spo2 INTEGER,
+                energy INTEGER
+            )
+            """.trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_health_samples_ts ON health_samples(timestamp_ms)")
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS manual_samples (
+                timestamp_ms INTEGER NOT NULL,
+                type INTEGER NOT NULL,
+                value INTEGER NOT NULL,
+                PRIMARY KEY (timestamp_ms, type)
+            )
+            """.trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_manual_samples_ts ON manual_samples(timestamp_ms)")
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS sleep_sessions (
+                start_ms INTEGER PRIMARY KEY,
+                end_ms INTEGER NOT NULL,
+                date_iso TEXT NOT NULL,
+                total_minutes INTEGER NOT NULL,
+                deep_minutes INTEGER,
+                light_minutes INTEGER,
+                rem_minutes INTEGER,
+                awake_minutes INTEGER,
+                in_bed_minutes INTEGER,
+                avg_sleeping_hr INTEGER,
+                min_sleeping_hr INTEGER,
+                max_sleeping_hr INTEGER,
+                spo2_avg INTEGER,
+                spo2_min INTEGER,
+                spo2_max INTEGER,
+                avg_respiratory_rate INTEGER,
+                hrv_rmssd_ms REAL,
+                snore_avg REAL,
+                sleep_quality INTEGER,
+                wake_ups INTEGER
+            )
+            """.trimIndent()
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS sleep_stages (
+                timestamp_ms INTEGER NOT NULL,
+                session_start_ms INTEGER NOT NULL,
+                stage INTEGER NOT NULL,
+                PRIMARY KEY(timestamp_ms, session_start_ms)
+            )
+            """.trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_sleep_stages_session ON sleep_stages(session_start_ms)")
+    }
+
+    private fun addColumnIfMissing(db: SQLiteDatabase, table: String, column: String, type: String) {
+        var exists = false
+        db.rawQuery("PRAGMA table_info($table)", null).use { c ->
+            val nameIdx = c.getColumnIndex("name")
+            while (c.moveToNext()) {
+                if (nameIdx >= 0 && c.getString(nameIdx) == column) {
+                    exists = true
+                    break
+                }
+            }
+        }
+        if (!exists) {
+            runCatching { db.execSQL("ALTER TABLE $table ADD COLUMN $column $type") }
+        }
     }
 
     override fun onConfigure(db: SQLiteDatabase) {
@@ -81,7 +204,56 @@ class AerionDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Schema version 1 baseline
+        if (oldVersion < 2) createHealthTables(db)
+        if (oldVersion < 3) {
+            listOf(
+                "hr_max_ts_ms INTEGER",
+                "hr_min_ts_ms INTEGER",
+                "spo2_max_ts_ms INTEGER",
+                "spo2_min_ts_ms INTEGER",
+                "standing_hours_bitmap INTEGER",
+                "recovery_hours INTEGER",
+                "training_load_day INTEGER",
+                "training_load_week INTEGER",
+                "training_load_level INTEGER",
+                "vitality_current INTEGER",
+                "vitality_light INTEGER",
+                "vitality_moderate INTEGER",
+                "vitality_high INTEGER",
+                "live_calories INTEGER",
+                "live_standing_hours INTEGER"
+            ).forEach { spec ->
+                val col = spec.substringBefore(' ')
+                val type = spec.substringAfter(' ')
+                addColumnIfMissing(db, "daily_health", col, type)
+            }
+            listOf(
+                "min_sleeping_hr INTEGER",
+                "max_sleeping_hr INTEGER",
+                "spo2_avg INTEGER",
+                "spo2_min INTEGER",
+                "spo2_max INTEGER",
+                "avg_respiratory_rate INTEGER",
+                "hrv_rmssd_ms REAL",
+                "snore_avg REAL",
+                "sleep_quality INTEGER"
+            ).forEach { spec ->
+                val col = spec.substringBefore(' ')
+                val type = spec.substringAfter(' ')
+                addColumnIfMissing(db, "sleep_sessions", col, type)
+            }
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS sleep_stages (
+                    timestamp_ms INTEGER NOT NULL,
+                    session_start_ms INTEGER NOT NULL,
+                    stage INTEGER NOT NULL,
+                    PRIMARY KEY(timestamp_ms, session_start_ms)
+                )
+                """.trimIndent()
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS idx_sleep_stages_session ON sleep_stages(session_start_ms)")
+        }
     }
 
     fun saveSession(session: CyclingSession): Long {
@@ -238,6 +410,81 @@ class AerionDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
         writableDatabase.delete("cycling_sessions", "id = ?", arrayOf(sessionId.toString()))
     }
 
+    /**
+     * Older builds saved every timed second as "below target" (0 target/above).
+     * Reconstruct the zone breakdown and TRIMP from stored 1 Hz samples once,
+     * so historical rides/Trends/weekly summaries become meaningful.
+     * Manual workouts without samples are left untouched.
+     */
+    fun backfillLegacyZoneTimes(): Int {
+        data class Candidate(
+            val id: Long,
+            val low: Int,
+            val high: Int,
+            val durationSeconds: Int,
+            val driftMissing: Boolean
+        )
+
+        val candidates = mutableListOf<Candidate>()
+        readableDatabase.rawQuery(
+            """
+            SELECT id, target_low, target_high, duration_seconds, cardiac_drift
+            FROM cycling_sessions
+            WHERE duration_seconds > 0
+              AND (time_below_seconds + time_in_target_seconds + time_above_seconds) = 0
+            """.trimIndent(),
+            null
+        ).use { c ->
+            while (c.moveToNext()) {
+                candidates.add(
+                    Candidate(
+                        id = c.getLong(0),
+                        low = c.getInt(1),
+                        high = c.getInt(2),
+                        durationSeconds = c.getInt(3),
+                        driftMissing = c.isNull(4)
+                    )
+                )
+            }
+        }
+
+        var updatedRows = 0
+        for (candidate in candidates) {
+            val samples = getSamplesForSession(candidate.id)
+            if (samples.isEmpty()) continue
+            val raw = RideAnalytics.computeZoneTotals(samples, candidate.low, candidate.high)
+            if (raw.totalSeconds <= 0) continue
+
+            // Legacy sessions may have missed packets, so scale the sampled zone
+            // proportions back over the recorded ride duration.
+            val targetDuration = candidate.durationSeconds.coerceAtLeast(1)
+            val below = Math.round(raw.belowSeconds.toDouble() * targetDuration / raw.totalSeconds).toInt()
+            val inTarget = Math.round(raw.inTargetSeconds.toDouble() * targetDuration / raw.totalSeconds).toInt()
+            val above = (targetDuration - below - inTarget).coerceAtLeast(0)
+
+            val values = ContentValues().apply {
+                put("time_below_seconds", below)
+                put("time_in_target_seconds", inTarget)
+                put("time_above_seconds", above)
+                put(
+                    "trimp",
+                    RideAnalytics.computeEstimatedTrimp(below, inTarget, above)
+                )
+                if (candidate.driftMissing && samples.size >= 10) {
+                    val drift = RideAnalytics.computeCardiacDriftPercent(samples.map { it.bpm })
+                    if (drift != null) put("cardiac_drift", drift)
+                }
+            }
+            updatedRows += writableDatabase.update(
+                "cycling_sessions",
+                values,
+                "id = ?",
+                arrayOf(candidate.id.toString())
+            )
+        }
+        return updatedRows
+    }
+
     fun saveCheckIn(entry: DailyCheckIn) {
         val values = ContentValues().apply {
             put("date_iso", entry.dateIso)
@@ -264,8 +511,444 @@ class AerionDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
         }
     }
 
+    // ---- Synced health data (daily activity, 1-min samples, spot checks, sleep) ----
+
+    fun upsertDailyHealth(incoming: DailyHealth) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val existing = getDailyHealth(incoming.dateIso)
+            val merged = DailyHealth(
+                dateIso = incoming.dateIso,
+                timestampMs = incoming.timestampMs,
+                steps = incoming.steps ?: existing?.steps,
+                activeCalories = incoming.activeCalories ?: existing?.activeCalories,
+                totalCalories = incoming.totalCalories ?: existing?.totalCalories,
+                distanceMeters = incoming.distanceMeters ?: existing?.distanceMeters,
+                restingHr = incoming.restingHr ?: existing?.restingHr,
+                minHr = incoming.minHr ?: existing?.minHr,
+                maxHr = incoming.maxHr ?: existing?.maxHr,
+                avgHr = incoming.avgHr ?: existing?.avgHr,
+                stressAvg = incoming.stressAvg ?: existing?.stressAvg,
+                stressMax = incoming.stressMax ?: existing?.stressMax,
+                stressMin = incoming.stressMin ?: existing?.stressMin,
+                spo2Avg = incoming.spo2Avg ?: existing?.spo2Avg,
+                spo2Min = incoming.spo2Min ?: existing?.spo2Min,
+                spo2Max = incoming.spo2Max ?: existing?.spo2Max,
+                activeMinutes = incoming.activeMinutes ?: existing?.activeMinutes,
+                hrMaxTsMs = incoming.hrMaxTsMs ?: existing?.hrMaxTsMs,
+                hrMinTsMs = incoming.hrMinTsMs ?: existing?.hrMinTsMs,
+                spo2MaxTsMs = incoming.spo2MaxTsMs ?: existing?.spo2MaxTsMs,
+                spo2MinTsMs = incoming.spo2MinTsMs ?: existing?.spo2MinTsMs,
+                standingHoursBitmap = incoming.standingHoursBitmap ?: existing?.standingHoursBitmap,
+                recoveryHours = incoming.recoveryHours ?: existing?.recoveryHours,
+                trainingLoadDay = incoming.trainingLoadDay ?: existing?.trainingLoadDay,
+                trainingLoadWeek = incoming.trainingLoadWeek ?: existing?.trainingLoadWeek,
+                trainingLoadLevel = incoming.trainingLoadLevel ?: existing?.trainingLoadLevel,
+                vitalityCurrent = incoming.vitalityCurrent ?: existing?.vitalityCurrent,
+                vitalityLight = incoming.vitalityLight ?: existing?.vitalityLight,
+                vitalityModerate = incoming.vitalityModerate ?: existing?.vitalityModerate,
+                vitalityHigh = incoming.vitalityHigh ?: existing?.vitalityHigh,
+                liveCalories = incoming.liveCalories ?: existing?.liveCalories,
+                liveStandingHours = incoming.liveStandingHours ?: existing?.liveStandingHours,
+                updatedAtMs = System.currentTimeMillis(),
+                source = incoming.source ?: existing?.source
+            )
+            val values = ContentValues().apply {
+                put("date_iso", merged.dateIso)
+                put("timestamp_ms", merged.timestampMs)
+                putOrNull("steps", merged.steps)
+                putOrNull("active_calories", merged.activeCalories)
+                putOrNull("total_calories", merged.totalCalories)
+                putOrNull("distance_meters", merged.distanceMeters)
+                putOrNull("resting_hr", merged.restingHr)
+                putOrNull("min_hr", merged.minHr)
+                putOrNull("max_hr", merged.maxHr)
+                putOrNull("avg_hr", merged.avgHr)
+                putOrNull("stress_avg", merged.stressAvg)
+                putOrNull("stress_max", merged.stressMax)
+                putOrNull("stress_min", merged.stressMin)
+                putOrNull("spo2_avg", merged.spo2Avg)
+                putOrNull("spo2_min", merged.spo2Min)
+                putOrNull("spo2_max", merged.spo2Max)
+                putOrNull("active_minutes", merged.activeMinutes)
+                putOrNull("hr_max_ts_ms", merged.hrMaxTsMs)
+                putOrNull("hr_min_ts_ms", merged.hrMinTsMs)
+                putOrNull("spo2_max_ts_ms", merged.spo2MaxTsMs)
+                putOrNull("spo2_min_ts_ms", merged.spo2MinTsMs)
+                putOrNull("standing_hours_bitmap", merged.standingHoursBitmap)
+                putOrNull("recovery_hours", merged.recoveryHours)
+                putOrNull("training_load_day", merged.trainingLoadDay)
+                putOrNull("training_load_week", merged.trainingLoadWeek)
+                putOrNull("training_load_level", merged.trainingLoadLevel)
+                putOrNull("vitality_current", merged.vitalityCurrent)
+                putOrNull("vitality_light", merged.vitalityLight)
+                putOrNull("vitality_moderate", merged.vitalityModerate)
+                putOrNull("vitality_high", merged.vitalityHigh)
+                putOrNull("live_calories", merged.liveCalories)
+                putOrNull("live_standing_hours", merged.liveStandingHours)
+                put("updated_at_ms", merged.updatedAtMs)
+                putOrNull("source", merged.source)
+            }
+            db.insertWithOnConflict("daily_health", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    fun getDailyHealth(dateIso: String): DailyHealth? {
+        readableDatabase.rawQuery(
+            "SELECT * FROM daily_health WHERE date_iso = ?",
+            arrayOf(dateIso)
+        ).use { c ->
+            return if (c.moveToFirst()) c.toDailyHealth() else null
+        }
+    }
+
+    fun getRecentDailyHealth(limit: Int = 30, fromDateIso: String? = null): List<DailyHealth> {
+        val result = mutableListOf<DailyHealth>()
+        val sql = if (fromDateIso != null) {
+            "SELECT * FROM daily_health WHERE date_iso >= ? ORDER BY date_iso DESC LIMIT ?"
+        } else {
+            "SELECT * FROM daily_health ORDER BY date_iso DESC LIMIT ?"
+        }
+        val args = if (fromDateIso != null) {
+            arrayOf(fromDateIso, limit.coerceAtLeast(1).toString())
+        } else {
+            arrayOf(limit.coerceAtLeast(1).toString())
+        }
+        readableDatabase.rawQuery(sql, args).use { c ->
+            while (c.moveToNext()) result.add(c.toDailyHealth())
+        }
+        return result
+    }
+
+    fun upsertHealthSamples(samples: List<HealthSample>) {
+        if (samples.isEmpty()) return
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            for (s in samples) {
+                val values = ContentValues().apply {
+                    put("timestamp_ms", s.timestampMs)
+                    putOrNull("steps", s.steps)
+                    putOrNull("active_calories", s.activeCalories)
+                    putOrNull("distance_cm", s.distanceCm)
+                    putOrNull("heart_rate", s.heartRate)
+                    putOrNull("stress", s.stress)
+                    putOrNull("spo2", s.spo2)
+                    putOrNull("energy", s.energy)
+                }
+                db.insertWithOnConflict("health_samples", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    fun getHealthSamples(fromMs: Long, toMs: Long): List<HealthSample> {
+        val result = mutableListOf<HealthSample>()
+        readableDatabase.rawQuery(
+            "SELECT timestamp_ms, steps, active_calories, distance_cm, heart_rate, stress, spo2, energy " +
+                "FROM health_samples WHERE timestamp_ms >= ? AND timestamp_ms <= ? ORDER BY timestamp_ms ASC",
+            arrayOf(fromMs.toString(), toMs.toString())
+        ).use { c ->
+            while (c.moveToNext()) {
+                result.add(
+                    HealthSample(
+                        timestampMs = c.getLong(0),
+                        steps = c.nullableInt(1),
+                        activeCalories = c.nullableInt(2),
+                        distanceCm = c.nullableInt(3),
+                        heartRate = c.nullableInt(4),
+                        stress = c.nullableInt(5),
+                        spo2 = c.nullableInt(6),
+                        energy = c.nullableInt(7)
+                    )
+                )
+            }
+        }
+        return result
+    }
+
+    /**
+     * Fill missing daily summary fields (avg/min/max HR, stress, SpO2, fallback
+     * steps/calories) from 1-minute samples, without overwriting authoritative
+     * summary values already stored.
+     */
+    fun refreshDailyHealthFromSamples(dateIso: String, startMs: Long, endMs: Long) {
+        val samples = getHealthSamples(startMs, endMs)
+        if (samples.isEmpty()) return
+        val existing = getDailyHealth(dateIso)
+        val hrs = samples.mapNotNull { it.heartRate?.takeIf { hr -> hr in 30..240 } }
+        val stresses = samples.mapNotNull { it.stress?.takeIf { s -> s in 1..100 } }
+        val spo2s = samples.mapNotNull { it.spo2?.takeIf { v -> v in 70..100 } }
+        val calorieValues = samples.mapNotNull { it.activeCalories }
+        val stepValues = samples.mapNotNull { it.steps }.filter { it >= 0 }
+        val distanceValues = samples.mapNotNull { it.distanceCm }.filter { it >= 0 }
+
+        fun cumulativeOrSum(values: List<Int>): Int? {
+            if (values.isEmpty()) return null
+            val nonDecreasing = values.zipWithNext().count { (a, b) -> b >= a }
+            val looksCumulative = values.size >= 5 && nonDecreasing >= values.size - 2 &&
+                (values.maxOrNull() ?: 0) > (values.firstOrNull() ?: 0)
+            return if (looksCumulative) values.maxOrNull() else values.sum()
+        }
+
+        val derivedSteps = cumulativeOrSum(stepValues)
+        val derivedDistanceM = cumulativeOrSum(distanceValues)?.let { it / 100 }
+        val activeMinutes = samples.count { (it.steps ?: 0) > 0 || (it.activeCalories ?: 0) > 0 }
+        val fallbackCalories = calorieValues.takeIf { it.isNotEmpty() }?.sumOf { it }
+        val merged = DailyHealth(
+            dateIso = dateIso,
+            timestampMs = existing?.timestampMs ?: startMs,
+            steps = existing?.steps ?: derivedSteps,
+            activeCalories = existing?.activeCalories ?: fallbackCalories,
+            totalCalories = existing?.totalCalories,
+            distanceMeters = existing?.distanceMeters ?: derivedDistanceM,
+            restingHr = existing?.restingHr,
+            minHr = existing?.minHr ?: hrs.minOrNull(),
+            maxHr = existing?.maxHr ?: hrs.maxOrNull(),
+            avgHr = existing?.avgHr ?: hrs.takeIf { it.isNotEmpty() }?.average()?.toInt(),
+            stressAvg = existing?.stressAvg ?: stresses.takeIf { it.isNotEmpty() }?.average()?.toInt(),
+            stressMax = existing?.stressMax ?: stresses.maxOrNull(),
+            stressMin = existing?.stressMin ?: stresses.minOrNull(),
+            spo2Avg = existing?.spo2Avg ?: spo2s.takeIf { it.isNotEmpty() }?.average()?.toInt(),
+            spo2Min = existing?.spo2Min ?: spo2s.minOrNull(),
+            spo2Max = existing?.spo2Max ?: spo2s.maxOrNull(),
+            activeMinutes = existing?.activeMinutes ?: activeMinutes.takeIf { it > 0 },
+            source = existing?.source ?: "minute samples"
+        )
+        upsertDailyHealth(merged)
+    }
+
+    fun upsertManualSamples(samples: List<ManualSample>) {
+        if (samples.isEmpty()) return
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            for (s in samples) {
+                val values = ContentValues().apply {
+                    put("timestamp_ms", s.timestampMs)
+                    put("type", s.typeCode)
+                    put("value", s.value)
+                }
+                db.insertWithOnConflict("manual_samples", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    fun getRecentManualSamples(limit: Int = 50): List<ManualSample> {
+        val result = mutableListOf<ManualSample>()
+        readableDatabase.rawQuery(
+            "SELECT timestamp_ms, type, value FROM manual_samples ORDER BY timestamp_ms DESC LIMIT ?",
+            arrayOf(limit.coerceAtLeast(1).toString())
+        ).use { c ->
+            while (c.moveToNext()) {
+                result.add(ManualSample(c.getLong(0), c.getInt(1), c.getInt(2)))
+            }
+        }
+        return result
+    }
+
+    fun upsertSleepSession(session: SleepSession) {
+        val db = writableDatabase
+        // Keep the longer/more complete recording if the watch sends incremental updates.
+        val existing = getSleepSession(session.startMs)
+        if (existing != null && existing.endMs > session.endMs && existing.totalMinutes >= session.totalMinutes) {
+            return
+        }
+        val values = ContentValues().apply {
+            put("start_ms", session.startMs)
+            put("end_ms", session.endMs)
+            put("date_iso", session.dateIso)
+            put("total_minutes", session.totalMinutes)
+            putOrNull("deep_minutes", session.deepMinutes)
+            putOrNull("light_minutes", session.lightMinutes)
+            putOrNull("rem_minutes", session.remMinutes)
+            putOrNull("awake_minutes", session.awakeMinutes)
+            putOrNull("in_bed_minutes", session.inBedMinutes)
+            putOrNull("avg_sleeping_hr", session.avgSleepingHr)
+            putOrNull("min_sleeping_hr", session.minSleepingHr)
+            putOrNull("max_sleeping_hr", session.maxSleepingHr)
+            putOrNull("spo2_avg", session.spo2Avg)
+            putOrNull("spo2_min", session.spo2Min)
+            putOrNull("spo2_max", session.spo2Max)
+            putOrNull("avg_respiratory_rate", session.avgRespiratoryRate)
+            if (session.hrvRmssdMs != null) put("hrv_rmssd_ms", session.hrvRmssdMs) else putNull("hrv_rmssd_ms")
+            if (session.snoreAvg != null) put("snore_avg", session.snoreAvg) else putNull("snore_avg")
+            putOrNull("sleep_quality", session.sleepQuality)
+            putOrNull("wake_ups", session.wakeUps)
+        }
+        db.insertWithOnConflict("sleep_sessions", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    fun upsertSleepStages(sessionStartMs: Long, stages: List<SleepStageSample>) {
+        if (stages.isEmpty()) return
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            db.delete("sleep_stages", "session_start_ms = ?", arrayOf(sessionStartMs.toString()))
+            for (stage in stages) {
+                val values = ContentValues().apply {
+                    put("timestamp_ms", stage.timestampMs)
+                    put("session_start_ms", sessionStartMs)
+                    put("stage", stage.stage)
+                }
+                db.insertWithOnConflict("sleep_stages", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    fun getSleepStages(sessionStartMs: Long): List<SleepStageSample> {
+        val result = mutableListOf<SleepStageSample>()
+        readableDatabase.rawQuery(
+            "SELECT timestamp_ms, stage FROM sleep_stages WHERE session_start_ms = ? ORDER BY timestamp_ms ASC",
+            arrayOf(sessionStartMs.toString())
+        ).use { c ->
+            while (c.moveToNext()) {
+                result.add(SleepStageSample(c.getLong(0), c.getInt(1)))
+            }
+        }
+        return result
+    }
+
+    private val SLEEP_COLUMNS =
+        "start_ms, end_ms, date_iso, total_minutes, deep_minutes, light_minutes, rem_minutes, awake_minutes, " +
+            "in_bed_minutes, avg_sleeping_hr, min_sleeping_hr, max_sleeping_hr, spo2_avg, spo2_min, spo2_max, " +
+            "avg_respiratory_rate, hrv_rmssd_ms, snore_avg, sleep_quality, wake_ups"
+
+    fun getSleepSession(startMs: Long): SleepSession? {
+        readableDatabase.rawQuery(
+            "SELECT $SLEEP_COLUMNS FROM sleep_sessions WHERE start_ms = ?",
+            arrayOf(startMs.toString())
+        ).use { c ->
+            return if (c.moveToFirst()) c.toSleepSession() else null
+        }
+    }
+
+    fun getRecentSleepSessions(limit: Int = 14): List<SleepSession> {
+        val result = mutableListOf<SleepSession>()
+        readableDatabase.rawQuery(
+            "SELECT $SLEEP_COLUMNS FROM sleep_sessions ORDER BY start_ms DESC LIMIT ?",
+            arrayOf(limit.coerceAtLeast(1).toString())
+        ).use { c ->
+            while (c.moveToNext()) result.add(c.toSleepSession())
+        }
+        return result
+    }
+
+    fun updateLiveWatchStats(dateIso: String, timestampMs: Long, calories: Int?, standingHours: Int?) {
+        if (calories == null && standingHours == null) return
+        val existing = getDailyHealth(dateIso)
+        val updated = existing?.copy(
+            liveCalories = calories ?: existing.liveCalories,
+            liveStandingHours = standingHours ?: existing.liveStandingHours
+        ) ?: DailyHealth(
+            dateIso = dateIso,
+            timestampMs = timestampMs,
+            liveCalories = calories,
+            liveStandingHours = standingHours,
+            source = "live stream"
+        )
+        upsertDailyHealth(updated)
+    }
+
+    private fun ContentValues.putOrNull(key: String, value: Int?) {
+        if (value != null) put(key, value) else putNull(key)
+    }
+
+    private fun ContentValues.putOrNull(key: String, value: Long?) {
+        if (value != null) put(key, value) else putNull(key)
+    }
+
+    private fun ContentValues.putOrNull(key: String, value: Float?) {
+        if (value != null) put(key, value) else putNull(key)
+    }
+
+    private fun ContentValues.putOrNull(key: String, value: String?) {
+        if (value != null) put(key, value) else putNull(key)
+    }
+
+    private fun android.database.Cursor.nullableInt(index: Int): Int? =
+        if (isNull(index)) null else getInt(index)
+
+    private fun android.database.Cursor.nullableLong(index: Int): Long? =
+        if (isNull(index)) null else getLong(index)
+
+    private fun android.database.Cursor.nullableFloat(index: Int): Float? =
+        if (isNull(index)) null else getFloat(index)
+
+    private fun android.database.Cursor.toDailyHealth(): DailyHealth = DailyHealth(
+        dateIso = getString(getColumnIndexOrThrow("date_iso")),
+        timestampMs = getLong(getColumnIndexOrThrow("timestamp_ms")),
+        steps = nullableInt(getColumnIndexOrThrow("steps")),
+        activeCalories = nullableInt(getColumnIndexOrThrow("active_calories")),
+        totalCalories = nullableInt(getColumnIndexOrThrow("total_calories")),
+        distanceMeters = nullableInt(getColumnIndexOrThrow("distance_meters")),
+        restingHr = nullableInt(getColumnIndexOrThrow("resting_hr")),
+        minHr = nullableInt(getColumnIndexOrThrow("min_hr")),
+        maxHr = nullableInt(getColumnIndexOrThrow("max_hr")),
+        avgHr = nullableInt(getColumnIndexOrThrow("avg_hr")),
+        stressAvg = nullableInt(getColumnIndexOrThrow("stress_avg")),
+        stressMax = nullableInt(getColumnIndexOrThrow("stress_max")),
+        stressMin = nullableInt(getColumnIndexOrThrow("stress_min")),
+        spo2Avg = nullableInt(getColumnIndexOrThrow("spo2_avg")),
+        spo2Min = nullableInt(getColumnIndexOrThrow("spo2_min")),
+        spo2Max = nullableInt(getColumnIndexOrThrow("spo2_max")),
+        activeMinutes = nullableInt(getColumnIndexOrThrow("active_minutes")),
+        hrMaxTsMs = nullableLong(getColumnIndexOrThrow("hr_max_ts_ms")),
+        hrMinTsMs = nullableLong(getColumnIndexOrThrow("hr_min_ts_ms")),
+        spo2MaxTsMs = nullableLong(getColumnIndexOrThrow("spo2_max_ts_ms")),
+        spo2MinTsMs = nullableLong(getColumnIndexOrThrow("spo2_min_ts_ms")),
+        standingHoursBitmap = nullableInt(getColumnIndexOrThrow("standing_hours_bitmap")),
+        recoveryHours = nullableInt(getColumnIndexOrThrow("recovery_hours")),
+        trainingLoadDay = nullableInt(getColumnIndexOrThrow("training_load_day")),
+        trainingLoadWeek = nullableInt(getColumnIndexOrThrow("training_load_week")),
+        trainingLoadLevel = nullableInt(getColumnIndexOrThrow("training_load_level")),
+        vitalityCurrent = nullableInt(getColumnIndexOrThrow("vitality_current")),
+        vitalityLight = nullableInt(getColumnIndexOrThrow("vitality_light")),
+        vitalityModerate = nullableInt(getColumnIndexOrThrow("vitality_moderate")),
+        vitalityHigh = nullableInt(getColumnIndexOrThrow("vitality_high")),
+        liveCalories = nullableInt(getColumnIndexOrThrow("live_calories")),
+        liveStandingHours = nullableInt(getColumnIndexOrThrow("live_standing_hours")),
+        updatedAtMs = getLong(getColumnIndexOrThrow("updated_at_ms")),
+        source = getColumnIndexOrThrow("source").let { if (isNull(it)) null else getString(it) }
+    )
+
+    private fun android.database.Cursor.toSleepSession(): SleepSession = SleepSession(
+        startMs = getLong(0),
+        endMs = getLong(1),
+        dateIso = getString(2),
+        totalMinutes = getInt(3),
+        deepMinutes = nullableInt(4),
+        lightMinutes = nullableInt(5),
+        remMinutes = nullableInt(6),
+        awakeMinutes = nullableInt(7),
+        inBedMinutes = nullableInt(8),
+        avgSleepingHr = nullableInt(9),
+        minSleepingHr = nullableInt(10),
+        maxSleepingHr = nullableInt(11),
+        spo2Avg = nullableInt(12),
+        spo2Min = nullableInt(13),
+        spo2Max = nullableInt(14),
+        avgRespiratoryRate = nullableInt(15),
+        hrvRmssdMs = nullableFloat(16),
+        snoreAvg = nullableFloat(17),
+        sleepQuality = nullableInt(18),
+        wakeUps = nullableInt(19)
+    )
+
     companion object {
         private const val DB_NAME = "aerion.db"
-        private const val DB_VERSION = 1
+        private const val DB_VERSION = 3
     }
 }

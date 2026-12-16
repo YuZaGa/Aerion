@@ -8,6 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Calendar
 
 class RideAnalyticsTest {
     @Test
@@ -34,6 +35,36 @@ class RideAnalyticsTest {
 
         val zone2 = RideAnalytics.computeKarvonenZone2(restingHr = 65, maxHr = 190)
         assertEquals(140..153, zone2)
+    }
+
+    @Test
+    fun computeZoneTotals_partitionsSamplesByTargetRange() {
+        val samples = listOf(
+            HrSample(1000L, 110, 0),
+            HrSample(2000L, 120, 1),
+            HrSample(3000L, 140, 2),
+            HrSample(4000L, 141, 3),
+            HrSample(5000L, 0, 4) // invalid/zero reading ignored
+        )
+        val totals = RideAnalytics.computeZoneTotals(samples, targetLow = 120, targetHigh = 140)
+        assertEquals(1, totals.belowSeconds)
+        assertEquals(2, totals.inTargetSeconds)
+        assertEquals(1, totals.aboveSeconds)
+        assertEquals(4, totals.totalSeconds)
+    }
+
+    @Test
+    fun startOfWeek_isLocalMidnightAndStableWithinWeek() {
+        val now = System.currentTimeMillis()
+        val start = RideAnalytics.startOfWeekMs(now)
+        val cal = Calendar.getInstance().apply { timeInMillis = start }
+        assertEquals(0, cal.get(Calendar.HOUR_OF_DAY))
+        assertEquals(0, cal.get(Calendar.MINUTE))
+        assertEquals(0, cal.get(Calendar.SECOND))
+        assertEquals(cal.firstDayOfWeek, cal.get(Calendar.DAY_OF_WEEK))
+        assertTrue(start <= now)
+        assertTrue(now - start < 7L * 24 * 60 * 60 * 1000)
+        assertEquals(start, RideAnalytics.startOfWeekMs(start + 60_000L))
     }
 
     @Test

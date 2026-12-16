@@ -2,6 +2,7 @@ package app.aerion.data
 
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import java.util.Calendar
 
 /**
  * Pure Kotlin physiology & cycling session analytics.
@@ -43,6 +44,37 @@ object RideAnalytics {
         return (belowMin * 1.0f) + (targetMin * 2.0f) + (aboveMin * 3.5f)
     }
 
+    data class ZoneTotals(
+        val belowSeconds: Int,
+        val inTargetSeconds: Int,
+        val aboveSeconds: Int
+    ) {
+        val totalSeconds: Int get() = belowSeconds + inTargetSeconds + aboveSeconds
+    }
+
+    /**
+     * Reconstructs zone time from 1 Hz HR samples. Used to backfill older
+     * sessions that were saved before the live zone timer was fixed.
+     */
+    fun computeZoneTotals(
+        samples: List<HrSample>,
+        targetLow: Int,
+        targetHigh: Int
+    ): ZoneTotals {
+        var below = 0
+        var inTarget = 0
+        var above = 0
+        for (sample in samples) {
+            if (sample.bpm <= 0) continue
+            when {
+                sample.bpm < targetLow -> below++
+                sample.bpm <= targetHigh -> inTarget++
+                else -> above++
+            }
+        }
+        return ZoneTotals(below, inTarget, above)
+    }
+
     /**
      * Karvonen / Heart Rate Reserve target zone estimate.
      */
@@ -65,6 +97,19 @@ object RideAnalytics {
         if (driftPercent == null) return "--"
         val sign = if (driftPercent > 0f) "+" else if (driftPercent < 0f) "−" else ""
         return "$sign%.1f%%".format(abs(driftPercent))
+    }
+
+    /** Local midnight of the first day of the current week. */
+    fun startOfWeekMs(nowMs: Long): Long {
+        val cal = Calendar.getInstance()
+        cal.timeInMillis = nowMs
+        cal.set(Calendar.HOUR_OF_DAY, 0)
+        cal.set(Calendar.MINUTE, 0)
+        cal.set(Calendar.SECOND, 0)
+        cal.set(Calendar.MILLISECOND, 0)
+        val delta = (cal.get(Calendar.DAY_OF_WEEK) - cal.firstDayOfWeek + 7) % 7
+        cal.add(Calendar.DAY_OF_YEAR, -delta)
+        return cal.timeInMillis
     }
 
     fun sessionToCsv(session: CyclingSession): String = buildString {
