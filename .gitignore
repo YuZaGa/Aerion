@@ -3,6 +3,7 @@ Gadgetbridge/
 
 # Local logs and captures
 *.log
+logs/
 redmi-live-hr.txt
 
 # Android / Gradle build outputs

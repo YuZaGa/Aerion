@@ -1,0 +1,35 @@
+Aerion
+Copyright (C) 2026 Aerion contributors
+
+Aerion is free software: you can redistribute it and/or modify it under the
+terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version. See LICENSE for the full license text.
+
+Third-party attribution
+-----------------------
+
+Portions of Aerion are derived from Gadgetbridge
+(https://codeberg.org/Freeyourgadget/Gadgetbridge), licensed under the GNU
+Affero General Public License v3.0. Reference baseline commit:
+be4b098960c46e76cdec3f179c04d4afeb7bab5f.
+
+Derived or ported components include:
+
+- Xiaomi BLE V1 transport, authentication, crypto, UUID, and packet code
+  (aerion/app/src/main/java/app/aerion/ble/XiaomiAuthSession.kt,
+  XiaomiBleClient.kt, XiaomiCrypto.kt, XiaomiPacketV1.kt, XiaomiUuids.kt),
+  ported from Gadgetbridge's Xiaomi BLE service/characteristic classes.
+- Xiaomi activity, health, sleep, and workout parsers
+  (aerion/app/src/main/java/app/aerion/data/XiaomiHealthParser.kt,
+  XiaomiWorkoutParser.kt, XiaomiWorkoutDetailsParser.kt), ported from
+  Gadgetbridge's Xiaomi activity parsers.
+- Xiaomi protobuf schemas (aerion/app/src/main/proto/), sourced from
+  Gadgetbridge's GBProtobufGenerator definitions.
+
+Gadgetbridge copyright belongs to its respective contributors; see the
+upstream repository and CONTRIBUTORS file for details.
+
+Other dependencies (AndroidX, Jetpack Compose, Material 3, Kotlin, Protobuf,
+Bouncy Castle, Health Connect client) are used under their respective
+licenses.
