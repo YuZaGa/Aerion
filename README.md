@@ -11,9 +11,9 @@ All data stays on the device in a local SQLite database. There is no account, no
 
 Captured on a Xiaomi Pad 6.
 
-| Ride | Health |
+| Ride cockpit | Ride map |
 | --- | --- |
-| ![Ride cockpit](docs/screenshots/01-ride.png) | ![Health dashboard](docs/screenshots/03-health.png) |
+| ![Ride cockpit](docs/screenshots/01-ride-cockpit.png) | ![Ride map](docs/screenshots/01-ride-map.png) |
 | **Today** | **Trends** |
 | ![Today overview](docs/screenshots/02-today.png) | ![Trends](docs/screenshots/04-trends.png) |
 | **Rides** | **Settings** |
