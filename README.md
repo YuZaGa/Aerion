@@ -1,11 +1,13 @@
 # Aerion
 
-**Aerion** is a distraction-free, offline-first personal fitness cockpit for indoor cycling and long-term aerobic conditioning. It is a standalone Android app (Kotlin + Jetpack Compose + Material 3) built around continuous live heart-rate streaming from a **Redmi Watch 2 Lite** over BLE.
+**Aerion** is an offline-first Android app (Kotlin, Jetpack Compose, Material 3) I built as a distraction-free cockpit for indoor cycling and long-term aerobic training. It streams live heart rate straight from a **Redmi Watch 2 Lite** over BLE.
 
-- **Core ride question:** *"Am I exercising at the right intensity, and how is the session progressing?"*
-- **Core long-term question:** *"Is my fitness improving at comparable workloads?"*
+I built it to answer two simple questions:
 
-All data stays on the device in a local SQLite database. There is no account, no cloud backend, and no analytics.
+* **During a ride:** *"Am I in the right zone, and how is this session going?"*
+* **Over time:** *"Is my fitness actually improving at the same workload?"*
+
+Everything stays on your device in a local SQLite database. No accounts, no cloud backend, no analytics.
 
 ## Screenshots
 
@@ -19,42 +21,42 @@ Captured on a Xiaomi Pad 6.
 | **Rides** | **Settings** |
 | ![Rides history](docs/screenshots/05-history.png) | ![Settings](docs/screenshots/06-settings.png) |
 
-## Origins: how Gadgetbridge helped, and why Aerion is separate
+## Why I built this (and how Gadgetbridge made it possible)
 
-Aerion started with a simple question: the Redmi Watch 2 Lite can show heart rate on its own screen, so why couldn't it stream live heart rate to a phone for indoor cycling?
+It started with an annoying question: the Redmi Watch 2 Lite displays live heart rate on its own screen, so why couldn't I stream it to my phone while cycling?
 
-[Gadgetbridge](https://codeberg.org/Freeyourgadget/Gadgetbridge) made that question answerable. It already knew how to talk to the watch — the Xiaomi BLE V1 protocol, the pairing and authentication handshake, and the health data streams (`ACTIVITY_DAILY`, sleep, manual spot checks, workouts). Using Gadgetbridge as the reference and test bench, I extracted the watch auth key from Mi Fitness logs, got the watch authenticated, and watched the logs to see what the hardware was actually sending.
+[Gadgetbridge](https://codeberg.org/Freeyourgadget/Gadgetbridge) already knew how to speak the watch's language — the Xiaomi BLE V1 protocol, auth handshake, and health data parsers (`ACTIVITY_DAILY`, sleep, spot checks, workouts). Using it as a test bench, I pulled the watch auth key from Mi Fitness logs, paired it, and watched logcat to see what was actually coming over the wire.
 
-The problem turned out to be one line of behavior. The watch does transmit realtime stats over BLE — logcat showed `Got realtime stats` arriving on command `00000051`. But Gadgetbridge's `XiaomiHealthService` treated the request as a one-shot: it set the realtime stats consumer to `ONE_SHOT: true`, received a single packet, and immediately flipped it back to `false`. The hardware was capable of a continuous stream; the service was simply hanging up after the first reading.
+Turns out, it came down to one line of code. The watch *was* sending realtime stats on command `00000051`, but Gadgetbridge's `XiaomiHealthService` treated it as a one-shot request: it set `ONE_SHOT: true`, read a single packet, and immediately closed the listener. The hardware could stream continuously; the app was just hanging up after the first reading.
 
-I patched `XiaomiHealthService` to leave the consumer open, added a small `LiveHeartRateActivity` with Zone 2 color feedback, and installed the build on the phone. Once realtime stats kept flowing at roughly one reading per second, the game was on. The watch could do everything this project needed; the rest was a product problem.
+I patched `XiaomiHealthService` to keep the stream open, threw together a quick `LiveHeartRateActivity` with Zone 2 color feedback, and put it on my phone. Once readings started coming in every second, I knew the watch could handle everything I needed.
 
-At that point, building on top of Gadgetbridge stopped making sense. Gadgetbridge is a large, multi-device app with years of history and a different architecture; the feature I wanted was a focused, modern cycling cockpit. So I took the essential pieces that had already been proven — the Xiaomi BLE transport, authentication, crypto, packet handling, the health/workout parsers, and the protobuf schema definitions — and built Aerion from the ground up around them: Kotlin, Jetpack Compose, Material 3, a local SQLite database, and no network dependency.
+At that point, maintaining a fork of Gadgetbridge stopped making sense. It's a huge multi-device project built for a completely different purpose, and I just wanted a clean, modern cycling cockpit. So I pulled out the proven Xiaomi protocol layer (BLE transport, auth, crypto, parsers, and protobuf schemas) and built Aerion from scratch around it in Kotlin and Jetpack Compose.
 
-Gadgetbridge remains an excellent upstream project and the reason this was possible at all. Aerion uses only the extracted Xiaomi protocol layer derived from it, and is therefore licensed under AGPL-3.0 as well. See [NOTICE](NOTICE) for the exact attribution.
+Full credit goes to the Gadgetbridge project for making this possible in the first place. Because Aerion reuses that extracted protocol layer, it's also licensed under AGPL-3.0. See [NOTICE](NOTICE) for exact attribution.
 
-## Features
+## What it does
 
-- **Ride** — large live BPM readout, configurable target HR range with zone gauge, session timer/laps, HR trace graph with target band, on-watch buzz and phone alerts, manual resistance levels with shift coaching, dark OpenStreetMap tile map with 2D navigation follow-zoom, multi-GPX route library with a built-in Paris Seine riverside demo route, crash-safe session checkpointing.
-- **Health** — watch health dashboard (Heart Rate, Sleep, Stress, SpO2, Activity) with Day/Week/Month detail views, charts, measured-vs-reference framing, sleep stages, stress distribution, local deterministic insights.
-- **Today** — weekly target progress, 7-day TRIMP load, resting HR, sleep, daily activity, subjective check-in, manual workouts.
-- **Trends** — average HR bars, 28-day consistency heatmap, Ride A/B compare, resting HR and sleep rolling trends, aerobic efficiency estimate.
-- **History** — saved rides with detail view, CSV export, FIT export/import, decoded watch workouts with GPS and per-second details, search/filter.
-- **Settings** — watch pairing (MAC + auth key), target HR and weekly goal, GPX route library, full JSON backup/restore, health CSV export, coach snapshot export, Health Connect export, SpO2 capability status, data-quality diagnostics.
+* **Ride** — big live BPM readout, target HR range with a zone gauge, timer/laps, HR trace graph, on-watch buzz and phone alerts, manual resistance levels with shift coaching, dark OpenStreetMap tiles with follow-zoom, a multi-GPX route library (including a built-in Paris Seine riverside demo route), and crash-safe session checkpointing.
+* **Health** — watch health dashboard (Heart Rate, Sleep, Stress, SpO2, Activity) with Day/Week/Month views, sleep stages, stress distribution, and local deterministic insights.
+* **Today** — weekly target progress, 7-day TRIMP load, resting HR, sleep, daily activity, quick check-ins, and manual workouts.
+* **Trends** — average HR bars, 28-day consistency heatmap, Ride A/B comparison, rolling resting HR and sleep trends, and aerobic efficiency estimates.
+* **History** — saved rides with detail views, CSV export, FIT export/import, decoded watch workouts with GPS and per-second data, plus search/filter.
+* **Settings** — watch pairing (MAC + auth key), target HR and weekly goal, GPX route library, full JSON backup/restore, health CSV, coach snapshot, and Health Connect exports, SpO2 capability status, and data-quality diagnostics.
 
-Measured values and estimates are clearly distinguished in the UI.
+Anywhere the UI shows an estimate instead of a raw measurement, it's clearly labeled.
 
-## Project layout
+## Repo layout
 
-- `aerion/` — the standalone Android app (Gradle project, `app.aerion`).
-- `docs/screenshots/` — screenshots used in this README.
-- `LICENSE`, `NOTICE` — AGPL-3.0 license and third-party attribution.
+* `aerion/` — standalone Android app (`app.aerion`).
+* `docs/screenshots/` — screenshots used in this README.
+* `LICENSE`, `NOTICE` — AGPL-3.0 license and third-party attribution.
 
-The original Gadgetbridge checkout used as a reference during development is not part of this repository.
+(My original Gadgetbridge reference checkout isn't included here.)
 
-## Build
+## Building from source
 
-Requirements: JDK 17+ (Android Studio's bundled JDK works) and the Android SDK (`compileSdk 36`).
+You'll need JDK 17+ (Android Studio's bundled JDK works fine) and the Android SDK (`compileSdk 36`).
 
 ```powershell
 cd aerion
@@ -62,16 +64,16 @@ cd aerion
 .\gradlew.bat testDebugUnitTest
 ```
 
-On Linux/macOS use `./gradlew` instead. If the Android SDK is not found automatically, create `aerion/local.properties` with `sdk.dir=<path-to-android-sdk>` (this file is git-ignored).
+On Linux or macOS, swap in `./gradlew`. If Gradle can't find the Android SDK automatically, add `aerion/local.properties` with `sdk.dir=<path-to-android-sdk>` (it's git-ignored).
 
-The debug APK is written to `aerion/app/build/outputs/apk/debug/app-debug.apk`.
+You'll find the debug APK at `aerion/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Hardware scope
 
-Current target hardware is the Redmi Watch 2 Lite paired over BLE using the Xiaomi V1 protocol. Note that the watch's firmware caps automatic background HR sampling at one minute; continuous ~1s readings require an active live/realtime session. Cadence/resistance hardware (ESP32) and cloud AI coaching are explicitly out of scope for now.
+Right now, Aerion targets the **Redmi Watch 2 Lite** over BLE using the Xiaomi V1 protocol. The watch firmware caps passive background HR sampling at one minute, so getting ~1-second updates requires an active live session. External cadence/resistance sensors (ESP32) and cloud AI coaching are intentionally out of scope for now.
 
 ## License & attribution
 
-Aerion is licensed under the **GNU Affero General Public License v3.0** — see [LICENSE](LICENSE).
+Licensed under the **GNU Affero General Public License v3.0** — see [LICENSE](LICENSE).
 
-The Xiaomi BLE transport/auth layer, Xiaomi health/workout parsers, and protobuf schemas are ported from [Gadgetbridge](https://codeberg.org/Freeyourgadget/Gadgetbridge) (AGPL-3.0). See [NOTICE](NOTICE) for details.
+The Xiaomi BLE transport/auth layer, health/workout parsers, and protobuf schemas are ported from [Gadgetbridge](https://codeberg.org/Freeyourgadget/Gadgetbridge) (AGPL-3.0). See [NOTICE](NOTICE) for details.
