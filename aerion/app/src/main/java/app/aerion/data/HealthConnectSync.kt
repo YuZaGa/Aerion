@@ -1,6 +1,7 @@
 package app.aerion.data
 
 import android.content.Context
+import android.util.Log
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
@@ -50,6 +51,7 @@ object HealthConnectSync {
         val records: List<Record> = buildRecords(db)
         if (records.isEmpty()) return "No local health data to write to Health Connect"
         client.insertRecords(records)
+        Log.i("AerionHealthConnect", "Wrote ${records.size} records to Health Connect")
         return "Wrote ${records.size} records to Health Connect"
     }
 
