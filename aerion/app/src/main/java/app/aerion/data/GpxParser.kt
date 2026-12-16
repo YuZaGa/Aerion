@@ -191,21 +191,68 @@ object GpxParser {
         return builder.toString()
     }
 
-    /** Built-in rolling coastal/hill sample journey so the Ride cockpit works out of the box. */
+    /** Built-in demo journey: the Seine riverside cycle path in Paris, Eiffel Tower to Bastille. */
     fun sampleJourney(): VirtualJourney {
-        val pts = mutableListOf<RoutePoint>()
+        val coords = listOf(
+            48.8600 to 2.2938,
+            48.8605 to 2.2960,
+            48.8610 to 2.2985,
+            48.8615 to 2.3008,
+            48.8620 to 2.3030,
+            48.8625 to 2.3055,
+            48.8628 to 2.3080,
+            48.8630 to 2.3105,
+            48.8633 to 2.3128,
+            48.8632 to 2.3150,
+            48.8630 to 2.3175,
+            48.8628 to 2.3200,
+            48.8625 to 2.3225,
+            48.8622 to 2.3250,
+            48.8618 to 2.3275,
+            48.8615 to 2.3300,
+            48.8610 to 2.3325,
+            48.8605 to 2.3350,
+            48.8600 to 2.3375,
+            48.8593 to 2.3395,
+            48.8585 to 2.3410,
+            48.8575 to 2.3425,
+            48.8562 to 2.3445,
+            48.8550 to 2.3468,
+            48.8538 to 2.3486,
+            48.8525 to 2.3495,
+            48.8515 to 2.3510,
+            48.8505 to 2.3525,
+            48.8495 to 2.3545,
+            48.8485 to 2.3568,
+            48.8475 to 2.3590,
+            48.8465 to 2.3612,
+            48.8455 to 2.3632,
+            48.8448 to 2.3652,
+            48.8449 to 2.3655,
+            48.8460 to 2.3668,
+            48.8472 to 2.3676,
+            48.8483 to 2.3682,
+            48.8492 to 2.3687,
+            48.8500 to 2.3685,
+            48.8520 to 2.3690
+        )
+        val pts = ArrayList<RoutePoint>(coords.size)
         var km = 0.0
-        val count = 40
-        for (i in 0 until count) {
-            val t = i.toDouble() / (count - 1)
-            val lat = 44.0 + t * 0.28 + sin(t * Math.PI * 2.5) * 0.02
-            val lon = -73.4 + cos(t * Math.PI * 1.8) * 0.04 + t * 0.08
-            val ele = 90.0 + sin(t * Math.PI * 3.0) * 65.0 + t * 80.0
-            val grade = if (i == 0) 0.0 else ((ele - pts.last().elevationM) / 1000.0) * 100.0
-            if (i > 0) km += 1.0
+        for (i in coords.indices) {
+            val (lat, lon) = coords[i]
+            val ele = 35.0 + sin(i * 0.45) * 2.5
+            var grade = 0.0
+            if (i > 0) {
+                val (prevLat, prevLon) = coords[i - 1]
+                val segKm = haversineKm(prevLat, prevLon, lat, lon)
+                km += segKm
+                if (segKm > 0.001) {
+                    grade = ((ele - pts.last().elevationM) / (segKm * 1000.0)) * 100.0
+                }
+            }
             pts.add(RoutePoint(lat, lon, ele, km, grade.coerceIn(-12.0, 12.0)))
         }
-        return VirtualJourney(name = "Demo Route", points = pts, totalKm = km, hasElevation = true)
+        return VirtualJourney(name = "Seine Riverside - Paris", points = pts, totalKm = km, hasElevation = true)
     }
 
     private fun haversineKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {

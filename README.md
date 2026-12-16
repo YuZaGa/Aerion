@@ -35,7 +35,7 @@ Gadgetbridge remains an excellent upstream project and the reason this was possi
 
 ## Features
 
-- **Ride** — large live BPM readout, configurable target HR range with zone gauge, session timer/laps, HR trace graph with target band, on-watch buzz and phone alerts, manual resistance levels with shift coaching, dark OpenStreetMap tile map with 2D navigation follow-zoom, multi-GPX route library, crash-safe session checkpointing.
+- **Ride** — large live BPM readout, configurable target HR range with zone gauge, session timer/laps, HR trace graph with target band, on-watch buzz and phone alerts, manual resistance levels with shift coaching, dark OpenStreetMap tile map with 2D navigation follow-zoom, multi-GPX route library with a built-in Paris Seine riverside demo route, crash-safe session checkpointing.
 - **Health** — watch health dashboard (Heart Rate, Sleep, Stress, SpO2, Activity) with Day/Week/Month detail views, charts, measured-vs-reference framing, sleep stages, stress distribution, local deterministic insights.
 - **Today** — weekly target progress, 7-day TRIMP load, resting HR, sleep, daily activity, subjective check-in, manual workouts.
 - **Trends** — average HR bars, 28-day consistency heatmap, Ride A/B compare, resting HR and sleep rolling trends, aerobic efficiency estimate.
