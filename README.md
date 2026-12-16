@@ -7,6 +7,30 @@
 
 All data stays on the device in a local SQLite database. There is no account, no cloud backend, and no analytics.
 
+## Screenshots
+
+Captured on a Xiaomi Pad 6.
+
+| Today | Trends |
+| --- | --- |
+| ![Today overview](docs/screenshots/02-today.png) | ![Trends](docs/screenshots/04-trends.png) |
+| **Rides** | **Settings** |
+| ![Rides history](docs/screenshots/05-history.png) | ![Settings](docs/screenshots/06-settings.png) |
+
+## Origins: how Gadgetbridge helped, and why Aerion is separate
+
+Aerion started with a simple question: the Redmi Watch 2 Lite can show heart rate on its own screen, so why couldn't it stream live heart rate to a phone for indoor cycling?
+
+[Gadgetbridge](https://codeberg.org/Freeyourgadget/Gadgetbridge) made that question answerable. It already knew how to talk to the watch — the Xiaomi BLE V1 protocol, the pairing and authentication handshake, and the health data streams (`ACTIVITY_DAILY`, sleep, manual spot checks, workouts). Using Gadgetbridge as the reference and test bench, I extracted the watch auth key from Mi Fitness logs, got the watch authenticated, and watched the logs to see what the hardware was actually sending.
+
+The problem turned out to be one line of behavior. The watch does transmit realtime stats over BLE — logcat showed `Got realtime stats` arriving on command `00000051`. But Gadgetbridge's `XiaomiHealthService` treated the request as a one-shot: it set the realtime stats consumer to `ONE_SHOT: true`, received a single packet, and immediately flipped it back to `false`. The hardware was capable of a continuous stream; the service was simply hanging up after the first reading.
+
+I patched `XiaomiHealthService` to leave the consumer open, added a small `LiveHeartRateActivity` with Zone 2 color feedback, and installed the build on the phone. Once realtime stats kept flowing at roughly one reading per second, the game was on. The watch could do everything this project needed; the rest was a product problem.
+
+At that point, building on top of Gadgetbridge stopped making sense. Gadgetbridge is a large, multi-device app with years of history and a different architecture; the feature I wanted was a focused, modern cycling cockpit. So I took the essential pieces that had already been proven — the Xiaomi BLE transport, authentication, crypto, packet handling, the health/workout parsers, and the protobuf schema definitions — and built Aerion from the ground up around them: Kotlin, Jetpack Compose, Material 3, a local SQLite database, and no network dependency.
+
+Gadgetbridge remains an excellent upstream project and the reason this was possible at all. Aerion uses only the extracted Xiaomi protocol layer derived from it, and is therefore licensed under AGPL-3.0 as well. See [NOTICE](NOTICE) for the exact attribution, and [NOTES_AND_FINDINGS.md](NOTES_AND_FINDINGS.md) for the original debugging notes.
+
 ## Features
 
 - **Ride** — large live BPM readout, configurable target HR range with zone gauge, session timer/laps, HR trace graph with target band, on-watch buzz and phone alerts, manual resistance levels with shift coaching, dark OpenStreetMap tile map with 2D navigation follow-zoom, multi-GPX route library, crash-safe session checkpointing.
@@ -21,6 +45,7 @@ Measured values and estimates are clearly distinguished in the UI.
 ## Project layout
 
 - `aerion/` — the standalone Android app (Gradle project, `app.aerion`).
+- `docs/screenshots/` — screenshots used in this README.
 - `PRD.md` — product requirements and current feature status.
 - `ROADMAP.md` — remaining work and verification notes.
 - `NOTES_AND_FINDINGS.md` — hardware, protocol, and live-HR findings.
@@ -44,7 +69,7 @@ The debug APK is written to `aerion/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Hardware scope
 
-Current target hardware is the Redmi Watch 2 Lite paired over BLE using the Xiaomi V1 protocol. Cadence/resistance hardware (ESP32) and cloud AI coaching are explicitly out of scope for now.
+Current target hardware is the Redmi Watch 2 Lite paired over BLE using the Xiaomi V1 protocol. Note that the watch's firmware caps automatic background HR sampling at one minute; continuous ~1s readings require an active live/realtime session. Cadence/resistance hardware (ESP32) and cloud AI coaching are explicitly out of scope for now.
 
 ## License & attribution
 
