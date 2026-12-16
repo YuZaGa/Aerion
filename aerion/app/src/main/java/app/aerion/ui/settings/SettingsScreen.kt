@@ -68,10 +68,19 @@ fun SettingsScreen(
     watchCharging: Boolean? = null,
     watchWorn: Boolean? = null,
     watchSleeping: Boolean? = null,
+    watchSpo2AllDayCapable: Boolean? = null,
+    watchSpo2Mode: Int? = null,
+    onSetSpo2AllDay: (Boolean) -> Unit = {},
     onImportGpx: () -> Unit,
     onSelectRoute: (String) -> Unit,
     onDeleteRoute: (String) -> Unit,
     onExportBackup: () -> Unit = {},
+    onRestoreBackup: () -> Unit = {},
+    onExportHealthCsv: () -> Unit = {},
+    onExportCoachSnapshot: () -> Unit = {},
+    onImportFit: () -> Unit = {},
+    onSyncHealthConnect: () -> Unit = {},
+    onClearRawWatchFiles: () -> Unit = {},
     onPushWatchAlerts: (Int, Int) -> Unit
 ) {
     var mac by remember(settings.watchMac) { mutableStateOf(settings.watchMac) }
@@ -84,8 +93,12 @@ fun SettingsScreen(
     var haptic by remember(settings.hapticAlerts) { mutableStateOf(settings.hapticAlerts) }
     var routePendingDelete by remember { mutableStateOf<SavedJourney?>(null) }
     val context = LocalContext.current
-    val rawWatchFiles = remember {
+    var rawFilesRefresh by remember { mutableStateOf(0) }
+    val rawWatchFiles = remember(rawFilesRefresh) {
         java.io.File(context.filesDir, "watch_raw").listFiles()?.size ?: 0
+    }
+    val dbSizeBytes = remember(rawFilesRefresh) {
+        runCatching { context.getDatabasePath("aerion.db").length() }.getOrDefault(0L)
     }
 
     val parsedLow = lowText.toIntOrNull()
@@ -386,12 +399,69 @@ fun SettingsScreen(
             }
         }
 
+        // Watch monitoring config (all-day stress is sent on connect, SpO2 is reported by watch)
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = AerionColors.Surface)) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("WATCH MONITORING", color = AerionColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("All-day SpO2 monitoring", color = AerionColors.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                        Text(
+                            text = when {
+                                watchSpo2AllDayCapable == false -> "Watch reports all-day SpO2 is not supported on this firmware"
+                                watchSpo2Mode == null -> "Waiting for watch SpO2 config…"
+                                watchSpo2Mode == 2 -> "Enabled on watch (all-day mode)"
+                                watchSpo2Mode == 1 -> "Sleep-only mode on watch"
+                                else -> "Off on watch"
+                            },
+                            color = if (watchSpo2Mode == 2) AerionColors.TargetGreen else AerionColors.TextMuted,
+                            fontSize = 11.sp
+                        )
+                    }
+                    Switch(
+                        checked = watchSpo2Mode == 2,
+                        enabled = isConnected && watchSpo2AllDayCapable != false,
+                        onCheckedChange = { onSetSpo2AllDay(it) }
+                    )
+                }
+                Text(
+                    "All-day stress tracking is enabled automatically on connect. SpO2 depends on watch firmware support and battery.",
+                    color = AerionColors.TextMuted,
+                    fontSize = 11.sp
+                )
+            }
+        }
+
+        // Health Connect sync
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = AerionColors.Surface)) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("HEALTH CONNECT", color = AerionColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
+                Text(
+                    "Write measured steps, background heart rate, sleep sessions/stages, manual SpO2 spot checks and cycling sessions to Android Health Connect. One-way export; Aerion stays local.",
+                    color = AerionColors.TextMuted,
+                    fontSize = 12.sp
+                )
+                OutlinedButton(
+                    onClick = onSyncHealthConnect,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp)
+                ) {
+                    Text("Sync to Health Connect", color = AerionColors.BelowSky, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+
         // Data Quality & Privacy card
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = AerionColors.Surface)) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("DATA QUALITY & PRIVACY", color = AerionColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
                 Text("• Live samples in buffer: $totalSamplesCaptured", color = AerionColors.TextPrimary, fontSize = 13.sp)
                 Text("• Raw watch files saved: $rawWatchFiles (workouts/unparsed files)", color = AerionColors.TextPrimary, fontSize = 13.sp)
+                Text(
+                    text = "• Database size: ${if (dbSizeBytes >= 1024 * 1024) "%.1f MB".format(dbSizeBytes / 1048576.0) else "${dbSizeBytes / 1024} KB"}",
+                    color = AerionColors.TextPrimary,
+                    fontSize = 13.sp
+                )
                 Text(
                     text = "• Last reading age: ${lastSampleAgeSec?.let { "${it}s ago" } ?: "none yet"}",
                     color = if (lastSampleAgeSec != null && lastSampleAgeSec <= 3) AerionColors.TargetGreen else AerionColors.TextMuted,
@@ -407,7 +477,47 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp)
                 ) {
-                    Text("Export Sessions Backup (JSON)", color = AerionColors.TextPrimary, fontWeight = FontWeight.SemiBold)
+                    Text("Export Full Backup (JSON)", color = AerionColors.TextPrimary, fontWeight = FontWeight.SemiBold)
+                }
+                OutlinedButton(
+                    onClick = onRestoreBackup,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp)
+                ) {
+                    Text("Restore Backup (JSON)", color = AerionColors.TargetGreen, fontWeight = FontWeight.SemiBold)
+                }
+                OutlinedButton(
+                    onClick = onExportHealthCsv,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp)
+                ) {
+                    Text("Export Health CSV", color = AerionColors.TextPrimary, fontWeight = FontWeight.SemiBold)
+                }
+                OutlinedButton(
+                    onClick = onExportCoachSnapshot,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp)
+                ) {
+                    Text("Export Coach Snapshot (JSON)", color = AerionColors.BelowSky, fontWeight = FontWeight.SemiBold)
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = onImportFit,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(24.dp)
+                    ) {
+                        Text("Import FIT Ride", color = AerionColors.TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            onClearRawWatchFiles()
+                            rawFilesRefresh++
+                        },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(24.dp)
+                    ) {
+                        Text("Clear Raw Files", color = AerionColors.AboveCoral, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    }
                 }
             }
         }

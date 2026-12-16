@@ -34,9 +34,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.aerion.data.BikeTelemetryEstimator
 import app.aerion.data.CyclingSession
+import app.aerion.data.HealthDashboardState
+import app.aerion.data.HealthFormat
+import app.aerion.data.HealthInsights
 import app.aerion.data.RideAnalytics
 import app.aerion.ui.components.AerionScrollPage
+import app.aerion.ui.health.DayBar
+import app.aerion.ui.health.DayBarChart
+import app.aerion.ui.health.SleepStackedBars
 import app.aerion.ui.theme.AerionColors
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -44,7 +51,10 @@ import java.util.Date
 import java.util.Locale
 
 @Composable
-fun TrendsScreen(sessions: List<CyclingSession>) {
+fun TrendsScreen(
+    sessions: List<CyclingSession>,
+    health: HealthDashboardState = HealthDashboardState()
+) {
     val chronological = sessions.sortedBy { it.startedAtMs }
     val avgHrs = chronological.map { it.avgHr }
     val dayFmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
@@ -253,6 +263,178 @@ fun TrendsScreen(sessions: List<CyclingSession>) {
                     WeeklyLegendDot(AerionColors.TextMuted.copy(alpha = 0.35f), "No HR")
                     Spacer(Modifier.width(2.dp))
                     Text("minutes per week", color = AerionColors.TextMuted, fontSize = 10.sp)
+                }
+            }
+        }
+
+        // Measured health baselines from synced watch data.
+        val dailyAsc = remember(health.recentDays) { health.recentDays.sortedBy { it.dateIso } }
+        val last14Days = dailyAsc.takeLast(14)
+        val last7Days = dailyAsc.takeLast(7)
+        val prev7Days = dailyAsc.dropLast(7).takeLast(7)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = AerionColors.Surface)
+        ) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("RESTING HR · MEASURED BASELINE", color = AerionColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
+                val r7 = HealthInsights.hrStatsFromDays(last7Days).resting
+                val r28 = HealthInsights.hrStatsFromDays(dailyAsc.takeLast(28)).resting
+                val rPrev = HealthInsights.hrStatsFromDays(prev7Days).resting
+                if (last14Days.none { it.restingHr != null }) {
+                    Text("Resting HR appears after daily watch summaries sync.", color = AerionColors.TextMuted, fontSize = 13.sp)
+                } else {
+                    Text(
+                        text = buildString {
+                            append("7-day avg ${r7?.let { "$it bpm" } ?: "--"}")
+                            append(" · 28-day avg ${r28?.let { "$it bpm" } ?: "--"}")
+                            if (r7 != null && rPrev != null) {
+                                val diff = r7 - rPrev
+                                append(" · vs prior week ${if (diff > 0) "+" else ""}$diff bpm")
+                            }
+                        },
+                        color = AerionColors.TargetGreen,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        style = TextStyle(fontFeatureSettings = "tnum")
+                    )
+                    val bars = last14Days.map { d ->
+                        DayBar(
+                            label = shortDateFmt.format(Date(runCatching { dayFmt.parse(d.dateIso) }.getOrNull()?.time ?: 0L)),
+                            min = d.restingHr,
+                            max = d.restingHr,
+                            avg = d.restingHr
+                        )
+                    }
+                    val restValues = last14Days.mapNotNull { it.restingHr }
+                    DayBarChart(
+                        bars = bars,
+                        color = AerionColors.TargetGreen,
+                        yMin = 40,
+                        yMax = ((restValues.maxOrNull() ?: 80) + 8).coerceAtLeast(70),
+                        spanFromZero = true,
+                        height = 130
+                    )
+                    Text("Daily resting HR bars (bpm) · measured by watch", color = AerionColors.TextMuted, fontSize = 10.sp)
+                }
+            }
+        }
+
+        val recentSleeps = remember(health.recentSleep) { health.recentSleep.take(7).sortedBy { it.startMs } }
+        val sleepRegularity = remember(recentSleeps) { HealthInsights.sleepRegularity(recentSleeps) }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = AerionColors.Surface)
+        ) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("SLEEP · 7 NIGHT TREND", color = AerionColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
+                if (recentSleeps.isEmpty()) {
+                    Text("Sleep nights appear here after you wear the watch overnight and sync in the morning.", color = AerionColors.TextMuted, fontSize = 13.sp)
+                } else {
+                    val avgSleep = HealthInsights.averageSleepDuration(recentSleeps)
+                    val avgEff = recentSleeps.mapNotNull { it.efficiencyPercent }.takeIf { it.isNotEmpty() }?.average()?.toInt()
+                    Text(
+                        text = buildString {
+                            append("Average ${HealthFormat.formatMinutes(avgSleep)}")
+                            avgEff?.let { append(" · efficiency $it% (${HealthFormat.sleepQualityLabel(it)})") }
+                            sleepRegularity?.let { reg ->
+                                append(" · onset ${reg.onsetRegularityLabel.lowercase(Locale.getDefault())} ±${reg.onsetStdDevMinutes} min")
+                            }
+                        },
+                        color = AerionColors.SleepIndigo,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        style = TextStyle(fontFeatureSettings = "tnum")
+                    )
+                    SleepStackedBars(sessions = recentSleeps, modifier = Modifier.fillMaxWidth())
+                }
+            }
+        }
+
+        if (last14Days.isNotEmpty()) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = AerionColors.Surface)
+            ) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("DAILY HEALTH · 7 DAY AVERAGES", color = AerionColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
+                    val stress7 = HealthInsights.stressStatsFromDays(last7Days).avg
+                    val steps7 = HealthInsights.activityTotals(last7Days).stepsAvg
+                    val standing7 = HealthInsights.activityTotals(last7Days).standingHoursAvg
+                    val spo27 = HealthInsights.spo2StatsFromDays(last7Days).avg
+                    val kcal7 = HealthInsights.activityTotals(last7Days).activeKcalAvg
+                    Text(
+                        text = buildList {
+                            add("Steps ${steps7 ?: "--"}/day")
+                            add("Active kcal ${kcal7 ?: "--"}/day")
+                            add("Standing ${standing7?.let { "$it h" } ?: "--"}/day")
+                            add("Stress ${stress7 ?: "--"}${stress7?.let { " (${HealthFormat.stressLabel(it)})" } ?: ""}")
+                            add("SpO2 ${spo27?.let { "$it%" } ?: "--"}")
+                        }.joinToString(" · "),
+                        color = AerionColors.TextPrimary,
+                        fontSize = 13.sp,
+                        style = TextStyle(fontFeatureSettings = "tnum")
+                    )
+                    val stressBars = last14Days.map { d ->
+                        DayBar(
+                            label = shortDateFmt.format(Date(runCatching { dayFmt.parse(d.dateIso) }.getOrNull()?.time ?: 0L)),
+                            min = d.stressMin,
+                            max = d.stressMax,
+                            avg = d.stressAvg
+                        )
+                    }
+                    if (last14Days.any { it.stressAvg != null || it.stressMin != null }) {
+                        DayBarChart(
+                            bars = stressBars,
+                            color = AerionColors.LoadAmber,
+                            yMin = 0,
+                            yMax = 100,
+                            height = 120
+                        )
+                        Text("Daily stress min–max range (measured, 0–100)", color = AerionColors.TextMuted, fontSize = 10.sp)
+                    }
+                }
+            }
+        }
+
+        // Aerobic efficiency (estimated watts divided by measured HR) for rides with resistance level.
+        val efficiencyRides = chronological.mapNotNull { session ->
+            val level = session.resistanceLabel?.let { Regex("(\\d+)").find(it)?.groupValues?.getOrNull(1)?.toIntOrNull() } ?: return@mapNotNull null
+            val estimatedWatts = BikeTelemetryEstimator.estimateWatts(level, cadenceRpm = null)
+            if (session.avgHr <= 0) null else Triple(session, estimatedWatts, estimatedWatts.toFloat() / session.avgHr)
+        }
+        if (efficiencyRides.isNotEmpty()) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = AerionColors.Surface)
+            ) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("AEROBIC EFFICIENCY* · EST. WATTS / BPM", color = AerionColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
+                    efficiencyRides.takeLast(8).forEach { (session, watts, eff) ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(
+                                "${shortDateFmt.format(Date(session.startedAtMs))} ${timeFmt.format(Date(session.startedAtMs))} · ${session.resistanceLabel}",
+                                color = AerionColors.TextMuted,
+                                fontSize = 12.sp
+                            )
+                            Text(
+                                "%.2f W/bpm (est. %d W ÷ %d bpm)".format(eff, watts, session.avgHr),
+                                color = AerionColors.TextPrimary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                style = TextStyle(fontFeatureSettings = "tnum")
+                            )
+                        }
+                    }
+                    Text(
+                        "Higher is better at comparable resistance. Watts are estimated from resistance level; HR is measured.",
+                        color = AerionColors.TextMuted,
+                        fontSize = 10.sp
+                    )
                 }
             }
         }

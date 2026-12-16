@@ -101,6 +101,47 @@ data class SleepSession(
         }
 }
 
+data class WatchGpsPoint(
+    val timestampMs: Long,
+    val latitude: Double,
+    val longitude: Double,
+    val altitude: Double? = null,
+    val speedMps: Float? = null
+)
+
+data class WorkoutDetailSample(
+    val timestampMs: Long,
+    val hr: Int? = null,
+    val cadence: Int? = null,
+    val speedMps: Float? = null,
+    val altitude: Float? = null
+)
+
+data class WatchWorkout(
+    val startMs: Long,
+    val endMs: Long = startMs,
+    val subtypeCode: Int = 0,
+    val version: Int = 0,
+    val activityName: String = "Workout",
+    val activeSeconds: Int? = null,
+    val calories: Int? = null,
+    val avgHr: Int? = null,
+    val maxHr: Int? = null,
+    val minHr: Int? = null,
+    val distanceMeters: Int? = null,
+    val steps: Int? = null,
+    val trainingEffect: Float? = null,
+    val gpsPoints: List<WatchGpsPoint> = emptyList(),
+    val detailSamples: List<WorkoutDetailSample> = emptyList(),
+    val rawFile: String? = null
+)
+
+data class SleepStageRecord(
+    val sessionStartMs: Long,
+    val timestampMs: Long,
+    val stage: Int
+)
+
 /** Flattened health view used by Compose screens. */
 data class HealthDashboardState(
     val today: DailyHealth? = null,
@@ -125,13 +166,8 @@ object HealthFormat {
         return "%.2f km".format(meters / 1000.0)
     }
 
-    fun stressLabel(value: Int?): String = when {
-        value == null -> "--"
-        value < 30 -> "Relaxed"
-        value < 60 -> "Normal"
-        value < 80 -> "Elevated"
-        else -> "High"
-    }
+    fun stressLabel(value: Int?): String =
+        if (value == null) "--" else StressCategory.fromValue(value).label
 
     fun sleepQualityLabel(efficiency: Int?): String = when {
         efficiency == null -> "--"

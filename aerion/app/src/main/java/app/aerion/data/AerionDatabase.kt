@@ -180,6 +180,32 @@ class AerionDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
             """.trimIndent()
         )
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_sleep_stages_session ON sleep_stages(session_start_ms)")
+        createWatchWorkoutsTable(db)
+    }
+
+    private fun createWatchWorkoutsTable(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS watch_workouts (
+                start_ms INTEGER PRIMARY KEY,
+                end_ms INTEGER NOT NULL,
+                subtype_code INTEGER NOT NULL DEFAULT 0,
+                version INTEGER NOT NULL DEFAULT 0,
+                activity_name TEXT NOT NULL DEFAULT 'Workout',
+                active_seconds INTEGER,
+                calories INTEGER,
+                avg_hr INTEGER,
+                max_hr INTEGER,
+                min_hr INTEGER,
+                distance_meters INTEGER,
+                steps INTEGER,
+                training_effect REAL,
+                gps_json TEXT,
+                detail_samples_json TEXT,
+                raw_file TEXT
+            )
+            """.trimIndent()
+        )
     }
 
     private fun addColumnIfMissing(db: SQLiteDatabase, table: String, column: String, type: String) {
@@ -253,6 +279,12 @@ class AerionDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
                 """.trimIndent()
             )
             db.execSQL("CREATE INDEX IF NOT EXISTS idx_sleep_stages_session ON sleep_stages(session_start_ms)")
+        }
+        if (oldVersion < 4) {
+            createWatchWorkoutsTable(db)
+        }
+        if (oldVersion < 5) {
+            addColumnIfMissing(db, "watch_workouts", "detail_samples_json", "TEXT")
         }
     }
 
@@ -846,6 +878,190 @@ class AerionDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
         return result
     }
 
+    fun getRecentSleepSessionsAll(): List<SleepSession> = getRecentSleepSessions(100000)
+
+    fun getAllSleepStageRecords(): List<SleepStageRecord> {
+        val result = mutableListOf<SleepStageRecord>()
+        readableDatabase.rawQuery(
+            "SELECT session_start_ms, timestamp_ms, stage FROM sleep_stages ORDER BY session_start_ms, timestamp_ms",
+            null
+        ).use { c ->
+            while (c.moveToNext()) {
+                result.add(SleepStageRecord(c.getLong(0), c.getLong(1), c.getInt(2)))
+            }
+        }
+        return result
+    }
+
+    fun getAllCheckIns(): List<DailyCheckIn> {
+        val result = mutableListOf<DailyCheckIn>()
+        readableDatabase.rawQuery(
+            "SELECT date_iso, rested_score, energy_score, fatigue_note FROM daily_checkins ORDER BY date_iso",
+            null
+        ).use { c ->
+            while (c.moveToNext()) {
+                result.add(
+                    DailyCheckIn(
+                        dateIso = c.getString(0),
+                        restedScore = c.getInt(1),
+                        energyScore = c.getInt(2),
+                        fatigueNote = c.getString(3) ?: ""
+                    )
+                )
+            }
+        }
+        return result
+    }
+
+    fun upsertWatchWorkout(workout: WatchWorkout) {
+        val existing = getWatchWorkout(workout.startMs)
+        val merged = WatchWorkout(
+            startMs = workout.startMs,
+            endMs = if (workout.endMs > workout.startMs) workout.endMs else existing?.endMs ?: workout.startMs,
+            subtypeCode = if (workout.subtypeCode != 0) workout.subtypeCode else existing?.subtypeCode ?: 0,
+            version = if (workout.version != 0) workout.version else existing?.version ?: 0,
+            activityName = workout.activityName.takeIf { it.isNotBlank() && it != "Workout" }
+                ?: existing?.activityName ?: "Workout",
+            activeSeconds = workout.activeSeconds ?: existing?.activeSeconds,
+            calories = workout.calories ?: existing?.calories,
+            avgHr = workout.avgHr ?: existing?.avgHr,
+            maxHr = workout.maxHr ?: existing?.maxHr,
+            minHr = workout.minHr ?: existing?.minHr,
+            distanceMeters = workout.distanceMeters ?: existing?.distanceMeters,
+            steps = workout.steps ?: existing?.steps,
+            trainingEffect = workout.trainingEffect ?: existing?.trainingEffect,
+            gpsPoints = workout.gpsPoints.takeIf { it.isNotEmpty() } ?: existing?.gpsPoints.orEmpty(),
+            detailSamples = workout.detailSamples.takeIf { it.isNotEmpty() } ?: existing?.detailSamples.orEmpty(),
+            rawFile = workout.rawFile ?: existing?.rawFile
+        )
+        val gpsArray = org.json.JSONArray()
+        merged.gpsPoints.forEach { p ->
+            gpsArray.put(
+                org.json.JSONObject().apply {
+                    put("t", p.timestampMs)
+                    put("lat", p.latitude)
+                    put("lon", p.longitude)
+                    if (p.altitude != null) put("alt", p.altitude)
+                    if (p.speedMps != null) put("spd", p.speedMps.toDouble())
+                }
+            )
+        }
+        val detailArray = org.json.JSONArray()
+        merged.detailSamples.forEach { s ->
+            detailArray.put(
+                org.json.JSONObject().apply {
+                    put("t", s.timestampMs)
+                    if (s.hr != null) put("hr", s.hr)
+                    if (s.cadence != null) put("cad", s.cadence)
+                    if (s.speedMps != null) put("spd", s.speedMps.toDouble())
+                    if (s.altitude != null) put("alt", s.altitude.toDouble())
+                }
+            )
+        }
+        val values = ContentValues().apply {
+            put("start_ms", merged.startMs)
+            put("end_ms", merged.endMs)
+            put("subtype_code", merged.subtypeCode)
+            put("version", merged.version)
+            put("activity_name", merged.activityName)
+            putOrNull("active_seconds", merged.activeSeconds)
+            putOrNull("calories", merged.calories)
+            putOrNull("avg_hr", merged.avgHr)
+            putOrNull("max_hr", merged.maxHr)
+            putOrNull("min_hr", merged.minHr)
+            putOrNull("distance_meters", merged.distanceMeters)
+            putOrNull("steps", merged.steps)
+            if (merged.trainingEffect != null) put("training_effect", merged.trainingEffect) else putNull("training_effect")
+            put("gps_json", if (merged.gpsPoints.isEmpty()) null else gpsArray.toString())
+            put("detail_samples_json", if (merged.detailSamples.isEmpty()) null else detailArray.toString())
+            putOrNull("raw_file", merged.rawFile)
+        }
+        writableDatabase.insertWithOnConflict("watch_workouts", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    fun getWatchWorkout(startMs: Long): WatchWorkout? {
+        readableDatabase.rawQuery(
+            "SELECT * FROM watch_workouts WHERE start_ms = ?",
+            arrayOf(startMs.toString())
+        ).use { c ->
+            return if (c.moveToFirst()) c.toWatchWorkout() else null
+        }
+    }
+
+    fun deleteWatchWorkout(startMs: Long) {
+        writableDatabase.delete("watch_workouts", "start_ms = ?", arrayOf(startMs.toString()))
+    }
+
+    fun getWatchWorkouts(limit: Int = 100): List<WatchWorkout> {
+        val result = mutableListOf<WatchWorkout>()
+        readableDatabase.rawQuery(
+            "SELECT * FROM watch_workouts ORDER BY start_ms DESC LIMIT ?",
+            arrayOf(limit.coerceAtLeast(1).toString())
+        ).use { c ->
+            while (c.moveToNext()) result.add(c.toWatchWorkout())
+        }
+        return result
+    }
+
+    private fun android.database.Cursor.toWatchWorkout(): WatchWorkout {
+        val gpsJson = getColumnIndexOrThrow("gps_json").let { if (isNull(it)) null else getString(it) }
+        val points = ArrayList<WatchGpsPoint>()
+        if (!gpsJson.isNullOrBlank()) {
+            runCatching {
+                val arr = org.json.JSONArray(gpsJson)
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    points.add(
+                        WatchGpsPoint(
+                            timestampMs = o.optLong("t"),
+                            latitude = o.optDouble("lat"),
+                            longitude = o.optDouble("lon"),
+                            altitude = if (o.has("alt")) o.optDouble("alt") else null,
+                            speedMps = if (o.has("spd")) o.optDouble("spd").toFloat() else null
+                        )
+                    )
+                }
+            }
+        }
+        val detailJson = getColumnIndexOrThrow("detail_samples_json").let { if (isNull(it)) null else getString(it) }
+        val detailSamples = ArrayList<WorkoutDetailSample>()
+        if (!detailJson.isNullOrBlank()) {
+            runCatching {
+                val arr = org.json.JSONArray(detailJson)
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    detailSamples.add(
+                        WorkoutDetailSample(
+                            timestampMs = o.optLong("t"),
+                            hr = if (o.has("hr")) o.optInt("hr") else null,
+                            cadence = if (o.has("cad")) o.optInt("cad") else null,
+                            speedMps = if (o.has("spd")) o.optDouble("spd").toFloat() else null,
+                            altitude = if (o.has("alt")) o.optDouble("alt").toFloat() else null
+                        )
+                    )
+                }
+            }
+        }
+        return WatchWorkout(
+            startMs = getLong(getColumnIndexOrThrow("start_ms")),
+            endMs = getLong(getColumnIndexOrThrow("end_ms")),
+            subtypeCode = getInt(getColumnIndexOrThrow("subtype_code")),
+            version = getInt(getColumnIndexOrThrow("version")),
+            activityName = getString(getColumnIndexOrThrow("activity_name")) ?: "Workout",
+            activeSeconds = nullableInt(getColumnIndexOrThrow("active_seconds")),
+            calories = nullableInt(getColumnIndexOrThrow("calories")),
+            avgHr = nullableInt(getColumnIndexOrThrow("avg_hr")),
+            maxHr = nullableInt(getColumnIndexOrThrow("max_hr")),
+            minHr = nullableInt(getColumnIndexOrThrow("min_hr")),
+            distanceMeters = nullableInt(getColumnIndexOrThrow("distance_meters")),
+            steps = nullableInt(getColumnIndexOrThrow("steps")),
+            trainingEffect = nullableFloat(getColumnIndexOrThrow("training_effect")),
+            gpsPoints = points,
+            detailSamples = detailSamples,
+            rawFile = getColumnIndexOrThrow("raw_file").let { if (isNull(it)) null else getString(it) }
+        )
+    }
+
     fun updateLiveWatchStats(dateIso: String, timestampMs: Long, calories: Int?, standingHours: Int?) {
         if (calories == null && standingHours == null) return
         val existing = getDailyHealth(dateIso)
@@ -949,6 +1165,6 @@ class AerionDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
 
     companion object {
         private const val DB_NAME = "aerion.db"
-        private const val DB_VERSION = 3
+        private const val DB_VERSION = 5
     }
 }

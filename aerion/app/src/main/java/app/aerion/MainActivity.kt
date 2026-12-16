@@ -58,22 +58,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.lifecycle.lifecycleScope
 import app.aerion.ble.WatchConnectionState
 import app.aerion.ble.XiaomiBleClient
 import app.aerion.data.ActiveRideSnapshot
 import app.aerion.data.ActiveRideStore
+import app.aerion.data.AerionBackup
 import app.aerion.data.AerionDatabase
 import app.aerion.data.BikeTelemetryEstimator
 import app.aerion.data.CyclingSession
+import app.aerion.data.FitCodec
 import app.aerion.data.GpxParser
+import app.aerion.data.HealthCoach
+import app.aerion.data.HealthConnectSync
 import app.aerion.data.HealthDashboardState
 import app.aerion.data.HealthSample
 import app.aerion.data.HrSample
 import app.aerion.data.JourneyLibrary
 import app.aerion.data.ParsedHealthFile
+import app.aerion.data.ParsedWorkoutFile
 import app.aerion.data.RideAnalytics
 import app.aerion.data.SavedJourney
 import app.aerion.data.VirtualJourney
+import app.aerion.data.WatchWorkout
 import app.aerion.data.ZoneAlertController
 import app.aerion.ui.health.HealthScreen
 import app.aerion.ui.history.HistoryScreen
@@ -86,7 +93,10 @@ import app.aerion.ui.theme.AerionColors
 import app.aerion.ui.theme.AerionTheme
 import app.aerion.ui.today.TodayScreen
 import app.aerion.ui.trends.TrendsScreen
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -136,6 +146,83 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private var onRestoreFinished: (() -> Unit)? = null
+
+    private val backupPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        uri ?: return@registerForActivityResult
+        Thread {
+            try {
+                val text = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: return@Thread
+                val summary = AerionBackup.import(db, text)
+                runOnUiThread {
+                    onRestoreFinished?.invoke()
+                    Toast.makeText(this, summary, Toast.LENGTH_LONG).show()
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    Toast.makeText(this, "Restore failed: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
+    }
+
+    private val fitPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        uri ?: return@registerForActivityResult
+        Thread {
+            try {
+                val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@Thread
+                val session = FitCodec.importSession(
+                    bytes = bytes,
+                    targetLow = prefs.getInt(KEY_TARGET_LOW, 120),
+                    targetHigh = prefs.getInt(KEY_TARGET_HIGH, 140)
+                )
+                if (session != null) {
+                    db.saveSession(session)
+                    runOnUiThread {
+                        onRestoreFinished?.invoke()
+                        Toast.makeText(this, "Imported FIT ride (${session.durationSeconds / 60} min)", Toast.LENGTH_LONG).show()
+                    }
+                } else {
+                    runOnUiThread { Toast.makeText(this, "Could not parse FIT file", Toast.LENGTH_LONG).show() }
+                }
+            } catch (e: Exception) {
+                runOnUiThread { Toast.makeText(this, "FIT import failed: ${e.message}", Toast.LENGTH_LONG).show() }
+            }
+        }.start()
+    }
+
+    private val healthConnectPermissionLauncher = registerForActivityResult(
+        HealthConnectSync.permissionRequestContract()
+    ) { granted ->
+        if (granted.containsAll(HealthConnectSync.PERMISSIONS)) {
+            syncHealthConnectNow()
+        } else {
+            Toast.makeText(this, "Health Connect permissions not granted", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun requestHealthConnectSync() {
+        HealthConnectSync.availabilityMessage(this)?.let {
+            Toast.makeText(this, it, Toast.LENGTH_LONG).show()
+            return
+        }
+        healthConnectPermissionLauncher.launch(HealthConnectSync.PERMISSIONS)
+    }
+
+    private fun syncHealthConnectNow() {
+        lifecycleScope.launch {
+            val message = withContext(Dispatchers.IO) {
+                runCatching { HealthConnectSync.sync(this@MainActivity, db) }
+                    .getOrElse { "Health Connect sync failed: ${it.message}" }
+            }
+            Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
+        }
+    }
+
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { results ->
@@ -172,6 +259,10 @@ class MainActivity : ComponentActivity() {
             val changedDate = runCatching { applyParsedHealthFile(parsed) }.getOrNull()
             runOnUiThread { onHealthDataChanged?.invoke(changedDate) }
         }
+        bleClient.workoutFileListener = { parsed, rawPath ->
+            runCatching { applyParsedWorkoutFile(parsed, rawPath) }
+            runOnUiThread { onHealthDataChanged?.invoke(null) }
+        }
 
         setContent {
             AerionTheme {
@@ -186,6 +277,8 @@ class MainActivity : ComponentActivity() {
                 val watchCharging by bleClient.watchCharging.collectAsState()
                 val watchWorn by bleClient.watchWorn.collectAsState()
                 val watchSleeping by bleClient.watchSleeping.collectAsState()
+                val watchSpo2AllDayCapable by bleClient.watchSpo2AllDayCapable.collectAsState()
+                val watchSpo2Mode by bleClient.watchSpo2Mode.collectAsState()
 
                 var activeTab by remember { mutableStateOf(AerionTab.RIDE) }
                 var rideMapMode by remember { mutableStateOf(true) }
@@ -200,6 +293,24 @@ class MainActivity : ComponentActivity() {
                 val healthState = remember(healthVersion, todayIso) {
                     runCatching { loadHealthDashboard(todayIso) }
                         .getOrElse { HealthDashboardState() }
+                }
+                val watchWorkouts = remember(healthVersion, todayIso) {
+                    runCatching { db.getWatchWorkouts() }.getOrElse { emptyList() }
+                }
+                val coachInsights = remember(healthState, sessions) {
+                    runCatching {
+                        HealthCoach.build(
+                            nowMs = System.currentTimeMillis(),
+                            days = healthState.recentDays,
+                            sleeps = healthState.recentSleep,
+                            rides = sessions
+                        ).insights
+                    }.getOrElse { emptyList() }
+                }
+                onRestoreFinished = {
+                    sessions = db.getAllSessions()
+                    todayCheckIn = db.getCheckIn(todayIso)
+                    healthVersion++
                 }
 
                 // Live Ride session state
@@ -1054,15 +1165,23 @@ class MainActivity : ComponentActivity() {
                                         }
                                     }
                                 },
-                                loadDaySamples = { dateIso -> loadDaySamples(dateIso) }
+                                loadDaySamples = { dateIso -> loadDaySamples(dateIso) },
+                                loadRangeSamples = { fromMs, toMs -> db.getHealthSamples(fromMs, toMs) },
+                                loadSleepStages = { startMs -> db.getSleepStages(startMs) },
+                                insights = coachInsights
                             )
 
-                            AerionTab.TRENDS -> TrendsScreen(sessions = sessions)
+                            AerionTab.TRENDS -> TrendsScreen(
+                                sessions = sessions,
+                                health = healthState
+                            )
 
                             AerionTab.HISTORY -> HistoryScreen(
                                 sessions = sessions,
+                                watchWorkouts = watchWorkouts,
                                 loadSamples = { db.getSamplesForSession(it) },
                                 onExportCsv = { shareCsv(it) },
+                                onExportFit = { session, samples -> shareFit(session, samples) },
                                 onUpdateNotes = { id, rpe, talk, notes ->
                                     db.updateSessionNotes(id, rpe, talk, notes)
                                     sessions = db.getAllSessions()
@@ -1108,6 +1227,9 @@ class MainActivity : ComponentActivity() {
                                     watchCharging = watchCharging,
                                     watchWorn = watchWorn,
                                     watchSleeping = watchSleeping,
+                                    watchSpo2AllDayCapable = watchSpo2AllDayCapable,
+                                    watchSpo2Mode = watchSpo2Mode,
+                                    onSetSpo2AllDay = { enabled -> bleClient.setSpo2AllDay(enabled) },
                                     onImportGpx = { gpxPickerLauncher.launch(arrayOf("*/*")) },
                                     onSelectRoute = { id ->
                                         if (sessionStartedAtMs > 0L) {
@@ -1138,6 +1260,17 @@ class MainActivity : ComponentActivity() {
                                         }
                                     },
                                     onExportBackup = { shareBackupJson(sessions) },
+                                    onRestoreBackup = { backupPickerLauncher.launch(arrayOf("application/json", "*/*")) },
+                                    onExportHealthCsv = { shareHealthCsv() },
+                                    onExportCoachSnapshot = { shareCoachSnapshot() },
+                                    onImportFit = { fitPickerLauncher.launch(arrayOf("*/*")) },
+                                    onSyncHealthConnect = { requestHealthConnectSync() },
+                                    onClearRawWatchFiles = {
+                                        val dir = File(filesDir, "watch_raw")
+                                        val count = dir.listFiles()?.size ?: 0
+                                        dir.listFiles()?.forEach { it.delete() }
+                                        Toast.makeText(this@MainActivity, "Cleared $count raw watch files", Toast.LENGTH_SHORT).show()
+                                    },
                                     onPushWatchAlerts = { low, high ->
                                         bleClient.sendWatchNotification("Aerion Test", "Zone $low–$high bpm ready")
                                         Toast.makeText(this@MainActivity, "Sent test buzz to watch", Toast.LENGTH_SHORT).show()
@@ -1204,6 +1337,66 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun applyParsedWorkoutFile(parsed: ParsedWorkoutFile, rawPath: String?) {
+        when (parsed) {
+            is ParsedWorkoutFile.Summary -> {
+                val summary = parsed.workout.copy(rawFile = rawPath ?: parsed.workout.rawFile)
+                // A details/GPS file may have arrived before its summary and created a
+                // placeholder row keyed by the file timestamp. Merge it into the summary.
+                val stray = db.getWatchWorkouts(100)
+                    .filter {
+                        it.startMs != summary.startMs &&
+                            kotlin.math.abs(it.startMs - summary.startMs) <= 5L * 60L * 1000L &&
+                            (it.activityName == "Workout" || it.activityName.isBlank()) &&
+                            (it.detailSamples.isNotEmpty() || it.gpsPoints.isNotEmpty())
+                    }
+                    .maxByOrNull { it.detailSamples.size + it.gpsPoints.size }
+                if (stray != null) {
+                    db.upsertWatchWorkout(
+                        summary.copy(
+                            detailSamples = summary.detailSamples.ifEmpty { stray.detailSamples },
+                            gpsPoints = summary.gpsPoints.ifEmpty { stray.gpsPoints },
+                            rawFile = summary.rawFile ?: stray.rawFile
+                        )
+                    )
+                    db.deleteWatchWorkout(stray.startMs)
+                } else {
+                    db.upsertWatchWorkout(summary)
+                }
+            }
+            is ParsedWorkoutFile.Details -> {
+                val match = db.getWatchWorkouts(100)
+                    .minByOrNull { kotlin.math.abs(it.startMs - parsed.startKeyMs) }
+                    ?.takeIf { kotlin.math.abs(it.startMs - parsed.startKeyMs) <= 5L * 60L * 1000L }
+                if (match != null) {
+                    db.upsertWatchWorkout(match.copy(detailSamples = parsed.samples))
+                } else {
+                    db.upsertWatchWorkout(
+                        WatchWorkout(
+                            startMs = parsed.startKeyMs,
+                            endMs = parsed.samples.lastOrNull()?.timestampMs ?: parsed.startKeyMs,
+                            detailSamples = parsed.samples,
+                            rawFile = rawPath
+                        )
+                    )
+                }
+            }
+            is ParsedWorkoutFile.Gps -> {
+                val existing = db.getWatchWorkout(parsed.workout.startMs)
+                if (existing != null) {
+                    db.upsertWatchWorkout(
+                        existing.copy(
+                            gpsPoints = parsed.workout.gpsPoints,
+                            rawFile = existing.rawFile ?: rawPath
+                        )
+                    )
+                } else {
+                    db.upsertWatchWorkout(parsed.workout.copy(rawFile = rawPath))
+                }
+            }
+        }
+    }
+
     private fun dayRangeForIso(dateIso: String): Pair<Long, Long> {
         val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
         val parsedDate = runCatching { fmt.parse(dateIso) }.getOrNull() ?: Date()
@@ -1226,7 +1419,7 @@ class MainActivity : ComponentActivity() {
 
     private fun loadHealthDashboard(todayIso: String): HealthDashboardState {
         val (start, end) = dayRangeForIso(todayIso)
-        val recentSleep = db.getRecentSleepSessions(14)
+        val recentSleep = db.getRecentSleepSessions(30)
         val lastSleep = recentSleep.firstOrNull()
         return HealthDashboardState(
             today = db.getDailyHealth(todayIso),
@@ -1246,69 +1439,76 @@ class MainActivity : ComponentActivity() {
                 exportDir.listFiles()?.forEach { it.delete() }
                 val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
                 val file = File(exportDir, "aerion-backup-$stamp.json")
-
-                val array = JSONArray()
-                sessions.forEach { s ->
-                    val samplesArray = JSONArray()
-                    db.getSamplesForSession(s.id).forEach { sample ->
-                        samplesArray.put(
-                            JSONObject().apply {
-                                put("timestampMs", sample.timestampMs)
-                                put("bpm", sample.bpm)
-                                put("steps", sample.steps)
-                            }
-                        )
-                    }
-                    array.put(
-                        JSONObject().apply {
-                            put("id", s.id)
-                            put("startedAtMs", s.startedAtMs)
-                            put("endedAtMs", s.endedAtMs)
-                            put("durationSeconds", s.durationSeconds)
-                            put("targetLow", s.targetLow)
-                            put("targetHigh", s.targetHigh)
-                            put("timeBelowSeconds", s.timeBelowSeconds)
-                            put("timeInTargetSeconds", s.timeInTargetSeconds)
-                            put("timeAboveSeconds", s.timeAboveSeconds)
-                            put("avgHr", s.avgHr)
-                            put("minHr", s.minHr)
-                            put("maxHr", s.maxHr)
-                            put("hrr60s", s.hrr60s ?: JSONObject.NULL)
-                            put("cardiacDriftPercent", s.cardiacDriftPercent?.toDouble() ?: JSONObject.NULL)
-                            put("trimp", s.trimp.toDouble())
-                            put("rpe", s.rpe ?: JSONObject.NULL)
-                            put("talkTest", s.talkTest ?: JSONObject.NULL)
-                            put("notes", s.notes)
-                            put("resistanceLabel", s.resistanceLabel ?: JSONObject.NULL)
-                            put("samples", samplesArray)
-                        }
-                    )
-                }
-                file.writeText(array.toString(2))
-                runOnUiThread {
-                    val uri = FileProvider.getUriForFile(
-                        this@MainActivity,
-                        "$packageName.fileprovider",
-                        file
-                    )
-                    val intent = Intent(Intent.ACTION_SEND).apply {
-                        type = "application/json"
-                        putExtra(Intent.EXTRA_SUBJECT, "Aerion Backup JSON")
-                        putExtra(Intent.EXTRA_STREAM, uri)
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    }
-                    startActivity(Intent.createChooser(intent, "Export Aerion Backup"))
-                }
+                file.writeText(AerionBackup.export(db, sessions))
+                runOnUiThread { shareExportedFile(file, "application/json", "Aerion Backup JSON", "Export Aerion Backup") }
             } catch (e: Exception) {
                 runOnUiThread {
-                    Toast.makeText(
-                        this@MainActivity,
-                        "Backup export failed: ${e.message}",
-                        Toast.LENGTH_LONG
-                    ).show()
+                    Toast.makeText(this@MainActivity, "Backup export failed: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }.start()
+    }
+
+    private fun shareHealthCsv() {
+        Thread {
+            try {
+                val exportDir = File(cacheDir, "exports").apply { mkdirs() }
+                val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+                val file = File(exportDir, "aerion-health-$stamp.csv")
+                file.writeText(AerionBackup.exportHealthCsv(db))
+                runOnUiThread { shareExportedFile(file, "text/csv", "Aerion Health CSV", "Export Health CSV") }
+            } catch (e: Exception) {
+                runOnUiThread { Toast.makeText(this@MainActivity, "Health CSV export failed: ${e.message}", Toast.LENGTH_LONG).show() }
+            }
+        }.start()
+    }
+
+    private fun shareCoachSnapshot() {
+        Thread {
+            try {
+                val exportDir = File(cacheDir, "exports").apply { mkdirs() }
+                val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+                val file = File(exportDir, "aerion-coach-$stamp.json")
+                val recentDays = db.getRecentDailyHealth(30)
+                val sleeps = db.getRecentSleepSessionsAll()
+                val rides = db.getAllSessions()
+                val snapshot = HealthCoach.build(
+                    nowMs = System.currentTimeMillis(),
+                    days = recentDays,
+                    sleeps = sleeps,
+                    rides = rides
+                )
+                file.writeText(HealthCoach.toJson(snapshot).toString(2))
+                runOnUiThread { shareExportedFile(file, "application/json", "Aerion Coach Snapshot", "Export Coach Snapshot") }
+            } catch (e: Exception) {
+                runOnUiThread { Toast.makeText(this@MainActivity, "Coach snapshot export failed: ${e.message}", Toast.LENGTH_LONG).show() }
+            }
+        }.start()
+    }
+
+    private fun shareFit(session: CyclingSession, samples: List<HrSample>) {
+        Thread {
+            try {
+                val exportDir = File(cacheDir, "exports").apply { mkdirs() }
+                val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date(session.startedAtMs))
+                val file = File(exportDir, "aerion-ride-$stamp.fit")
+                file.writeBytes(FitCodec.exportSession(session, samples))
+                runOnUiThread { shareExportedFile(file, "application/octet-stream", "Aerion Ride FIT", "Export Ride FIT") }
+            } catch (e: Exception) {
+                runOnUiThread { Toast.makeText(this@MainActivity, "FIT export failed: ${e.message}", Toast.LENGTH_LONG).show() }
+            }
+        }.start()
+    }
+
+    private fun shareExportedFile(file: File, mime: String, subject: String, title: String) {
+        val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", file)
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = mime
+            putExtra(Intent.EXTRA_SUBJECT, subject)
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        startActivity(Intent.createChooser(intent, title))
     }
 
     private fun shareCsv(session: CyclingSession) {

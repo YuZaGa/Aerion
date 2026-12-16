@@ -27,7 +27,9 @@ import nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.Stress
 import nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.XiaomiProto
 import app.aerion.data.ParsedHealthFile
 import app.aerion.data.XiaomiActivityFileId
+import app.aerion.data.ParsedWorkoutFile
 import app.aerion.data.XiaomiHealthParser
+import app.aerion.data.XiaomiWorkoutParser
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.ArrayDeque
@@ -109,6 +111,13 @@ class XiaomiBleClient(private val context: Context) {
     /** Called (off the main thread) with each parsed watch health file. */
     @Volatile
     var activityFileListener: ((ParsedHealthFile) -> Unit)? = null
+    var workoutFileListener: ((ParsedWorkoutFile, String?) -> Unit)? = null
+
+    private val _watchSpo2AllDayCapable = MutableStateFlow<Boolean?>(null)
+    val watchSpo2AllDayCapable: StateFlow<Boolean?> = _watchSpo2AllDayCapable.asStateFlow()
+    private val _watchSpo2Mode = MutableStateFlow<Int?>(null)
+    val watchSpo2Mode: StateFlow<Int?> = _watchSpo2Mode.asStateFlow()
+    private var lastSpo2Config: nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.SpO2? = null
 
     private var gatt: BluetoothGatt? = null
     private var charCmdRead: BluetoothGattCharacteristic? = null
@@ -599,16 +608,39 @@ class XiaomiBleClient(private val context: Context) {
                     .order(java.nio.ByteOrder.LITTLE_ENDIAN).int.toLong() and 0xFFFFFFFFL
                 crc.value == expected
             }.getOrDefault(false)
-            Log.w(
-                TAG,
-                "Unparsed watch activity file ${data.size}B id=$id crcOk=$crcOk head=${data.take(24).joinToString(" ") { "%02X".format(it) }}"
-            )
+            var rawPath: String? = null
             if (id != null && crcOk) {
                 runCatching {
                     val dir = File(context.filesDir, "watch_raw").apply { mkdirs() }
                     val name = "${id.timestampMs / 1000}_${id.typeCode}_${id.subtypeCode}_${id.detailTypeCode}_v${id.version}.bin"
-                    File(dir, name).writeBytes(data)
+                    val file = File(dir, name)
+                    file.writeBytes(data)
+                    rawPath = file.absolutePath
                 }
+            }
+            val parsedWorkout = if (id?.typeCode == 1 && crcOk) XiaomiWorkoutParser.parse(data) else null
+            if (parsedWorkout != null) {
+                val detail = when (parsedWorkout) {
+                    is ParsedWorkoutFile.Summary -> "WorkoutSummary ${parsedWorkout.workout.activityName} start=${parsedWorkout.workout.startMs} active=${parsedWorkout.workout.activeSeconds}s"
+                    is ParsedWorkoutFile.Gps -> "WorkoutGps points=${parsedWorkout.workout.gpsPoints.size}"
+                    is ParsedWorkoutFile.Details -> "WorkoutDetails samples=${parsedWorkout.samples.size} hrPoints=${parsedWorkout.samples.count { it.hr != null }}"
+                }
+                Log.d(TAG, "Parsed watch workout file ${data.size}B id=$id -> $detail")
+                val count = synchronized(activityLock) {
+                    activityFilesFetched += 1
+                    activityFilesFetched
+                }
+                _healthSyncState.value = HealthSyncState(
+                    syncing = activitySyncActive,
+                    filesFetched = count,
+                    lastMessage = "Syncing watch health data… (${count})"
+                )
+                workoutFileListener?.invoke(parsedWorkout, rawPath)
+            } else {
+                Log.w(
+                    TAG,
+                    "Unparsed watch activity file ${data.size}B id=$id crcOk=$crcOk head=${data.take(24).joinToString(" ") { "%02X".format(it) }}"
+                )
             }
         } else {
             val id = runCatching { XiaomiActivityFileId.fromBytes(data, 0) }.getOrNull()
@@ -811,6 +843,38 @@ class XiaomiBleClient(private val context: Context) {
         sendCommand(cmd)
     }
 
+    fun requestSpo2Config() {
+        if (_connectionState.value != WatchConnectionState.CONNECTED) return
+        sendCommand(
+            XiaomiProto.Command.newBuilder()
+                .setType(HEALTH_COMMAND_TYPE)
+                .setSubtype(CMD_CONFIG_SPO2_GET)
+                .build()
+        )
+    }
+
+    fun setSpo2AllDay(enabled: Boolean) {
+        if (_connectionState.value != WatchConnectionState.CONNECTED) return
+        val targetMode = if (enabled) {
+            nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.Spo2Mode.SPO2_MODE_ALL_DAY
+        } else {
+            nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.Spo2Mode.SPO2_MODE_SLEEP_ONLY
+        }
+        val builder = lastSpo2Config?.toBuilder()
+            ?: nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.SpO2.newBuilder().setAllDayCapable(1)
+        builder.setMode(targetMode)
+        val spo2 = builder.build()
+        lastSpo2Config = spo2
+        _watchSpo2Mode.value = targetMode.number
+        sendCommand(
+            XiaomiProto.Command.newBuilder()
+                .setType(HEALTH_COMMAND_TYPE)
+                .setSubtype(CMD_CONFIG_SPO2_SET)
+                .setHealth(Health.newBuilder().setSpo2(spo2).build())
+                .build()
+        )
+    }
+
     private fun readBatteryLevel() {
         val currentGatt = gatt ?: return
         val characteristic = currentGatt
@@ -1005,6 +1069,7 @@ class XiaomiBleClient(private val context: Context) {
                 Log.i(TAG, "Authenticated! Starting realtime HR stats...")
                 startRealtimeStats()
                 sendStressAllDayConfig()
+                requestSpo2Config()
                 requestWatchStatus()
             }
         }
@@ -1029,6 +1094,19 @@ class XiaomiBleClient(private val context: Context) {
                         timestampMs = System.currentTimeMillis()
                     )
                 }
+            }
+            CMD_CONFIG_SPO2_GET -> {
+                if (cmd.hasHealth() && cmd.health.hasSpo2()) {
+                    val spo2 = cmd.health.spo2
+                    lastSpo2Config = spo2
+                    if (spo2.hasAllDayCapable()) _watchSpo2AllDayCapable.value = spo2.allDayCapable != 0
+                    if (spo2.hasMode()) _watchSpo2Mode.value = spo2.mode.number
+                    Log.d(TAG, "SpO2 config: allDayCapable=${spo2.allDayCapable} mode=${spo2.mode} interval=${spo2.interval}")
+                }
+            }
+            CMD_CONFIG_SPO2_SET -> {
+                Log.d(TAG, "SpO2 config set ack status=${cmd.status}")
+                requestSpo2Config()
             }
             else -> Unit
         }
@@ -1198,6 +1276,8 @@ class XiaomiBleClient(private val context: Context) {
         private const val CMD_ACTIVITY_FETCH_REQUEST = 3
         private const val CMD_ACTIVITY_FETCH_ACK = 5
         private const val CMD_CONFIG_STRESS_SET = 15
+        private const val CMD_CONFIG_SPO2_GET = 8
+        private const val CMD_CONFIG_SPO2_SET = 9
         private val BATTERY_SERVICE_UUID: java.util.UUID =
             java.util.UUID.fromString("0000180f-0000-1000-8000-00805f9b34fb")
         private val BATTERY_LEVEL_UUID: java.util.UUID =

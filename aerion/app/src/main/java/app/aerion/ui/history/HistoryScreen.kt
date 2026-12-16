@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import app.aerion.data.CyclingSession
 import app.aerion.data.HrSample
 import app.aerion.data.RideAnalytics
+import app.aerion.data.WatchWorkout
 import app.aerion.ui.components.AerionPageFrame
 import app.aerion.ui.components.AerionScrollPage
 import app.aerion.ui.ride.HrTraceChart
@@ -49,8 +50,10 @@ import java.util.Locale
 @Composable
 fun HistoryScreen(
     sessions: List<CyclingSession>,
+    watchWorkouts: List<WatchWorkout> = emptyList(),
     loadSamples: (Long) -> List<HrSample>,
     onExportCsv: (CyclingSession) -> Unit,
+    onExportFit: (CyclingSession, List<HrSample>) -> Unit = { _, _ -> },
     onUpdateNotes: (Long, Int?, String?, String) -> Unit,
     onDeleteSession: (Long) -> Unit
 ) {
@@ -67,6 +70,7 @@ fun HistoryScreen(
             session = sessionWithSamples,
             onBack = { selectedSessionId = null },
             onExportCsv = { onExportCsv(sessionWithSamples) },
+            onExportFit = { onExportFit(sessionWithSamples, samples) },
             onSaveNotes = { rpe, talk, notes ->
                 onUpdateNotes(detail.id, rpe, talk, notes)
             },
@@ -107,7 +111,16 @@ fun HistoryScreen(
                     (it.talkTest?.lowercase()?.contains(q) == true)
             }
         }
-        if (filtered.isEmpty()) {
+        val filteredWorkouts = remember(watchWorkouts, searchQuery) {
+            val q = searchQuery.trim().lowercase()
+            if (q.isEmpty()) watchWorkouts else watchWorkouts.filter {
+                it.activityName.lowercase().contains(q) ||
+                    it.avgHr?.toString()?.contains(q) == true ||
+                    it.calories?.toString()?.contains(q) == true ||
+                    it.steps?.toString()?.contains(q) == true
+            }
+        }
+        if (filtered.isEmpty() && filteredWorkouts.isEmpty()) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
@@ -115,8 +128,8 @@ fun HistoryScreen(
             ) {
                 Text(
                     text = when {
-                        sessions.isEmpty() -> "Your finished rides will appear here automatically with full HR traces, zones, and CSV export."
-                        else -> "No rides match “${searchQuery.trim()}”. Try clearing the filter."
+                        sessions.isEmpty() && watchWorkouts.isEmpty() -> "Your finished rides will appear here automatically with full HR traces, zones, and CSV/FIT export."
+                        else -> "No rides or workouts match “${searchQuery.trim()}”. Try clearing the filter."
                     },
                     color = AerionColors.TextMuted,
                     fontSize = 14.sp,
@@ -140,6 +153,22 @@ fun HistoryScreen(
                     .weight(1f),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                if (filtered.isEmpty() && (sessions.isNotEmpty() || watchWorkouts.isNotEmpty())) {
+                    item(key = "no_match") {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(24.dp),
+                            colors = CardDefaults.cardColors(containerColor = AerionColors.Surface)
+                        ) {
+                            Text(
+                                text = "No rides or workouts match “${searchQuery.trim()}”. Try clearing the filter.",
+                                color = AerionColors.TextMuted,
+                                fontSize = 14.sp,
+                                modifier = Modifier.padding(20.dp)
+                            )
+                        }
+                    }
+                }
                 grouped.forEach { (dayKey, daySessions) ->
                     item(key = "header_$dayKey") {
                         val label = when (dayKey) {
@@ -191,6 +220,135 @@ fun HistoryScreen(
                         }
                     }
                 }
+                if (filteredWorkouts.isNotEmpty()) {
+                    item(key = "watch_workouts_header") {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = "WATCH WORKOUTS · ${filteredWorkouts.size}",
+                            color = AerionColors.TextMuted,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = 0.8.sp,
+                            modifier = Modifier.padding(top = 4.dp, start = 4.dp)
+                        )
+                        Text(
+                            text = "Decoded from watch sports summary + GPS files (measured).",
+                            color = AerionColors.TextMuted,
+                            fontSize = 11.sp,
+                            modifier = Modifier.padding(start = 4.dp, top = 2.dp)
+                        )
+                    }
+                    items(filteredWorkouts, key = { "ww_${it.startMs}" }) { workout ->
+                        WatchWorkoutCard(workout)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WatchWorkoutCard(workout: WatchWorkout) {
+    val dateFmt = remember { SimpleDateFormat("MMM d · HH:mm", Locale.getDefault()) }
+    val durationSec = workout.activeSeconds ?: ((workout.endMs - workout.startMs) / 1000L).toInt().coerceAtLeast(0)
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = AerionColors.Surface)
+    ) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(workout.activityName, color = AerionColors.TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(dateFmt.format(Date(workout.startMs)), color = AerionColors.TextMuted, fontSize = 12.sp)
+            }
+            Text(
+                text = buildString {
+                    append(RideAnalytics.formatDuration(durationSec))
+                    workout.distanceMeters?.takeIf { it > 0 }?.let { append(" · %.2f km".format(it / 1000.0)) }
+                    workout.calories?.let { append(" · $it kcal") }
+                    workout.avgHr?.let { append(" · Avg $it bpm") }
+                    workout.maxHr?.let { append(" · Max $it") }
+                    workout.steps?.takeIf { it > 0 }?.let { append(" · $it steps") }
+                },
+                color = AerionColors.TextMuted,
+                fontSize = 13.sp,
+                style = TextStyle(fontFeatureSettings = "tnum")
+            )
+            if (workout.gpsPoints.size >= 2) {
+                val points = workout.gpsPoints
+                androidx.compose.foundation.Canvas(
+                    modifier = Modifier.fillMaxWidth().height(90.dp)
+                ) {
+                    val minLat = points.minOf { it.latitude }
+                    val maxLat = points.maxOf { it.latitude }
+                    val minLon = points.minOf { it.longitude }
+                    val maxLon = points.maxOf { it.longitude }
+                    val latRange = (maxLat - minLat).coerceAtLeast(0.00001)
+                    val lonRange = (maxLon - minLon).coerceAtLeast(0.00001)
+                    val pad = 8f
+                    val path = androidx.compose.ui.graphics.Path()
+                    points.forEachIndexed { idx, p ->
+                        val x = pad + ((p.longitude - minLon) / lonRange).toFloat() * (size.width - 2 * pad)
+                        val y = size.height - pad - ((p.latitude - minLat) / latRange).toFloat() * (size.height - 2 * pad)
+                        if (idx == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                    }
+                    drawPath(
+                        path,
+                        AerionColors.BelowSky,
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 5f)
+                    )
+                }
+                Text(
+                    "GPS route · ${workout.gpsPoints.size} points",
+                    color = AerionColors.TextMuted,
+                    fontSize = 10.sp
+                )
+            } else {
+                Text("No GPS route recorded for this workout", color = AerionColors.TextMuted, fontSize = 10.sp)
+            }
+            val detail = workout.detailSamples
+            val hrPoints = detail.mapNotNull { s -> s.hr?.takeIf { it in 25..250 }?.let { s.timestampMs to it } }
+            if (hrPoints.size >= 2) {
+                Text(
+                    "PER-SECOND HEART RATE · ${hrPoints.size} samples",
+                    color = AerionColors.TextMuted,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 0.6.sp
+                )
+                val minHr = hrPoints.minOf { it.second }
+                val maxHr = hrPoints.maxOf { it.second }
+                androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxWidth().height(100.dp)) {
+                    val hrRange = (maxHr - minHr).coerceAtLeast(10).toFloat()
+                    val minT = hrPoints.first().first
+                    val tRange = (hrPoints.last().first - minT).coerceAtLeast(1L).toFloat()
+                    val path = androidx.compose.ui.graphics.Path()
+                    hrPoints.forEachIndexed { idx, (t, hr) ->
+                        val x = size.width * ((t - minT) / tRange).coerceIn(0f, 1f)
+                        val y = size.height * (1f - (hr - minHr) / hrRange).coerceIn(0f, 1f)
+                        if (idx == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                    }
+                    drawPath(path, AerionColors.TargetGreen, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 4f))
+                }
+                val avgDetailHr = hrPoints.map { it.second }.average().toInt()
+                val avgCadence = detail.mapNotNull { it.cadence?.takeIf { c -> c > 0 } }
+                    .takeIf { it.isNotEmpty() }?.average()?.toInt()
+                val peakSpeed = detail.mapNotNull { it.speedMps }
+                    .maxOrNull()?.times(3.6f)?.toInt()
+                Text(
+                    text = buildList {
+                        add("HR $minHr–$maxHr · avg $avgDetailHr bpm")
+                        avgCadence?.let { add("cadence $it spm") }
+                        peakSpeed?.let { if (it > 0) add("peak $it km/h") }
+                    }.joinToString(" · "),
+                    color = AerionColors.TextPrimary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    style = TextStyle(fontFeatureSettings = "tnum")
+                )
+            }
+            workout.rawFile?.let {
+                Text("Raw file retained: ${java.io.File(it).name}", color = AerionColors.TextMuted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -201,6 +359,7 @@ private fun SessionDetailView(
     session: CyclingSession,
     onBack: () -> Unit,
     onExportCsv: () -> Unit,
+    onExportFit: () -> Unit,
     onSaveNotes: (Int?, String?, String) -> Unit,
     onDelete: () -> Unit
 ) {
@@ -288,6 +447,9 @@ private fun SessionDetailView(
             OutlinedButton(onClick = onExportCsv, modifier = Modifier.weight(1f), shape = RoundedCornerShape(24.dp)) {
                 Text("Export CSV", color = AerionColors.TextPrimary)
             }
+        }
+        OutlinedButton(onClick = onExportFit, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+            Text("Export FIT", color = AerionColors.BelowSky, fontWeight = FontWeight.SemiBold)
         }
         OutlinedButton(onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
             Text("Delete Session", color = AerionColors.AboveCoral)
