@@ -1,0 +1,6 @@
+{
+  "v1_json_asset_bytes": 2810501,
+  "v1_kotlin_source_bytes": 2955760,
+  "v1_lightgbm_python_ms_per_epoch": 0.0736,
+  "v1_json_pure_python_ms_per_epoch": 2.3636
+}

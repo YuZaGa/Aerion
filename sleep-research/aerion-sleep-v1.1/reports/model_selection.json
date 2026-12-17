@@ -1,0 +1,155 @@
+{
+  "selection_data": "BIDSleep 5-fold subject-wise CV OOF only (Walch not used)",
+  "selection_rule": "highest OOF Viterbi kappa; tie-break macro F1 then accuracy",
+  "ranking": [
+    {
+      "condition": "fixed_enmo__sqrt",
+      "scheme": "fixed_enmo",
+      "weight": "sqrt",
+      "best_lambda": 0.5,
+      "kappa": 0.4496368339077134,
+      "macro_f1": 0.6235258412473668,
+      "accuracy": 0.6233013311070915,
+      "wake_sensitivity": 0.5910427695151668,
+      "light_recall": 0.6456422733794996,
+      "deep_bias": 2.7707509881422925,
+      "rem_bias": 0.7272727272727273
+    },
+    {
+      "condition": "redmi_quantile__sqrt",
+      "scheme": "redmi_quantile",
+      "weight": "sqrt",
+      "best_lambda": 0.25,
+      "kappa": 0.44442541193680435,
+      "macro_f1": 0.6188185873965752,
+      "accuracy": 0.6186911553267473,
+      "wake_sensitivity": 0.5901184774388707,
+      "light_recall": 0.6354940004575041,
+      "deep_bias": 3.035573122529644,
+      "rem_bias": 2.644268774703557
+    },
+    {
+      "condition": "redmi_quantile__balanced",
+      "scheme": "redmi_quantile",
+      "weight": "balanced",
+      "best_lambda": 0.5,
+      "kappa": 0.443961060467685,
+      "macro_f1": 0.6126611472945263,
+      "accuracy": 0.606966281712351,
+      "wake_sensitivity": 0.6256617091000756,
+      "light_recall": 0.5400004159128247,
+      "deep_bias": 14.122529644268775,
+      "rem_bias": 21.83794466403162
+    },
+    {
+      "condition": "fixed_enmo__balanced",
+      "scheme": "fixed_enmo",
+      "weight": "balanced",
+      "best_lambda": 0.25,
+      "kappa": 0.4430022624665338,
+      "macro_f1": 0.6127565998957816,
+      "accuracy": 0.6061314410277816,
+      "wake_sensitivity": 0.6374254264347534,
+      "light_recall": 0.5372553912699898,
+      "deep_bias": 15.205533596837945,
+      "rem_bias": 19.24505928853755
+    },
+    {
+      "condition": "fixed_enmo__unweighted",
+      "scheme": "fixed_enmo",
+      "weight": "unweighted",
+      "best_lambda": 0.25,
+      "kappa": 0.4356495086029765,
+      "macro_f1": 0.6167109936677563,
+      "accuracy": 0.6249339084458049,
+      "wake_sensitivity": 0.5451642719099236,
+      "light_recall": 0.7273899390687711,
+      "deep_bias": -9.011857707509881,
+      "rem_bias": -17.47826086956522
+    },
+    {
+      "condition": "redmi_quantile__unweighted",
+      "scheme": "redmi_quantile",
+      "weight": "unweighted",
+      "best_lambda": 0.25,
+      "kappa": 0.43183271756683667,
+      "macro_f1": 0.6138199138088506,
+      "accuracy": 0.621696581791197,
+      "wake_sensitivity": 0.5404587849760525,
+      "light_recall": 0.7195083910412378,
+      "deep_bias": -8.225296442687746,
+      "rem_bias": -15.367588932806324
+    }
+  ],
+  "selected_condition": "fixed_enmo__sqrt",
+  "selected_scheme": "fixed_enmo",
+  "selected_weight": "sqrt",
+  "selected_lambda": 0.5,
+  "selected_best_metrics": {
+    "n_epochs": 107805,
+    "accuracy": 0.6233013311070915,
+    "kappa": 0.4496368339077134,
+    "macro_f1": 0.6235258412473668,
+    "weighted_f1": 0.6233265341867491,
+    "wake_sensitivity": 0.5910427695151668,
+    "sleep_sensitivity": 0.9671338004671338,
+    "sleep_specificity": 0.5910427695151668,
+    "sleep_wake_accuracy": 0.92561569500487,
+    "per_class": {
+      "Wake": {
+        "precision": 0.6905556646377381,
+        "recall_sensitivity": 0.5910427695151668,
+        "specificity": 0.9671338004671338,
+        "f1": 0.6369357540634761,
+        "support": 11901
+      },
+      "Light": {
+        "precision": 0.6346873275139522,
+        "recall_sensitivity": 0.6456422733794996,
+        "specificity": 0.7007602397936971,
+        "f1": 0.6401179332811018,
+        "support": 48087
+      },
+      "Deep": {
+        "precision": 0.6306485203661549,
+        "recall_sensitivity": 0.6528125940038103,
+        "specificity": 0.9132018347579645,
+        "f1": 0.6415391816323012,
+        "support": 19946
+      },
+      "REM": {
+        "precision": 0.5736232400641597,
+        "recall_sensitivity": 0.577410211330774,
+        "specificity": 0.8503515400205169,
+        "f1": 0.5755104960125881,
+        "support": 27871
+      }
+    },
+    "confusion_matrix": [
+      [
+        7034,
+        2556,
+        1001,
+        1310
+      ],
+      [
+        2248,
+        31047,
+        5190,
+        9602
+      ],
+      [
+        500,
+        5375,
+        13021,
+        1050
+      ],
+      [
+        404,
+        9939,
+        1435,
+        16093
+      ]
+    ]
+  }
+}

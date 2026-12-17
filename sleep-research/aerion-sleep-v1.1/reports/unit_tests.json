@@ -1,0 +1,63 @@
+{
+  "generated_at": "2026-12-17 22:06:01",
+  "n_tests": 11,
+  "n_passed": 11,
+  "all_passed": true,
+  "results": [
+    {
+      "test": "test_label_pairing",
+      "status": "PASS",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_quantize_ties_missing_jitter",
+      "status": "PASS",
+      "seconds": 0.0234
+    },
+    {
+      "test": "test_hr_and_motion_missing_windows",
+      "status": "PASS",
+      "seconds": 0.005
+    },
+    {
+      "test": "test_viterbi_smoothing",
+      "status": "PASS",
+      "seconds": 0.0013
+    },
+    {
+      "test": "test_fallback_output_contract_only_light_awake",
+      "status": "PASS",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_fallback_binary_metrics",
+      "status": "PASS",
+      "seconds": 0.0007
+    },
+    {
+      "test": "test_bidsleep_valid_rows_folds_match_v1",
+      "status": "PASS",
+      "seconds": 0.0819
+    },
+    {
+      "test": "test_cv_grid_and_selection_present",
+      "status": "PASS",
+      "seconds": 0.0035
+    },
+    {
+      "test": "test_fallback_results_contract_keys",
+      "status": "PASS",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_compact_export_and_parity",
+      "status": "PASS",
+      "seconds": 0.0228
+    },
+    {
+      "test": "test_v1_assets_present_and_untouched_paths",
+      "status": "PASS",
+      "seconds": 0.0008
+    }
+  ]
+}

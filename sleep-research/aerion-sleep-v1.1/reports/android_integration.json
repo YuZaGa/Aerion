@@ -1,0 +1,372 @@
+{
+  "generated_at": "2026-12-17 22:37:21",
+  "decision_revision": "Product-level review revised the initial strict-gate recommendation (retain v1) to ship v1.1 in Aerion behind a model version boundary; nap fallback remains disabled.",
+  "model_version": "aerion-sleep-v1.1",
+  "nap_fallback_enabled": false,
+  "runtime_asset": {
+    "app_asset": "aerion/app/src/main/assets/aerion_sleep_v1_1.bin",
+    "app_asset_bytes": 386500,
+    "app_asset_sha256": "c1b7606428c4a5e4876450e0797722e3d138aa6c21a2c8cf731a32a2925f4184",
+    "research_export_source": "sleep-research/aerion-sleep-v1.1/models/aerion_sleep_v1_1.bin.gz",
+    "research_export_bytes": 386500,
+    "research_export_sha256": "c1b7606428c4a5e4876450e0797722e3d138aa6c21a2c8cf731a32a2925f4184",
+    "same_bytes_as_research_export": true,
+    "note": "App asset name is .bin because Android aapt auto-decompresses .gz assets and strips the extension; noCompress keeps the exact 386,500-byte gzip ASM1 bytes in the APK, and CompactSleepModel reads them through GZIPInputStream."
+  },
+  "app_files": {
+    "decoder": "aerion/app/src/main/java/app/aerion/sleep/CompactSleepModel.kt",
+    "decoder_lines": 161,
+    "feature_extractor": "aerion/app/src/main/java/app/aerion/sleep/SleepV11FeatureExtractor.kt",
+    "estimator": "aerion/app/src/main/java/app/aerion/sleep/SleepModelV11.kt",
+    "parser": "aerion/app/src/main/java/app/aerion/data/XiaomiHealthParser.kt",
+    "parser_integration": "parseSleepDetails collects canonical 1 Hz motion buckets (raw 0..3 -> canonical 2,1,0,3) from type-0 packets and HR samples, runs SleepModelV11 before legacy fallbacks, sets session.modelVersion, and records durations/stages. Legacy fallback versions are recorded as stage-engine-v1-tflite / heuristic-sleep-stage-estimator; watch-provided stages remain null.",
+    "model_version_persistence": [
+      "SleepSession.modelVersion field",
+      "AerionDatabase DB_VERSION=6 migration adds sleep_sessions.model_version TEXT and round-trips it",
+      "AerionBackup export/import includes modelVersion",
+      "SleepArchive session JSON and index.jsonl include modelVersion",
+      "HealthInsights.combineSleepSessions preserves/combines modelVersion"
+    ]
+  },
+  "build": {
+    "gradle_task": ":app:assembleDebug --offline",
+    "build_ok": true,
+    "apk": "aerion/app/build/outputs/apk/debug/app-debug.apk",
+    "apk_bytes": 38515371,
+    "apk_sha256": "fe25916d2649f135fb407218a53348ad416450888de69070e0413fd4559c9eca",
+    "apk_asset": {
+      "entry": "assets/aerion_sleep_v1_1.bin",
+      "file_size": 386500,
+      "compress_size": 386500,
+      "compress_type": 0,
+      "first_bytes_hex": "1f8b0808"
+    }
+  },
+  "unit_tests": {
+    "gradle_task": ":app:testDebugUnitTest --offline",
+    "total_tests": 55,
+    "total_failures_or_errors": 0,
+    "all_passed": true,
+    "sleep_model_v11_tests": {
+      "tests": 5,
+      "failures_or_errors": 0
+    },
+    "new_test_cases": [
+      "featureExtractorAndModelMatchPythonGolden: Kotlin 127-feature extractor matches Python features.py golden within tolerance; model probabilities match Python/LightGBM-derived golden; Viterbi classes and Aerion stages exact; estimateFromModel matches golden.",
+      "parserRunsV11ModelEndToEndAndRecordsVersion: synthetic v2 Xiaomi details file with HR header + 10-min motion packet parsed through XiaomiHealthParser.parseWithModel produces identical stages/durations to direct model call and records modelVersion=aerion-sleep-v1.1.",
+      "shortSessionWithMissingHrProducesValidStagesWithoutNapFallback: 3-min session with all HR missing returns valid Light/Awake/etc stages; confirms no crash and no nap-fallback enablement.",
+      "canonicalMotionMappingAndDisabledNapFallback: raw->canonical mapping 0..3 -> 2,1,0,3; NAP_FALLBACK_ENABLED=false; no valid motion returns null.",
+      "combinedSleepSessionPreservesModelVersion: daily combined summary preserves modelVersion."
+    ],
+    "suite_results": {
+      "app.aerion.FitCodecTest": {
+        "tests": 3,
+        "failures_or_errors": 0
+      },
+      "app.aerion.GpxParserTest": {
+        "tests": 6,
+        "failures_or_errors": 0
+      },
+      "app.aerion.HealthCoachTest": {
+        "tests": 2,
+        "failures_or_errors": 0
+      },
+      "app.aerion.HealthInsightsTest": {
+        "tests": 10,
+        "failures_or_errors": 0
+      },
+      "app.aerion.RideAnalyticsTest": {
+        "tests": 6,
+        "failures_or_errors": 0
+      },
+      "app.aerion.SleepModelV11Test": {
+        "tests": 5,
+        "failures_or_errors": 0
+      },
+      "app.aerion.SleepStageEstimatorTest": {
+        "tests": 2,
+        "failures_or_errors": 0
+      },
+      "app.aerion.WatchWorkoutRepairTest": {
+        "tests": 1,
+        "failures_or_errors": 0
+      },
+      "app.aerion.XiaomiCryptoAndAuthTest": {
+        "tests": 3,
+        "failures_or_errors": 0
+      },
+      "app.aerion.XiaomiHealthParserTest": {
+        "tests": 5,
+        "failures_or_errors": 0
+      },
+      "app.aerion.XiaomiPacketV1Test": {
+        "tests": 3,
+        "failures_or_errors": 0
+      },
+      "app.aerion.XiaomiProtoSanityTest": {
+        "tests": 1,
+        "failures_or_errors": 0
+      },
+      "app.aerion.XiaomiWorkoutParserTest": {
+        "tests": 8,
+        "failures_or_errors": 0
+      }
+    },
+    "note_after_final_clean_build": "Gradle :app:testDebugUnitTest --offline passed 55/55 on the final build including the awake-percentage denominator fix."
+  },
+  "manual_local_parity_validation": {
+    "note": "Local raw Redmi files are user data and are not committed to tests; validated via temporary Gradle test and removed. Unvalidated clinically; no PSG labels.",
+    "cases": [
+      {
+        "name": "redmi_dec14_night",
+        "raw": "redmi_dec14_night.bin",
+        "research_v1_1_minutes_deep_light_rem_wake": [
+          75,
+          195,
+          125,
+          46
+        ],
+        "app_parser_v1_1_minutes_deep_light_rem_wake": [
+          75,
+          195,
+          125,
+          46
+        ],
+        "match": true
+      },
+      {
+        "name": "redmi_dec15_night",
+        "raw": "redmi_dec15_night.bin",
+        "research_v1_1_minutes_deep_light_rem_wake": [
+          45,
+          92,
+          114,
+          93
+        ],
+        "app_parser_v1_1_minutes_deep_light_rem_wake": [
+          45,
+          92,
+          114,
+          93
+        ],
+        "match": true
+      },
+      {
+        "name": "redmi_dec17_night",
+        "raw": "redmi_dec17_night_snapshot.bin",
+        "research_v1_1_minutes_deep_light_rem_wake": [
+          81,
+          91,
+          42,
+          49
+        ],
+        "app_parser_v1_1_minutes_deep_light_rem_wake": [
+          81,
+          91,
+          42,
+          49
+        ],
+        "match": true
+      },
+      {
+        "name": "redmi_dec17_nap_sync",
+        "raw": "redmi_dec17_nap.bin",
+        "research_v1_1_minutes_deep_light_rem_wake": [
+          0,
+          19,
+          0,
+          9
+        ],
+        "app_parser_v1_1_minutes_deep_light_rem_wake": [
+          0,
+          19,
+          0,
+          9
+        ],
+        "match": true
+      },
+      {
+        "name": "redmi_dec17_nap_tablet",
+        "raw": "tablet_1797483720_22_t0_s8_d0_v2.bin",
+        "research_v1_1_minutes_deep_light_rem_wake": [
+          0,
+          19,
+          0,
+          9
+        ],
+        "app_parser_v1_1_minutes_deep_light_rem_wake": [
+          0,
+          19,
+          0,
+          9
+        ],
+        "match": true
+      }
+    ],
+    "all_five_cases_match_research_stage_counts": true
+  },
+  "release_validation_remaining": [
+    "Pending device smoke checks for missing HR, missing motion, interrupted sessions and midnight boundaries on physical device; JVM synthetic tests cover missing HR/short session and missing motion returns null fallback.",
+    "Pending field validation: compare several weeks of real Redmi outputs against the previous estimator; keep short-session nap fallback disabled until real labeled nap evidence exists; stay honest about non-clinical accuracy."
+  ],
+  "on_device_validation": {
+    "device_model": "23043RP34I",
+    "device_serial": "5466904e",
+    "install_command": "adb -s 5466904e install -r aerion/app/build/outputs/apk/debug/app-debug.apk",
+    "install_result": "Success (checked APK, then clean final APK after removing temporary debug check activity; app data preserved)",
+    "db_migration_observed": {
+      "before_user_version": 5,
+      "after_user_version": 6,
+      "model_version_column_added": true,
+      "existing_rows_preserved_before_v1_1_reparse": true,
+      "before_rows_model_version": null
+    },
+    "asset_loaded_on_device": true,
+    "asset_name": "aerion_sleep_v1_1.bin",
+    "on_device_checks": [
+      {
+        "recording": "redmi_dec14_night",
+        "input": "check_dec14_night.bin",
+        "model_version": "aerion-sleep-v1.1",
+        "elapsed_ms": 939.84,
+        "minutes_deep_light_rem_wake": [
+          75,
+          195,
+          125,
+          46
+        ],
+        "stage_count": 441,
+        "exact_stage_timeline_match_research_v1_1": true
+      },
+      {
+        "recording": "redmi_dec15_night",
+        "input": "check_dec15_night.bin",
+        "model_version": "aerion-sleep-v1.1",
+        "elapsed_ms": 149.82,
+        "minutes_deep_light_rem_wake": [
+          45,
+          92,
+          114,
+          93
+        ],
+        "stage_count": 344,
+        "exact_stage_timeline_match_research_v1_1": true
+      },
+      {
+        "recording": "redmi_dec17_night",
+        "input": "check_dec17_night.bin",
+        "model_version": "aerion-sleep-v1.1",
+        "elapsed_ms": 125.92,
+        "minutes_deep_light_rem_wake": [
+          81,
+          91,
+          42,
+          49
+        ],
+        "stage_count": 263,
+        "exact_stage_timeline_match_research_v1_1": true
+      },
+      {
+        "recording": "redmi_dec17_nap_tablet",
+        "input": "sleep_archive/1797483720_22_t0_s8_d0_v2.bin",
+        "model_version": "aerion-sleep-v1.1",
+        "elapsed_ms": 9.42,
+        "minutes_deep_light_rem_wake": [
+          0,
+          19,
+          0,
+          9
+        ],
+        "stage_count": 28,
+        "exact_stage_timeline_match_research_v1_1": true
+      }
+    ],
+    "elapsed_ms_note": "End-to-end XiaomiHealthParser.parse time on device (motion/HR extraction + 127-feature extraction + GBDT inference + Viterbi); first run 939.84 ms includes first-time asset load, subsequent runs 125.9-149.8 ms for full nights and 9.4 ms for the 28-min nap. Not a controlled microbenchmark.",
+    "ui_before_xiaomi_model": {
+      "captured": [
+        "logs/before_v11_install_screenshot.png",
+        "logs/before_v11_install_ui.xml",
+        "logs/before_v11_aerion.db"
+      ],
+      "displayed_total_sleep": "4h 50m",
+      "displayed_header": "Night + 1 nap - 4h 51m in bed - 1m awake - Thu, Dec 17",
+      "displayed_stage_minutes": {
+        "Deep": "1h 35m (32%)",
+        "Light": "2h 08m (44%)",
+        "REM": "1h 07m (23%)",
+        "Awake": "1m (0%)"
+      },
+      "displayed_nap": "10:04-10:32 (27m sleep - 28m in bed - 1m awake)",
+      "db_rows": [
+        {
+          "start_ms": 1797455400000,
+          "total_minutes": 263,
+          "deep_minutes": 95,
+          "light_minutes": 101,
+          "rem_minutes": 67,
+          "awake_minutes": 0,
+          "in_bed_minutes": 263,
+          "model_version": null
+        },
+        {
+          "start_ms": 1797482040000,
+          "total_minutes": 27,
+          "deep_minutes": 0,
+          "light_minutes": 27,
+          "rem_minutes": 0,
+          "awake_minutes": 1,
+          "in_bed_minutes": 28,
+          "model_version": null
+        }
+      ]
+    },
+    "ui_after_v1_1_model": {
+      "captured": [
+        "logs/after_v11_model_sleep_screenshot.png",
+        "logs/after_v11_model_sleep_ui.xml",
+        "logs/after_v11_model_applied_aerion.db",
+        "logs/after_percent_fix_sleep_ui.xml"
+      ],
+      "displayed_total_sleep": "3h 53m",
+      "displayed_header": "Night + 1 nap - 4h 51m in bed - 58m awake - Thu, Dec 17",
+      "displayed_stage_minutes": {
+        "Deep": "1h 21m (35%)",
+        "Light": "1h 50m (47%)",
+        "REM": "42m (18%)",
+        "Awake": "58m (20%)"
+      },
+      "displayed_nap": "10:04-10:32 (19m sleep - 28m in bed - 9m awake)",
+      "db_rows_after_v1_1_reparse": [
+        {
+          "start_ms": 1797455400000,
+          "total_minutes": 214,
+          "deep_minutes": 81,
+          "light_minutes": 91,
+          "rem_minutes": 42,
+          "awake_minutes": 49,
+          "in_bed_minutes": 263,
+          "model_version": "aerion-sleep-v1.1"
+        },
+        {
+          "start_ms": 1797482040000,
+          "total_minutes": 19,
+          "deep_minutes": 0,
+          "light_minutes": 19,
+          "rem_minutes": 0,
+          "awake_minutes": 9,
+          "in_bed_minutes": 28,
+          "model_version": "aerion-sleep-v1.1"
+        }
+      ]
+    },
+    "debug_hook_removed": true,
+    "final_clean_apk_installed": true,
+    "note": "On-device check ran the real Aerion app APK and AssetManager-loaded gzip ASM1 asset. Dec17 night raw snapshot and archived nap raw were parsed with v1.1 and applied through the normal parser/DB upsert path to show before/after UI values. Redmi outputs remain clinically unvalidated (no PSG labels); this validates integration/parity, not sleep-stage accuracy."
+  },
+  "ui_percentage_denominator_fix": {
+    "issue": "Sleep details previously divided Awake by total sleep time (58/233 -> 24%) instead of time in bed (58/291 -> 20%).",
+    "fix": "HealthInsights.sleepBreakdown/averageSleepBreakdown now use inBedMinutes as Awake denominator; Deep/Light/REM remain % of total sleep time for adult reference ranges; percent() now rounds to nearest integer instead of truncating.",
+    "verified": "HealthInsightsTest updated/added (55/55 app tests pass); updated debug APK installed on tablet preserving data; Sleep screen now shows Deep 35%, Light 47%, REM 18%, Awake 20% for the v1.1 Dec 17 day.",
+    "captured_ui": "logs/after_percent_fix_sleep_ui.xml"
+  }
+}

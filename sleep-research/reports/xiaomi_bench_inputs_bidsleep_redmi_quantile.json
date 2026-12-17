@@ -1,0 +1,4809 @@
+[
+  {
+    "file": "Bidslab00_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab00",
+    "night": "1",
+    "bed_sec": 1638504685,
+    "wake_sec": 1638532705,
+    "N60": 467,
+    "n_sec": 28020,
+    "hr_samples": 4776,
+    "bucket_counts": {
+      "0": 27304,
+      "1": 224,
+      "2": 448,
+      "3": 29
+    },
+    "payload_bytes": 36222,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab00_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab00",
+    "night": "2",
+    "bed_sec": 1638595916,
+    "wake_sec": 1638624176,
+    "N60": 471,
+    "n_sec": 28260,
+    "hr_samples": 4880,
+    "bucket_counts": {
+      "0": 27516,
+      "1": 226,
+      "2": 451,
+      "3": 29
+    },
+    "payload_bytes": 36514,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab00_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab00",
+    "night": "3",
+    "bed_sec": 1638679229,
+    "wake_sec": 1638708989,
+    "N60": 496,
+    "n_sec": 29760,
+    "hr_samples": 5266,
+    "bucket_counts": {
+      "0": 28960,
+      "1": 238,
+      "2": 475,
+      "3": 30
+    },
+    "payload_bytes": 39110,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab00_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab00",
+    "night": "4",
+    "bed_sec": 1638851791,
+    "wake_sec": 1638878431,
+    "N60": 444,
+    "n_sec": 26640,
+    "hr_samples": 4840,
+    "bucket_counts": {
+      "0": 25814,
+      "1": 211,
+      "2": 424,
+      "3": 27
+    },
+    "payload_bytes": 34986,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab00_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab00",
+    "night": "5",
+    "bed_sec": 1638938093,
+    "wake_sec": 1638963953,
+    "N60": 431,
+    "n_sec": 25860,
+    "hr_samples": 4702,
+    "bucket_counts": {
+      "0": 25028,
+      "1": 205,
+      "2": 411,
+      "3": 26
+    },
+    "payload_bytes": 34726,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab00_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab00",
+    "night": "6",
+    "bed_sec": 1639024753,
+    "wake_sec": 1639051333,
+    "N60": 443,
+    "n_sec": 26580,
+    "hr_samples": 4779,
+    "bucket_counts": {
+      "0": 25893,
+      "1": 212,
+      "2": 425,
+      "3": 27
+    },
+    "payload_bytes": 34689,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab00_7.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab00",
+    "night": "7",
+    "bed_sec": 1639283663,
+    "wake_sec": 1639303583,
+    "N60": 332,
+    "n_sec": 19920,
+    "hr_samples": 3427,
+    "bucket_counts": {
+      "0": 19401,
+      "1": 159,
+      "2": 319,
+      "3": 20
+    },
+    "payload_bytes": 25756,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab01_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab01",
+    "night": "1",
+    "bed_sec": 1639193753,
+    "wake_sec": 1639219553,
+    "N60": 430,
+    "n_sec": 25800,
+    "hr_samples": 5145,
+    "bucket_counts": {
+      "0": 25108,
+      "1": 206,
+      "2": 412,
+      "3": 26
+    },
+    "payload_bytes": 32426,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab01_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab01",
+    "night": "2",
+    "bed_sec": 1639711702,
+    "wake_sec": 1639738102,
+    "N60": 440,
+    "n_sec": 26400,
+    "hr_samples": 5283,
+    "bucket_counts": {
+      "0": 25696,
+      "1": 210,
+      "2": 422,
+      "3": 27
+    },
+    "payload_bytes": 33301,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab01_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab01",
+    "night": "3",
+    "bed_sec": 1639971998,
+    "wake_sec": 1639999478,
+    "N60": 458,
+    "n_sec": 27480,
+    "hr_samples": 3651,
+    "bucket_counts": {
+      "0": 17790,
+      "1": 146,
+      "2": 292,
+      "3": 19
+    },
+    "payload_bytes": 36538,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab01_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab01",
+    "night": "4",
+    "bed_sec": 1640143328,
+    "wake_sec": 1640166428,
+    "N60": 385,
+    "n_sec": 23100,
+    "hr_samples": 4621,
+    "bucket_counts": {
+      "0": 22525,
+      "1": 181,
+      "2": 367,
+      "3": 24
+    },
+    "payload_bytes": 32196,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab01_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab01",
+    "night": "5",
+    "bed_sec": 1640577268,
+    "wake_sec": 1640604568,
+    "N60": 455,
+    "n_sec": 27300,
+    "hr_samples": 5448,
+    "bucket_counts": {
+      "0": 26594,
+      "1": 218,
+      "2": 421,
+      "3": 27
+    },
+    "payload_bytes": 36221,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab02_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab02",
+    "night": "1",
+    "bed_sec": 1639026186,
+    "wake_sec": 1639056726,
+    "N60": 509,
+    "n_sec": 30540,
+    "hr_samples": 5219,
+    "bucket_counts": {
+      "0": 25353,
+      "1": 208,
+      "2": 416,
+      "3": 27
+    },
+    "payload_bytes": 43994,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab02_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab02",
+    "night": "2",
+    "bed_sec": 1639201209,
+    "wake_sec": 1639227909,
+    "N60": 445,
+    "n_sec": 26700,
+    "hr_samples": 5095,
+    "bucket_counts": {
+      "0": 24810,
+      "1": 204,
+      "2": 407,
+      "3": 26
+    },
+    "payload_bytes": 39029,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab02_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab02",
+    "night": "3",
+    "bed_sec": 1639459358,
+    "wake_sec": 1639484198,
+    "N60": 414,
+    "n_sec": 24840,
+    "hr_samples": 4971,
+    "bucket_counts": {
+      "0": 24215,
+      "1": 198,
+      "2": 383,
+      "3": 25
+    },
+    "payload_bytes": 37296,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab02_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab02",
+    "night": "4",
+    "bed_sec": 1639630184,
+    "wake_sec": 1639657124,
+    "N60": 449,
+    "n_sec": 26940,
+    "hr_samples": 4823,
+    "bucket_counts": {
+      "0": 23491,
+      "1": 193,
+      "2": 382,
+      "3": 25
+    },
+    "payload_bytes": 39396,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab02_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab02",
+    "night": "5",
+    "bed_sec": 1639721539,
+    "wake_sec": 1639743799,
+    "N60": 371,
+    "n_sec": 22260,
+    "hr_samples": 4445,
+    "bucket_counts": {
+      "0": 21661,
+      "1": 172,
+      "2": 344,
+      "3": 23
+    },
+    "payload_bytes": 35609,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab02_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab02",
+    "night": "6",
+    "bed_sec": 1639891201,
+    "wake_sec": 1639918201,
+    "N60": 450,
+    "n_sec": 27000,
+    "hr_samples": 5229,
+    "bucket_counts": {
+      "0": 25428,
+      "1": 208,
+      "2": 417,
+      "3": 27
+    },
+    "payload_bytes": 37794,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab06_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab06",
+    "night": "1",
+    "bed_sec": 1643865433,
+    "wake_sec": 1643890393,
+    "N60": 416,
+    "n_sec": 24960,
+    "hr_samples": 4998,
+    "bucket_counts": {
+      "0": 24353,
+      "1": 197,
+      "2": 385,
+      "3": 25
+    },
+    "payload_bytes": 32620,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab06_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab06",
+    "night": "2",
+    "bed_sec": 1644209371,
+    "wake_sec": 1644234931,
+    "N60": 426,
+    "n_sec": 25560,
+    "hr_samples": 10210,
+    "bucket_counts": {
+      "0": 24682,
+      "1": 202,
+      "2": 405,
+      "3": 26
+    },
+    "payload_bytes": 37656,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab06_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab06",
+    "night": "3",
+    "bed_sec": 1646547987,
+    "wake_sec": 1646569587,
+    "N60": 360,
+    "n_sec": 21600,
+    "hr_samples": 4326,
+    "bucket_counts": {
+      "0": 21051,
+      "1": 172,
+      "2": 346,
+      "3": 22
+    },
+    "payload_bytes": 29470,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab06_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab06",
+    "night": "4",
+    "bed_sec": 1646715425,
+    "wake_sec": 1646742785,
+    "N60": 456,
+    "n_sec": 27360,
+    "hr_samples": 5477,
+    "bucket_counts": {
+      "0": 26665,
+      "1": 219,
+      "2": 437,
+      "3": 28
+    },
+    "payload_bytes": 35852,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab07_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab07",
+    "night": "1",
+    "bed_sec": 1643773937,
+    "wake_sec": 1643805917,
+    "N60": 533,
+    "n_sec": 31980,
+    "hr_samples": 6396,
+    "bucket_counts": {
+      "0": 31121,
+      "1": 255,
+      "2": 511,
+      "3": 32
+    },
+    "payload_bytes": 51182,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab07_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab07",
+    "night": "2",
+    "bed_sec": 1644639929,
+    "wake_sec": 1644666629,
+    "N60": 445,
+    "n_sec": 26700,
+    "hr_samples": 5340,
+    "bucket_counts": {
+      "0": 26034,
+      "1": 211,
+      "2": 428,
+      "3": 27
+    },
+    "payload_bytes": 43248,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab07_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab07",
+    "night": "3",
+    "bed_sec": 1644727133,
+    "wake_sec": 1644752933,
+    "N60": 430,
+    "n_sec": 25800,
+    "hr_samples": 5148,
+    "bucket_counts": {
+      "0": 25151,
+      "1": 206,
+      "2": 413,
+      "3": 26
+    },
+    "payload_bytes": 40378,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab07_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab07",
+    "night": "4",
+    "bed_sec": 1644809543,
+    "wake_sec": 1644838943,
+    "N60": 490,
+    "n_sec": 29400,
+    "hr_samples": 5871,
+    "bucket_counts": {
+      "0": 28632,
+      "1": 235,
+      "2": 470,
+      "3": 30
+    },
+    "payload_bytes": 45720,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab07_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab07",
+    "night": "5",
+    "bed_sec": 1648443418,
+    "wake_sec": 1648468378,
+    "N60": 416,
+    "n_sec": 24960,
+    "hr_samples": 4959,
+    "bucket_counts": {
+      "0": 24337,
+      "1": 199,
+      "2": 386,
+      "3": 25
+    },
+    "payload_bytes": 33746,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab07_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab07",
+    "night": "6",
+    "bed_sec": 1648790694,
+    "wake_sec": 1648813434,
+    "N60": 379,
+    "n_sec": 22740,
+    "hr_samples": 4534,
+    "bucket_counts": {
+      "0": 22116,
+      "1": 182,
+      "2": 363,
+      "3": 23
+    },
+    "payload_bytes": 30730,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab07_7.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab07",
+    "night": "7",
+    "bed_sec": 1649739806,
+    "wake_sec": 1649762786,
+    "N60": 383,
+    "n_sec": 22980,
+    "hr_samples": 4531,
+    "bucket_counts": {
+      "0": 22348,
+      "1": 183,
+      "2": 367,
+      "3": 23
+    },
+    "payload_bytes": 32103,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab08_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab08",
+    "night": "1",
+    "bed_sec": 1643431240,
+    "wake_sec": 1643456140,
+    "N60": 415,
+    "n_sec": 24900,
+    "hr_samples": 4985,
+    "bucket_counts": {
+      "0": 24249,
+      "1": 199,
+      "2": 398,
+      "3": 25
+    },
+    "payload_bytes": 34754,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab08_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab08",
+    "night": "2",
+    "bed_sec": 1643515380,
+    "wake_sec": 1643544000,
+    "N60": 477,
+    "n_sec": 28620,
+    "hr_samples": 5707,
+    "bucket_counts": {
+      "0": 27818,
+      "1": 228,
+      "2": 457,
+      "3": 29
+    },
+    "payload_bytes": 37208,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab08_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab08",
+    "night": "3",
+    "bed_sec": 1643691986,
+    "wake_sec": 1643714786,
+    "N60": 380,
+    "n_sec": 22800,
+    "hr_samples": 4564,
+    "bucket_counts": {
+      "0": 22230,
+      "1": 182,
+      "2": 365,
+      "3": 23
+    },
+    "payload_bytes": 30633,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab08_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab08",
+    "night": "4",
+    "bed_sec": 1643951969,
+    "wake_sec": 1643974229,
+    "N60": 371,
+    "n_sec": 22260,
+    "hr_samples": 4435,
+    "bucket_counts": {
+      "0": 21604,
+      "1": 177,
+      "2": 354,
+      "3": 23
+    },
+    "payload_bytes": 29804,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab08_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab08",
+    "night": "5",
+    "bed_sec": 1644645718,
+    "wake_sec": 1644666418,
+    "N60": 345,
+    "n_sec": 20700,
+    "hr_samples": 4143,
+    "bucket_counts": {
+      "0": 20132,
+      "1": 165,
+      "2": 331,
+      "3": 21
+    },
+    "payload_bytes": 30924,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab08_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab08",
+    "night": "6",
+    "bed_sec": 1644815605,
+    "wake_sec": 1644836065,
+    "N60": 341,
+    "n_sec": 20460,
+    "hr_samples": 4087,
+    "bucket_counts": {
+      "0": 19890,
+      "1": 163,
+      "2": 326,
+      "3": 21
+    },
+    "payload_bytes": 27312,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab08_7.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab08",
+    "night": "7",
+    "bed_sec": 1646199127,
+    "wake_sec": 1646228167,
+    "N60": 484,
+    "n_sec": 29040,
+    "hr_samples": 5666,
+    "bucket_counts": {
+      "0": 5449,
+      "1": 45,
+      "2": 89,
+      "3": 6
+    },
+    "payload_bytes": 40863,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab09_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab09",
+    "night": "1",
+    "bed_sec": 1644205830,
+    "wake_sec": 1644232590,
+    "N60": 446,
+    "n_sec": 26760,
+    "hr_samples": 5305,
+    "bucket_counts": {
+      "0": 26091,
+      "1": 214,
+      "2": 428,
+      "3": 27
+    },
+    "payload_bytes": 38059,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab09_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab09",
+    "night": "2",
+    "bed_sec": 1644899359,
+    "wake_sec": 1644924079,
+    "N60": 412,
+    "n_sec": 24720,
+    "hr_samples": 4931,
+    "bucket_counts": {
+      "0": 20510,
+      "1": 168,
+      "2": 326,
+      "3": 22
+    },
+    "payload_bytes": 36214,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab09_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab09",
+    "night": "3",
+    "bed_sec": 1650251433,
+    "wake_sec": 1650272553,
+    "N60": 352,
+    "n_sec": 21120,
+    "hr_samples": 4171,
+    "bucket_counts": {
+      "0": 20600,
+      "1": 166,
+      "2": 332,
+      "3": 22
+    },
+    "payload_bytes": 30561,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab09_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab09",
+    "night": "4",
+    "bed_sec": 1651040844,
+    "wake_sec": 1651061004,
+    "N60": 336,
+    "n_sec": 20160,
+    "hr_samples": 3897,
+    "bucket_counts": {
+      "0": 19644,
+      "1": 161,
+      "2": 322,
+      "3": 21
+    },
+    "payload_bytes": 27123,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab09_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab09",
+    "night": "5",
+    "bed_sec": 1651123127,
+    "wake_sec": 1651143347,
+    "N60": 337,
+    "n_sec": 20220,
+    "hr_samples": 3856,
+    "bucket_counts": {
+      "0": 19688,
+      "1": 161,
+      "2": 323,
+      "3": 21
+    },
+    "payload_bytes": 27327,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab10_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab10",
+    "night": "1",
+    "bed_sec": 1644125464,
+    "wake_sec": 1644156124,
+    "N60": 511,
+    "n_sec": 30660,
+    "hr_samples": 5654,
+    "bucket_counts": {
+      "0": 29893,
+      "1": 245,
+      "2": 491,
+      "3": 31
+    },
+    "payload_bytes": 44440,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab10_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab10",
+    "night": "2",
+    "bed_sec": 1644205517,
+    "wake_sec": 1644231977,
+    "N60": 441,
+    "n_sec": 26460,
+    "hr_samples": 4602,
+    "bucket_counts": {
+      "0": 25799,
+      "1": 212,
+      "2": 422,
+      "3": 27
+    },
+    "payload_bytes": 35357,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab10_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab10",
+    "night": "3",
+    "bed_sec": 1644292338,
+    "wake_sec": 1644321618,
+    "N60": 488,
+    "n_sec": 29280,
+    "hr_samples": 5747,
+    "bucket_counts": {
+      "0": 28555,
+      "1": 231,
+      "2": 464,
+      "3": 30
+    },
+    "payload_bytes": 38943,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab10_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab10",
+    "night": "4",
+    "bed_sec": 1644898527,
+    "wake_sec": 1644927027,
+    "N60": 475,
+    "n_sec": 28500,
+    "hr_samples": 5416,
+    "bucket_counts": {
+      "0": 27609,
+      "1": 226,
+      "2": 453,
+      "3": 29
+    },
+    "payload_bytes": 37855,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab10_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab10",
+    "night": "5",
+    "bed_sec": 1645156372,
+    "wake_sec": 1645185232,
+    "N60": 481,
+    "n_sec": 28860,
+    "hr_samples": 5246,
+    "bucket_counts": {
+      "0": 28102,
+      "1": 231,
+      "2": 461,
+      "3": 29
+    },
+    "payload_bytes": 38538,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab10_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab10",
+    "night": "6",
+    "bed_sec": 1646636100,
+    "wake_sec": 1646658480,
+    "N60": 373,
+    "n_sec": 22380,
+    "hr_samples": 4279,
+    "bucket_counts": {
+      "0": 21776,
+      "1": 179,
+      "2": 357,
+      "3": 23
+    },
+    "payload_bytes": 31993,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab11_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab11",
+    "night": "1",
+    "bed_sec": 1644982037,
+    "wake_sec": 1645014497,
+    "N60": 541,
+    "n_sec": 32460,
+    "hr_samples": 6471,
+    "bucket_counts": {
+      "0": 31484,
+      "1": 258,
+      "2": 512,
+      "3": 32
+    },
+    "payload_bytes": 51627,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab11_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab11",
+    "night": "2",
+    "bed_sec": 1645419723,
+    "wake_sec": 1645446003,
+    "N60": 438,
+    "n_sec": 26280,
+    "hr_samples": 5253,
+    "bucket_counts": {
+      "0": 25363,
+      "1": 207,
+      "2": 415,
+      "3": 27
+    },
+    "payload_bytes": 41093,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab11_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab11",
+    "night": "3",
+    "bed_sec": 1648520305,
+    "wake_sec": 1648548085,
+    "N60": 463,
+    "n_sec": 27780,
+    "hr_samples": 5556,
+    "bucket_counts": {
+      "0": 27086,
+      "1": 222,
+      "2": 444,
+      "3": 28
+    },
+    "payload_bytes": 49341,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab11_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab11",
+    "night": "4",
+    "bed_sec": 1648606017,
+    "wake_sec": 1648632837,
+    "N60": 447,
+    "n_sec": 26820,
+    "hr_samples": 5347,
+    "bucket_counts": {
+      "0": 26104,
+      "1": 214,
+      "2": 429,
+      "3": 27
+    },
+    "payload_bytes": 46639,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab11_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab11",
+    "night": "5",
+    "bed_sec": 1648864160,
+    "wake_sec": 1648898480,
+    "N60": 572,
+    "n_sec": 34320,
+    "hr_samples": 6849,
+    "bucket_counts": {
+      "0": 33455,
+      "1": 273,
+      "2": 540,
+      "3": 35
+    },
+    "payload_bytes": 58734,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab13_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab13",
+    "night": "1",
+    "bed_sec": 1645334477,
+    "wake_sec": 1645366697,
+    "N60": 537,
+    "n_sec": 32220,
+    "hr_samples": 6426,
+    "bucket_counts": {
+      "0": 31212,
+      "1": 256,
+      "2": 512,
+      "3": 33
+    },
+    "payload_bytes": 47540,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab13_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab13",
+    "night": "2",
+    "bed_sec": 1645417960,
+    "wake_sec": 1645446580,
+    "N60": 477,
+    "n_sec": 28620,
+    "hr_samples": 5718,
+    "bucket_counts": {
+      "0": 27904,
+      "1": 229,
+      "2": 458,
+      "3": 29
+    },
+    "payload_bytes": 42993,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab13_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab13",
+    "night": "3",
+    "bed_sec": 1645503613,
+    "wake_sec": 1645529653,
+    "N60": 434,
+    "n_sec": 26040,
+    "hr_samples": 5207,
+    "bucket_counts": {
+      "0": 25389,
+      "1": 208,
+      "2": 416,
+      "3": 27
+    },
+    "payload_bytes": 40358,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab13_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab13",
+    "night": "4",
+    "bed_sec": 1645678257,
+    "wake_sec": 1645705377,
+    "N60": 452,
+    "n_sec": 27120,
+    "hr_samples": 5422,
+    "bucket_counts": {
+      "0": 26442,
+      "1": 216,
+      "2": 434,
+      "3": 28
+    },
+    "payload_bytes": 39042,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab13_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab13",
+    "night": "5",
+    "bed_sec": 1645765008,
+    "wake_sec": 1645795608,
+    "N60": 510,
+    "n_sec": 30600,
+    "hr_samples": 6121,
+    "bucket_counts": {
+      "0": 29835,
+      "1": 244,
+      "2": 490,
+      "3": 31
+    },
+    "payload_bytes": 47383,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab13_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab13",
+    "night": "6",
+    "bed_sec": 1645851756,
+    "wake_sec": 1645876476,
+    "N60": 412,
+    "n_sec": 24720,
+    "hr_samples": 4345,
+    "bucket_counts": {
+      "0": 22254,
+      "1": 182,
+      "2": 366,
+      "3": 23
+    },
+    "payload_bytes": 38034,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab13_7.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab13",
+    "night": "7",
+    "bed_sec": 1645937478,
+    "wake_sec": 1645959918,
+    "N60": 374,
+    "n_sec": 22440,
+    "hr_samples": 4487,
+    "bucket_counts": {
+      "0": 21879,
+      "1": 179,
+      "2": 359,
+      "3": 23
+    },
+    "payload_bytes": 33088,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab14_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab14",
+    "night": "1",
+    "bed_sec": 1645334655,
+    "wake_sec": 1645366755,
+    "N60": 535,
+    "n_sec": 32100,
+    "hr_samples": 6020,
+    "bucket_counts": {
+      "0": 31297,
+      "1": 257,
+      "2": 513,
+      "3": 33
+    },
+    "payload_bytes": 42353,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab14_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab14",
+    "night": "2",
+    "bed_sec": 1645418236,
+    "wake_sec": 1645446616,
+    "N60": 473,
+    "n_sec": 28380,
+    "hr_samples": 5045,
+    "bucket_counts": {
+      "0": 27657,
+      "1": 227,
+      "2": 454,
+      "3": 29
+    },
+    "payload_bytes": 38016,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab14_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab14",
+    "night": "3",
+    "bed_sec": 1645590860,
+    "wake_sec": 1645618760,
+    "N60": 465,
+    "n_sec": 27900,
+    "hr_samples": 5435,
+    "bucket_counts": {
+      "0": 27133,
+      "1": 216,
+      "2": 443,
+      "3": 28
+    },
+    "payload_bytes": 37806,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab14_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab14",
+    "night": "4",
+    "bed_sec": 1645678447,
+    "wake_sec": 1645705747,
+    "N60": 455,
+    "n_sec": 27300,
+    "hr_samples": 3673,
+    "bucket_counts": {
+      "0": 19446,
+      "1": 159,
+      "2": 318,
+      "3": 20
+    },
+    "payload_bytes": 39770,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab14_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab14",
+    "night": "5",
+    "bed_sec": 1645765312,
+    "wake_sec": 1645788952,
+    "N60": 394,
+    "n_sec": 23640,
+    "hr_samples": 4480,
+    "bucket_counts": {
+      "0": 22971,
+      "1": 189,
+      "2": 377,
+      "3": 24
+    },
+    "payload_bytes": 32988,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab14_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab14",
+    "night": "6",
+    "bed_sec": 1645852006,
+    "wake_sec": 1645878166,
+    "N60": 436,
+    "n_sec": 26160,
+    "hr_samples": 5064,
+    "bucket_counts": {
+      "0": 25494,
+      "1": 209,
+      "2": 418,
+      "3": 27
+    },
+    "payload_bytes": 34926,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab14_7.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab14",
+    "night": "7",
+    "bed_sec": 1648789768,
+    "wake_sec": 1648810288,
+    "N60": 342,
+    "n_sec": 20520,
+    "hr_samples": 4044,
+    "bucket_counts": {
+      "0": 19936,
+      "1": 159,
+      "2": 324,
+      "3": 21
+    },
+    "payload_bytes": 29018,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab15_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab15",
+    "night": "1",
+    "bed_sec": 1646458290,
+    "wake_sec": 1646481930,
+    "N60": 394,
+    "n_sec": 23640,
+    "hr_samples": 4719,
+    "bucket_counts": {
+      "0": 22977,
+      "1": 189,
+      "2": 377,
+      "3": 24
+    },
+    "payload_bytes": 31305,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab15_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab15",
+    "night": "2",
+    "bed_sec": 1646547609,
+    "wake_sec": 1646572749,
+    "N60": 419,
+    "n_sec": 25140,
+    "hr_samples": 5032,
+    "bucket_counts": {
+      "0": 24462,
+      "1": 201,
+      "2": 401,
+      "3": 26
+    },
+    "payload_bytes": 33390,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab15_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab15",
+    "night": "3",
+    "bed_sec": 1647322084,
+    "wake_sec": 1647346084,
+    "N60": 400,
+    "n_sec": 24000,
+    "hr_samples": 4213,
+    "bucket_counts": {
+      "0": 20543,
+      "1": 168,
+      "2": 337,
+      "3": 22
+    },
+    "payload_bytes": 31216,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab16_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab16",
+    "night": "1",
+    "bed_sec": 1646195353,
+    "wake_sec": 1646220733,
+    "N60": 423,
+    "n_sec": 25380,
+    "hr_samples": 4833,
+    "bucket_counts": {
+      "0": 24692,
+      "1": 203,
+      "2": 405,
+      "3": 26
+    },
+    "payload_bytes": 35190,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab16_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab16",
+    "night": "2",
+    "bed_sec": 1646286189,
+    "wake_sec": 1646309829,
+    "N60": 394,
+    "n_sec": 23640,
+    "hr_samples": 4616,
+    "bucket_counts": {
+      "0": 5510,
+      "1": 45,
+      "2": 91,
+      "3": 6
+    },
+    "payload_bytes": 32174,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab16_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab16",
+    "night": "3",
+    "bed_sec": 1646538304,
+    "wake_sec": 1646568484,
+    "N60": 503,
+    "n_sec": 30180,
+    "hr_samples": 5635,
+    "bucket_counts": {
+      "0": 29325,
+      "1": 240,
+      "2": 481,
+      "3": 31
+    },
+    "payload_bytes": 39991,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab16_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab16",
+    "night": "4",
+    "bed_sec": 1646631673,
+    "wake_sec": 1646655493,
+    "N60": 397,
+    "n_sec": 23820,
+    "hr_samples": 4127,
+    "bucket_counts": {
+      "0": 20611,
+      "1": 169,
+      "2": 338,
+      "3": 22
+    },
+    "payload_bytes": 33089,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab16_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab16",
+    "night": "5",
+    "bed_sec": 1646798372,
+    "wake_sec": 1646827952,
+    "N60": 493,
+    "n_sec": 29580,
+    "hr_samples": 5616,
+    "bucket_counts": {
+      "0": 28722,
+      "1": 236,
+      "2": 471,
+      "3": 30
+    },
+    "payload_bytes": 39028,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab16_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab16",
+    "night": "6",
+    "bed_sec": 1646890838,
+    "wake_sec": 1646914898,
+    "N60": 401,
+    "n_sec": 24060,
+    "hr_samples": 4776,
+    "bucket_counts": {
+      "0": 23410,
+      "1": 192,
+      "2": 384,
+      "3": 25
+    },
+    "payload_bytes": 31536,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab16_7.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab16",
+    "night": "7",
+    "bed_sec": 1646968927,
+    "wake_sec": 1647000247,
+    "N60": 522,
+    "n_sec": 31320,
+    "hr_samples": 6168,
+    "bucket_counts": {
+      "0": 30537,
+      "1": 250,
+      "2": 501,
+      "3": 32
+    },
+    "payload_bytes": 43131,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab17_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab17",
+    "night": "1",
+    "bed_sec": 1646538528,
+    "wake_sec": 1646567208,
+    "N60": 478,
+    "n_sec": 28680,
+    "hr_samples": 5731,
+    "bucket_counts": {
+      "0": 27944,
+      "1": 229,
+      "2": 459,
+      "3": 29
+    },
+    "payload_bytes": 42658,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab17_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab17",
+    "night": "2",
+    "bed_sec": 1646627107,
+    "wake_sec": 1646650567,
+    "N60": 391,
+    "n_sec": 23460,
+    "hr_samples": 4692,
+    "bucket_counts": {
+      "0": 22873,
+      "1": 188,
+      "2": 375,
+      "3": 24
+    },
+    "payload_bytes": 33887,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab17_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab17",
+    "night": "3",
+    "bed_sec": 1648694820,
+    "wake_sec": 1648718580,
+    "N60": 396,
+    "n_sec": 23760,
+    "hr_samples": 4693,
+    "bucket_counts": {
+      "0": 7774,
+      "1": 64,
+      "2": 128,
+      "3": 8
+    },
+    "payload_bytes": 32984,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab17_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab17",
+    "night": "4",
+    "bed_sec": 1649999166,
+    "wake_sec": 1650021726,
+    "N60": 376,
+    "n_sec": 22560,
+    "hr_samples": 4383,
+    "bucket_counts": {
+      "0": 22011,
+      "1": 179,
+      "2": 347,
+      "3": 23
+    },
+    "payload_bytes": 31694,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab17_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab17",
+    "night": "5",
+    "bed_sec": 1652853432,
+    "wake_sec": 1652876412,
+    "N60": 383,
+    "n_sec": 22980,
+    "hr_samples": 4481,
+    "bucket_counts": {
+      "0": 22400,
+      "1": 184,
+      "2": 368,
+      "3": 23
+    },
+    "payload_bytes": 31146,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab17_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab17",
+    "night": "6",
+    "bed_sec": 1652936875,
+    "wake_sec": 1652963335,
+    "N60": 441,
+    "n_sec": 26460,
+    "hr_samples": 5143,
+    "bucket_counts": {
+      "0": 25782,
+      "1": 212,
+      "2": 423,
+      "3": 27
+    },
+    "payload_bytes": 35557,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab18_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab18",
+    "night": "1",
+    "bed_sec": 1646635713,
+    "wake_sec": 1646657973,
+    "N60": 371,
+    "n_sec": 22260,
+    "hr_samples": 4102,
+    "bucket_counts": {
+      "0": 20211,
+      "1": 166,
+      "2": 332,
+      "3": 21
+    },
+    "payload_bytes": 30742,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab18_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab18",
+    "night": "2",
+    "bed_sec": 1646806600,
+    "wake_sec": 1646830780,
+    "N60": 403,
+    "n_sec": 24180,
+    "hr_samples": 4024,
+    "bucket_counts": {
+      "0": 19990,
+      "1": 164,
+      "2": 328,
+      "3": 21
+    },
+    "payload_bytes": 34097,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab18_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab18",
+    "night": "3",
+    "bed_sec": 1646892622,
+    "wake_sec": 1646917402,
+    "N60": 413,
+    "n_sec": 24780,
+    "hr_samples": 4929,
+    "bucket_counts": {
+      "0": 24159,
+      "1": 199,
+      "2": 397,
+      "3": 25
+    },
+    "payload_bytes": 33784,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab18_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab18",
+    "night": "4",
+    "bed_sec": 1646979912,
+    "wake_sec": 1647001332,
+    "N60": 357,
+    "n_sec": 21420,
+    "hr_samples": 4191,
+    "bucket_counts": {
+      "0": 20824,
+      "1": 170,
+      "2": 342,
+      "3": 22
+    },
+    "payload_bytes": 31577,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab18_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab18",
+    "night": "5",
+    "bed_sec": 1647229141,
+    "wake_sec": 1647254281,
+    "N60": 419,
+    "n_sec": 25140,
+    "hr_samples": 4965,
+    "bucket_counts": {
+      "0": 24511,
+      "1": 201,
+      "2": 402,
+      "3": 26
+    },
+    "payload_bytes": 33018,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab18_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab18",
+    "night": "6",
+    "bed_sec": 1648181710,
+    "wake_sec": 1648207630,
+    "N60": 432,
+    "n_sec": 25920,
+    "hr_samples": 4280,
+    "bucket_counts": {
+      "0": 21077,
+      "1": 173,
+      "2": 346,
+      "3": 22
+    },
+    "payload_bytes": 33550,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab19_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab19",
+    "night": "1",
+    "bed_sec": 1646716084,
+    "wake_sec": 1646741344,
+    "N60": 421,
+    "n_sec": 25260,
+    "hr_samples": 4956,
+    "bucket_counts": {
+      "0": 24628,
+      "1": 202,
+      "2": 404,
+      "3": 26
+    },
+    "payload_bytes": 34222,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab19_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab19",
+    "night": "2",
+    "bed_sec": 1646806314,
+    "wake_sec": 1646829774,
+    "N60": 391,
+    "n_sec": 23460,
+    "hr_samples": 4521,
+    "bucket_counts": {
+      "0": 22879,
+      "1": 184,
+      "2": 373,
+      "3": 24
+    },
+    "payload_bytes": 30480,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab19_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab19",
+    "night": "3",
+    "bed_sec": 1646893240,
+    "wake_sec": 1646918020,
+    "N60": 413,
+    "n_sec": 24780,
+    "hr_samples": 4808,
+    "bucket_counts": {
+      "0": 24160,
+      "1": 198,
+      "2": 397,
+      "3": 25
+    },
+    "payload_bytes": 32690,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab19_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab19",
+    "night": "4",
+    "bed_sec": 1646983094,
+    "wake_sec": 1647004574,
+    "N60": 358,
+    "n_sec": 21480,
+    "hr_samples": 4208,
+    "bucket_counts": {
+      "0": 20872,
+      "1": 167,
+      "2": 339,
+      "3": 22
+    },
+    "payload_bytes": 29349,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab19_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab19",
+    "night": "5",
+    "bed_sec": 1647233055,
+    "wake_sec": 1647258795,
+    "N60": 429,
+    "n_sec": 25740,
+    "hr_samples": 5043,
+    "bucket_counts": {
+      "0": 25057,
+      "1": 206,
+      "2": 411,
+      "3": 26
+    },
+    "payload_bytes": 33071,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab19_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab19",
+    "night": "6",
+    "bed_sec": 1648274871,
+    "wake_sec": 1648300731,
+    "N60": 431,
+    "n_sec": 25860,
+    "hr_samples": 5161,
+    "bucket_counts": {
+      "0": 25222,
+      "1": 202,
+      "2": 410,
+      "3": 26
+    },
+    "payload_bytes": 34562,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab20_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab20",
+    "night": "1",
+    "bed_sec": 1637118314,
+    "wake_sec": 1637156774,
+    "N60": 641,
+    "n_sec": 38460,
+    "hr_samples": 6960,
+    "bucket_counts": {
+      "0": 27742,
+      "1": 228,
+      "2": 455,
+      "3": 29
+    },
+    "payload_bytes": 57309,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab20_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab20",
+    "night": "2",
+    "bed_sec": 1637294771,
+    "wake_sec": 1637319911,
+    "N60": 419,
+    "n_sec": 25140,
+    "hr_samples": 4940,
+    "bucket_counts": {
+      "0": 24510,
+      "1": 202,
+      "2": 402,
+      "3": 26
+    },
+    "payload_bytes": 36665,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab20_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab20",
+    "night": "3",
+    "bed_sec": 1641274215,
+    "wake_sec": 1641307815,
+    "N60": 560,
+    "n_sec": 33600,
+    "hr_samples": 6695,
+    "bucket_counts": {
+      "0": 32764,
+      "1": 264,
+      "2": 538,
+      "3": 34
+    },
+    "payload_bytes": 48018,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab20_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab20",
+    "night": "4",
+    "bed_sec": 1641370093,
+    "wake_sec": 1641396613,
+    "N60": 442,
+    "n_sec": 26520,
+    "hr_samples": 5293,
+    "bucket_counts": {
+      "0": 25861,
+      "1": 207,
+      "2": 425,
+      "3": 27
+    },
+    "payload_bytes": 38000,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab20_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab20",
+    "night": "5",
+    "bed_sec": 1645858564,
+    "wake_sec": 1645881184,
+    "N60": 377,
+    "n_sec": 22620,
+    "hr_samples": 4472,
+    "bucket_counts": {
+      "0": 21998,
+      "1": 175,
+      "2": 347,
+      "3": 23
+    },
+    "payload_bytes": 30473,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab22_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab22",
+    "night": "1",
+    "bed_sec": 1635147367,
+    "wake_sec": 1635165667,
+    "N60": 305,
+    "n_sec": 18300,
+    "hr_samples": 3433,
+    "bucket_counts": {
+      "0": 17738,
+      "1": 142,
+      "2": 291,
+      "3": 19
+    },
+    "payload_bytes": 24857,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab22_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab22",
+    "night": "2",
+    "bed_sec": 1635223056,
+    "wake_sec": 1635243996,
+    "N60": 349,
+    "n_sec": 20940,
+    "hr_samples": 4132,
+    "bucket_counts": {
+      "0": 20344,
+      "1": 167,
+      "2": 334,
+      "3": 21
+    },
+    "payload_bytes": 27368,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab22_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab22",
+    "night": "3",
+    "bed_sec": 1635310776,
+    "wake_sec": 1635330696,
+    "N60": 332,
+    "n_sec": 19920,
+    "hr_samples": 3599,
+    "bucket_counts": {
+      "0": 18895,
+      "1": 156,
+      "2": 304,
+      "3": 20
+    },
+    "payload_bytes": 26014,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab22_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab22",
+    "night": "4",
+    "bed_sec": 1636692391,
+    "wake_sec": 1636716091,
+    "N60": 395,
+    "n_sec": 23700,
+    "hr_samples": 4712,
+    "bucket_counts": {
+      "0": 23107,
+      "1": 190,
+      "2": 379,
+      "3": 24
+    },
+    "payload_bytes": 31278,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab22_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab22",
+    "night": "5",
+    "bed_sec": 1636781654,
+    "wake_sec": 1636801814,
+    "N60": 336,
+    "n_sec": 20160,
+    "hr_samples": 3994,
+    "bucket_counts": {
+      "0": 19656,
+      "1": 161,
+      "2": 322,
+      "3": 21
+    },
+    "payload_bytes": 28082,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab22_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab22",
+    "night": "6",
+    "bed_sec": 1646460772,
+    "wake_sec": 1646481172,
+    "N60": 340,
+    "n_sec": 20400,
+    "hr_samples": 3997,
+    "bucket_counts": {
+      "0": 19890,
+      "1": 163,
+      "2": 326,
+      "3": 21
+    },
+    "payload_bytes": 30670,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab30_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab30",
+    "night": "1",
+    "bed_sec": 1627710132,
+    "wake_sec": 1627736952,
+    "N60": 447,
+    "n_sec": 26820,
+    "hr_samples": 5156,
+    "bucket_counts": {
+      "0": 25903,
+      "1": 213,
+      "2": 425,
+      "3": 27
+    },
+    "payload_bytes": 35958,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab30_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab30",
+    "night": "2",
+    "bed_sec": 1627798306,
+    "wake_sec": 1627824286,
+    "N60": 433,
+    "n_sec": 25980,
+    "hr_samples": 5141,
+    "bucket_counts": {
+      "0": 25031,
+      "1": 205,
+      "2": 411,
+      "3": 26
+    },
+    "payload_bytes": 35070,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab30_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab30",
+    "night": "3",
+    "bed_sec": 1627879225,
+    "wake_sec": 1627906045,
+    "N60": 447,
+    "n_sec": 26820,
+    "hr_samples": 5254,
+    "bucket_counts": {
+      "0": 25959,
+      "1": 213,
+      "2": 426,
+      "3": 27
+    },
+    "payload_bytes": 34379,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab30_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab30",
+    "night": "4",
+    "bed_sec": 1628136763,
+    "wake_sec": 1628164063,
+    "N60": 455,
+    "n_sec": 27300,
+    "hr_samples": 5451,
+    "bucket_counts": {
+      "0": 26545,
+      "1": 218,
+      "2": 435,
+      "3": 28
+    },
+    "payload_bytes": 37199,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab30_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab30",
+    "night": "5",
+    "bed_sec": 1628225789,
+    "wake_sec": 1628248769,
+    "N60": 383,
+    "n_sec": 22980,
+    "hr_samples": 4570,
+    "bucket_counts": {
+      "0": 21222,
+      "1": 174,
+      "2": 349,
+      "3": 22
+    },
+    "payload_bytes": 29664,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab30_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab30",
+    "night": "6",
+    "bed_sec": 1628400128,
+    "wake_sec": 1628425628,
+    "N60": 425,
+    "n_sec": 25500,
+    "hr_samples": 4971,
+    "bucket_counts": {
+      "0": 24792,
+      "1": 203,
+      "2": 407,
+      "3": 26
+    },
+    "payload_bytes": 34536,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab30_7.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab30",
+    "night": "7",
+    "bed_sec": 1628481023,
+    "wake_sec": 1628507303,
+    "N60": 438,
+    "n_sec": 26280,
+    "hr_samples": 5204,
+    "bucket_counts": {
+      "0": 25584,
+      "1": 209,
+      "2": 420,
+      "3": 27
+    },
+    "payload_bytes": 33376,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab31_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab31",
+    "night": "1",
+    "bed_sec": 1629430618,
+    "wake_sec": 1629454258,
+    "N60": 394,
+    "n_sec": 23640,
+    "hr_samples": 4707,
+    "bucket_counts": {
+      "0": 22833,
+      "1": 187,
+      "2": 375,
+      "3": 24
+    },
+    "payload_bytes": 34116,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab31_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab31",
+    "night": "2",
+    "bed_sec": 1629525553,
+    "wake_sec": 1629545233,
+    "N60": 328,
+    "n_sec": 19680,
+    "hr_samples": 3897,
+    "bucket_counts": {
+      "0": 19100,
+      "1": 156,
+      "2": 314,
+      "3": 20
+    },
+    "payload_bytes": 29532,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab31_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab31",
+    "night": "3",
+    "bed_sec": 1629689236,
+    "wake_sec": 1629712756,
+    "N60": 392,
+    "n_sec": 23520,
+    "hr_samples": 4703,
+    "bucket_counts": {
+      "0": 11607,
+      "1": 95,
+      "2": 191,
+      "3": 12
+    },
+    "payload_bytes": 30184,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab31_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab31",
+    "night": "4",
+    "bed_sec": 1629858148,
+    "wake_sec": 1629886168,
+    "N60": 467,
+    "n_sec": 28020,
+    "hr_samples": 5594,
+    "bucket_counts": {
+      "0": 27141,
+      "1": 222,
+      "2": 446,
+      "3": 28
+    },
+    "payload_bytes": 36646,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab31_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab31",
+    "night": "5",
+    "bed_sec": 1630032487,
+    "wake_sec": 1630059067,
+    "N60": 443,
+    "n_sec": 26580,
+    "hr_samples": 4507,
+    "bucket_counts": {
+      "0": 14181,
+      "1": 116,
+      "2": 233,
+      "3": 15
+    },
+    "payload_bytes": 35346,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab31_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab31",
+    "night": "6",
+    "bed_sec": 1632712654,
+    "wake_sec": 1632736714,
+    "N60": 401,
+    "n_sec": 24060,
+    "hr_samples": 4783,
+    "bucket_counts": {
+      "0": 23319,
+      "1": 191,
+      "2": 383,
+      "3": 24
+    },
+    "payload_bytes": 35115,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab32_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab32",
+    "night": "1",
+    "bed_sec": 1632889047,
+    "wake_sec": 1632918807,
+    "N60": 496,
+    "n_sec": 29760,
+    "hr_samples": 5948,
+    "bucket_counts": {
+      "0": 28789,
+      "1": 237,
+      "2": 472,
+      "3": 30
+    },
+    "payload_bytes": 42569,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab32_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab32",
+    "night": "2",
+    "bed_sec": 1632976329,
+    "wake_sec": 1633009089,
+    "N60": 546,
+    "n_sec": 32760,
+    "hr_samples": 6548,
+    "bucket_counts": {
+      "0": 31710,
+      "1": 261,
+      "2": 520,
+      "3": 33
+    },
+    "payload_bytes": 50355,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab32_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab32",
+    "night": "3",
+    "bed_sec": 1633066868,
+    "wake_sec": 1633097588,
+    "N60": 512,
+    "n_sec": 30720,
+    "hr_samples": 6097,
+    "bucket_counts": {
+      "0": 29663,
+      "1": 243,
+      "2": 487,
+      "3": 31
+    },
+    "payload_bytes": 47667,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab32_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab32",
+    "night": "4",
+    "bed_sec": 1633241392,
+    "wake_sec": 1633270852,
+    "N60": 491,
+    "n_sec": 29460,
+    "hr_samples": 5869,
+    "bucket_counts": {
+      "0": 28574,
+      "1": 234,
+      "2": 469,
+      "3": 30
+    },
+    "payload_bytes": 43681,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab32_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab32",
+    "night": "5",
+    "bed_sec": 1633405863,
+    "wake_sec": 1633437603,
+    "N60": 529,
+    "n_sec": 31740,
+    "hr_samples": 6329,
+    "bucket_counts": {
+      "0": 30814,
+      "1": 253,
+      "2": 506,
+      "3": 32
+    },
+    "payload_bytes": 45471,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab32_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab32",
+    "night": "6",
+    "bed_sec": 1636091595,
+    "wake_sec": 1636122915,
+    "N60": 522,
+    "n_sec": 31320,
+    "hr_samples": 5385,
+    "bucket_counts": {
+      "0": 30441,
+      "1": 250,
+      "2": 499,
+      "3": 32
+    },
+    "payload_bytes": 49830,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab32_7.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab32",
+    "night": "7",
+    "bed_sec": 1636954387,
+    "wake_sec": 1636983067,
+    "N60": 478,
+    "n_sec": 28680,
+    "hr_samples": 4601,
+    "bucket_counts": {
+      "0": 27889,
+      "1": 229,
+      "2": 458,
+      "3": 29
+    },
+    "payload_bytes": 41966,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab34_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab34",
+    "night": "1",
+    "bed_sec": 1633311256,
+    "wake_sec": 1633351456,
+    "N60": 670,
+    "n_sec": 40200,
+    "hr_samples": 4483,
+    "bucket_counts": {
+      "0": 23026,
+      "1": 189,
+      "2": 378,
+      "3": 24
+    },
+    "payload_bytes": 60224,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab34_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab34",
+    "night": "2",
+    "bed_sec": 1633399273,
+    "wake_sec": 1633436833,
+    "N60": 626,
+    "n_sec": 37560,
+    "hr_samples": 6382,
+    "bucket_counts": {
+      "0": 31470,
+      "1": 258,
+      "2": 516,
+      "3": 33
+    },
+    "payload_bytes": 56579,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab34_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab34",
+    "night": "3",
+    "bed_sec": 1633570995,
+    "wake_sec": 1633608075,
+    "N60": 618,
+    "n_sec": 37080,
+    "hr_samples": 6476,
+    "bucket_counts": {
+      "0": 32603,
+      "1": 267,
+      "2": 535,
+      "3": 34
+    },
+    "payload_bytes": 57734,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab34_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab34",
+    "night": "4",
+    "bed_sec": 1634182488,
+    "wake_sec": 1634209008,
+    "N60": 442,
+    "n_sec": 26520,
+    "hr_samples": 5266,
+    "bucket_counts": {
+      "0": 25853,
+      "1": 212,
+      "2": 424,
+      "3": 27
+    },
+    "payload_bytes": 39417,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab34_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab34",
+    "night": "5",
+    "bed_sec": 1634875014,
+    "wake_sec": 1634900454,
+    "N60": 424,
+    "n_sec": 25440,
+    "hr_samples": 4849,
+    "bucket_counts": {
+      "0": 24756,
+      "1": 193,
+      "2": 392,
+      "3": 22
+    },
+    "payload_bytes": 35462,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab35_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab35",
+    "night": "1",
+    "bed_sec": 1635483076,
+    "wake_sec": 1635508516,
+    "N60": 424,
+    "n_sec": 25440,
+    "hr_samples": 5021,
+    "bucket_counts": {
+      "0": 24754,
+      "1": 203,
+      "2": 406,
+      "3": 26
+    },
+    "payload_bytes": 34668,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab35_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab35",
+    "night": "2",
+    "bed_sec": 1635659562,
+    "wake_sec": 1635677982,
+    "N60": 307,
+    "n_sec": 18420,
+    "hr_samples": 3666,
+    "bucket_counts": {
+      "0": 17946,
+      "1": 140,
+      "2": 291,
+      "3": 19
+    },
+    "payload_bytes": 28305,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab35_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab35",
+    "night": "3",
+    "bed_sec": 1635746657,
+    "wake_sec": 1635765017,
+    "N60": 306,
+    "n_sec": 18360,
+    "hr_samples": 3639,
+    "bucket_counts": {
+      "0": 17749,
+      "1": 146,
+      "2": 291,
+      "3": 19
+    },
+    "payload_bytes": 26210,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab35_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab35",
+    "night": "4",
+    "bed_sec": 1636433023,
+    "wake_sec": 1636457443,
+    "N60": 407,
+    "n_sec": 24420,
+    "hr_samples": 4838,
+    "bucket_counts": {
+      "0": 23762,
+      "1": 192,
+      "2": 374,
+      "3": 24
+    },
+    "payload_bytes": 33744,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab35_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab35",
+    "night": "5",
+    "bed_sec": 1636527168,
+    "wake_sec": 1636546068,
+    "N60": 315,
+    "n_sec": 18900,
+    "hr_samples": 3725,
+    "bucket_counts": {
+      "0": 18388,
+      "1": 151,
+      "2": 302,
+      "3": 19
+    },
+    "payload_bytes": 26519,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab35_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab35",
+    "night": "6",
+    "bed_sec": 1637217430,
+    "wake_sec": 1637237050,
+    "N60": 327,
+    "n_sec": 19620,
+    "hr_samples": 3900,
+    "bucket_counts": {
+      "0": 19138,
+      "1": 157,
+      "2": 305,
+      "3": 20
+    },
+    "payload_bytes": 26193,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab36_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab36",
+    "night": "1",
+    "bed_sec": 1639024883,
+    "wake_sec": 1639048043,
+    "N60": 386,
+    "n_sec": 23160,
+    "hr_samples": 4220,
+    "bucket_counts": {
+      "0": 22596,
+      "1": 177,
+      "2": 363,
+      "3": 24
+    },
+    "payload_bytes": 35814,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab36_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab36",
+    "night": "2",
+    "bed_sec": 1639105350,
+    "wake_sec": 1639135050,
+    "N60": 495,
+    "n_sec": 29700,
+    "hr_samples": 5386,
+    "bucket_counts": {
+      "0": 28969,
+      "1": 234,
+      "2": 467,
+      "3": 30
+    },
+    "payload_bytes": 44489,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab36_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab36",
+    "night": "3",
+    "bed_sec": 1639280548,
+    "wake_sec": 1639316608,
+    "N60": 601,
+    "n_sec": 36060,
+    "hr_samples": 6939,
+    "bucket_counts": {
+      "0": 34998,
+      "1": 287,
+      "2": 575,
+      "3": 36
+    },
+    "payload_bytes": 51896,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab36_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab36",
+    "night": "4",
+    "bed_sec": 1639368316,
+    "wake_sec": 1639394476,
+    "N60": 436,
+    "n_sec": 26160,
+    "hr_samples": 4742,
+    "bucket_counts": {
+      "0": 25519,
+      "1": 201,
+      "2": 413,
+      "3": 27
+    },
+    "payload_bytes": 39162,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab36_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab36",
+    "night": "5",
+    "bed_sec": 1639456686,
+    "wake_sec": 1639480986,
+    "N60": 405,
+    "n_sec": 24300,
+    "hr_samples": 4600,
+    "bucket_counts": {
+      "0": 23692,
+      "1": 194,
+      "2": 389,
+      "3": 25
+    },
+    "payload_bytes": 35748,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab36_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab36",
+    "night": "6",
+    "bed_sec": 1646377061,
+    "wake_sec": 1646396021,
+    "N60": 316,
+    "n_sec": 18960,
+    "hr_samples": 3635,
+    "bucket_counts": {
+      "0": 18486,
+      "1": 151,
+      "2": 304,
+      "3": 19
+    },
+    "payload_bytes": 28337,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab38_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab38",
+    "night": "1",
+    "bed_sec": 1641967135,
+    "wake_sec": 1641987955,
+    "N60": 347,
+    "n_sec": 20820,
+    "hr_samples": 4154,
+    "bucket_counts": {
+      "0": 20324,
+      "1": 152,
+      "2": 323,
+      "3": 21
+    },
+    "payload_bytes": 31055,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab38_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab38",
+    "night": "2",
+    "bed_sec": 1642145300,
+    "wake_sec": 1642165220,
+    "N60": 332,
+    "n_sec": 19920,
+    "hr_samples": 3912,
+    "bucket_counts": {
+      "0": 19445,
+      "1": 154,
+      "2": 301,
+      "3": 20
+    },
+    "payload_bytes": 28544,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab38_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab38",
+    "night": "3",
+    "bed_sec": 1642323996,
+    "wake_sec": 1642342956,
+    "N60": 316,
+    "n_sec": 18960,
+    "hr_samples": 3603,
+    "bucket_counts": {
+      "0": 18486,
+      "1": 151,
+      "2": 304,
+      "3": 19
+    },
+    "payload_bytes": 25060,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab39_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab39",
+    "night": "1",
+    "bed_sec": 1642830226,
+    "wake_sec": 1642854586,
+    "N60": 406,
+    "n_sec": 24360,
+    "hr_samples": 4613,
+    "bucket_counts": {
+      "0": 23539,
+      "1": 193,
+      "2": 386,
+      "3": 25
+    },
+    "payload_bytes": 36902,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab39_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab39",
+    "night": "2",
+    "bed_sec": 1642909070,
+    "wake_sec": 1642942010,
+    "N60": 549,
+    "n_sec": 32940,
+    "hr_samples": 6224,
+    "bucket_counts": {
+      "0": 31871,
+      "1": 261,
+      "2": 524,
+      "3": 33
+    },
+    "payload_bytes": 48470,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab39_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab39",
+    "night": "3",
+    "bed_sec": 1643430856,
+    "wake_sec": 1643457016,
+    "N60": 436,
+    "n_sec": 26160,
+    "hr_samples": 5017,
+    "bucket_counts": {
+      "0": 25507,
+      "1": 208,
+      "2": 418,
+      "3": 27
+    },
+    "payload_bytes": 40719,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab39_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab39",
+    "night": "4",
+    "bed_sec": 1643521736,
+    "wake_sec": 1643541596,
+    "N60": 331,
+    "n_sec": 19860,
+    "hr_samples": 3841,
+    "bucket_counts": {
+      "0": 19317,
+      "1": 159,
+      "2": 317,
+      "3": 20
+    },
+    "payload_bytes": 31908,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab40_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab40",
+    "night": "1",
+    "bed_sec": 1627352322,
+    "wake_sec": 1627385562,
+    "N60": 554,
+    "n_sec": 33240,
+    "hr_samples": 6643,
+    "bucket_counts": {
+      "0": 32383,
+      "1": 266,
+      "2": 531,
+      "3": 34
+    },
+    "payload_bytes": 49866,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab40_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab40",
+    "night": "2",
+    "bed_sec": 1627438292,
+    "wake_sec": 1627470932,
+    "N60": 544,
+    "n_sec": 32640,
+    "hr_samples": 6523,
+    "bucket_counts": {
+      "0": 31759,
+      "1": 260,
+      "2": 518,
+      "3": 33
+    },
+    "payload_bytes": 47159,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab40_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab40",
+    "night": "3",
+    "bed_sec": 1627530732,
+    "wake_sec": 1627553592,
+    "N60": 381,
+    "n_sec": 22860,
+    "hr_samples": 4582,
+    "bucket_counts": {
+      "0": 19186,
+      "1": 157,
+      "2": 315,
+      "3": 20
+    },
+    "payload_bytes": 34081,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab40_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab40",
+    "night": "4",
+    "bed_sec": 1627613886,
+    "wake_sec": 1627644606,
+    "N60": 512,
+    "n_sec": 30720,
+    "hr_samples": 6131,
+    "bucket_counts": {
+      "0": 29842,
+      "1": 245,
+      "2": 490,
+      "3": 31
+    },
+    "payload_bytes": 46494,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab40_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab40",
+    "night": "5",
+    "bed_sec": 1627711740,
+    "wake_sec": 1627733520,
+    "N60": 363,
+    "n_sec": 21780,
+    "hr_samples": 4337,
+    "bucket_counts": {
+      "0": 21157,
+      "1": 174,
+      "2": 347,
+      "3": 22
+    },
+    "payload_bytes": 32786,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab40_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab40",
+    "night": "6",
+    "bed_sec": 1627788686,
+    "wake_sec": 1627809386,
+    "N60": 345,
+    "n_sec": 20700,
+    "hr_samples": 4143,
+    "bucket_counts": {
+      "0": 20159,
+      "1": 164,
+      "2": 330,
+      "3": 21
+    },
+    "payload_bytes": 30878,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab40_7.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab40",
+    "night": "7",
+    "bed_sec": 1627874517,
+    "wake_sec": 1627901757,
+    "N60": 454,
+    "n_sec": 27240,
+    "hr_samples": 5449,
+    "bucket_counts": {
+      "0": 26467,
+      "1": 217,
+      "2": 434,
+      "3": 28
+    },
+    "payload_bytes": 38492,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab41_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab41",
+    "night": "1",
+    "bed_sec": 1628051376,
+    "wake_sec": 1628079516,
+    "N60": 469,
+    "n_sec": 28140,
+    "hr_samples": 5063,
+    "bucket_counts": {
+      "0": 24712,
+      "1": 203,
+      "2": 405,
+      "3": 26
+    },
+    "payload_bytes": 41717,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab41_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab41",
+    "night": "2",
+    "bed_sec": 1628141971,
+    "wake_sec": 1628170891,
+    "N60": 482,
+    "n_sec": 28920,
+    "hr_samples": 5770,
+    "bucket_counts": {
+      "0": 28110,
+      "1": 230,
+      "2": 462,
+      "3": 29
+    },
+    "payload_bytes": 40641,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab41_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab41",
+    "night": "3",
+    "bed_sec": 1628566006,
+    "wake_sec": 1628595286,
+    "N60": 488,
+    "n_sec": 29280,
+    "hr_samples": 5835,
+    "bucket_counts": {
+      "0": 28510,
+      "1": 233,
+      "2": 468,
+      "3": 30
+    },
+    "payload_bytes": 42428,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab41_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab41",
+    "night": "4",
+    "bed_sec": 1628666694,
+    "wake_sec": 1628694234,
+    "N60": 459,
+    "n_sec": 27540,
+    "hr_samples": 4811,
+    "bucket_counts": {
+      "0": 20388,
+      "1": 167,
+      "2": 335,
+      "3": 21
+    },
+    "payload_bytes": 40873,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab41_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab41",
+    "night": "5",
+    "bed_sec": 1629958539,
+    "wake_sec": 1629983679,
+    "N60": 419,
+    "n_sec": 25140,
+    "hr_samples": 4296,
+    "bucket_counts": {
+      "0": 21017,
+      "1": 172,
+      "2": 345,
+      "3": 22
+    },
+    "payload_bytes": 40508,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab41_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab41",
+    "night": "6",
+    "bed_sec": 1631852342,
+    "wake_sec": 1631882222,
+    "N60": 498,
+    "n_sec": 29880,
+    "hr_samples": 5225,
+    "bucket_counts": {
+      "0": 25539,
+      "1": 209,
+      "2": 419,
+      "3": 27
+    },
+    "payload_bytes": 46236,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab41_7.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab41",
+    "night": "7",
+    "bed_sec": 1632196279,
+    "wake_sec": 1632232819,
+    "N60": 609,
+    "n_sec": 36540,
+    "hr_samples": 6543,
+    "bucket_counts": {
+      "0": 31978,
+      "1": 262,
+      "2": 525,
+      "3": 33
+    },
+    "payload_bytes": 55654,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab42_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab42",
+    "night": "1",
+    "bed_sec": 1628147172,
+    "wake_sec": 1628171592,
+    "N60": 407,
+    "n_sec": 24420,
+    "hr_samples": 4213,
+    "bucket_counts": {
+      "0": 7145,
+      "1": 59,
+      "2": 117,
+      "3": 8
+    },
+    "payload_bytes": 33309,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab42_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab42",
+    "night": "2",
+    "bed_sec": 1628234891,
+    "wake_sec": 1628263691,
+    "N60": 480,
+    "n_sec": 28800,
+    "hr_samples": 5307,
+    "bucket_counts": {
+      "0": 27818,
+      "1": 228,
+      "2": 457,
+      "3": 29
+    },
+    "payload_bytes": 38387,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab42_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab42",
+    "night": "3",
+    "bed_sec": 1628408165,
+    "wake_sec": 1628433485,
+    "N60": 422,
+    "n_sec": 25320,
+    "hr_samples": 4807,
+    "bucket_counts": {
+      "0": 182,
+      "1": 1,
+      "2": 3,
+      "3": 1
+    },
+    "payload_bytes": 32821,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab42_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab42",
+    "night": "4",
+    "bed_sec": 1628670213,
+    "wake_sec": 1628690433,
+    "N60": 337,
+    "n_sec": 20220,
+    "hr_samples": 3324,
+    "bucket_counts": {
+      "0": 19607,
+      "1": 161,
+      "2": 321,
+      "3": 21
+    },
+    "payload_bytes": 28266,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab42_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab42",
+    "night": "5",
+    "bed_sec": 1628753359,
+    "wake_sec": 1628776819,
+    "N60": 391,
+    "n_sec": 23460,
+    "hr_samples": 4542,
+    "bucket_counts": {
+      "0": 22841,
+      "1": 187,
+      "2": 375,
+      "3": 24
+    },
+    "payload_bytes": 31877,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab43_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab43",
+    "night": "1",
+    "bed_sec": 1628475399,
+    "wake_sec": 1628510199,
+    "N60": 580,
+    "n_sec": 34800,
+    "hr_samples": 5998,
+    "bucket_counts": {
+      "0": 25160,
+      "1": 207,
+      "2": 413,
+      "3": 26
+    },
+    "payload_bytes": 46074,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab43_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab43",
+    "night": "2",
+    "bed_sec": 1629942916,
+    "wake_sec": 1629979516,
+    "N60": 610,
+    "n_sec": 36600,
+    "hr_samples": 5757,
+    "bucket_counts": {
+      "0": 29875,
+      "1": 246,
+      "2": 490,
+      "3": 31
+    },
+    "payload_bytes": 50228,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab43_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab43",
+    "night": "3",
+    "bed_sec": 1630206957,
+    "wake_sec": 1630239417,
+    "N60": 541,
+    "n_sec": 32460,
+    "hr_samples": 5671,
+    "bucket_counts": {
+      "0": 28706,
+      "1": 236,
+      "2": 471,
+      "3": 30
+    },
+    "payload_bytes": 48062,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab43_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab43",
+    "night": "4",
+    "bed_sec": 1630467480,
+    "wake_sec": 1630498380,
+    "N60": 515,
+    "n_sec": 30900,
+    "hr_samples": 5077,
+    "bucket_counts": {
+      "0": 25407,
+      "1": 209,
+      "2": 416,
+      "3": 27
+    },
+    "payload_bytes": 42397,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab43_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab43",
+    "night": "5",
+    "bed_sec": 1631844112,
+    "wake_sec": 1631869372,
+    "N60": 421,
+    "n_sec": 25260,
+    "hr_samples": 4785,
+    "bucket_counts": {
+      "0": 24551,
+      "1": 201,
+      "2": 403,
+      "3": 26
+    },
+    "payload_bytes": 34898,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab44_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab44",
+    "night": "1",
+    "bed_sec": 1630284048,
+    "wake_sec": 1630316448,
+    "N60": 540,
+    "n_sec": 32400,
+    "hr_samples": 6484,
+    "bucket_counts": {
+      "0": 31542,
+      "1": 259,
+      "2": 517,
+      "3": 33
+    },
+    "payload_bytes": 38188,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab44_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab44",
+    "night": "2",
+    "bed_sec": 1630376789,
+    "wake_sec": 1630400129,
+    "N60": 389,
+    "n_sec": 23340,
+    "hr_samples": 4611,
+    "bucket_counts": {
+      "0": 22738,
+      "1": 187,
+      "2": 373,
+      "3": 24
+    },
+    "payload_bytes": 28816,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab44_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab44",
+    "night": "3",
+    "bed_sec": 1631847769,
+    "wake_sec": 1631873149,
+    "N60": 423,
+    "n_sec": 25380,
+    "hr_samples": 5020,
+    "bucket_counts": {
+      "0": 24437,
+      "1": 200,
+      "2": 401,
+      "3": 26
+    },
+    "payload_bytes": 31151,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab44_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab44",
+    "night": "4",
+    "bed_sec": 1631931375,
+    "wake_sec": 1631965035,
+    "N60": 561,
+    "n_sec": 33660,
+    "hr_samples": 6597,
+    "bucket_counts": {
+      "0": 32115,
+      "1": 264,
+      "2": 527,
+      "3": 33
+    },
+    "payload_bytes": 40019,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab44_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab44",
+    "night": "5",
+    "bed_sec": 1632023055,
+    "wake_sec": 1632049515,
+    "N60": 441,
+    "n_sec": 26460,
+    "hr_samples": 4412,
+    "bucket_counts": {
+      "0": 22099,
+      "1": 181,
+      "2": 363,
+      "3": 23
+    },
+    "payload_bytes": 31713,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab44_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab44",
+    "night": "6",
+    "bed_sec": 1632095466,
+    "wake_sec": 1632132066,
+    "N60": 610,
+    "n_sec": 36600,
+    "hr_samples": 5798,
+    "bucket_counts": {
+      "0": 28225,
+      "1": 231,
+      "2": 464,
+      "3": 29
+    },
+    "payload_bytes": 44434,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab45_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab45",
+    "night": "1",
+    "bed_sec": 1629947510,
+    "wake_sec": 1629972770,
+    "N60": 421,
+    "n_sec": 25260,
+    "hr_samples": 4987,
+    "bucket_counts": {
+      "0": 24259,
+      "1": 199,
+      "2": 398,
+      "3": 25
+    },
+    "payload_bytes": 34140,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab45_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab45",
+    "night": "2",
+    "bed_sec": 1630470790,
+    "wake_sec": 1630496890,
+    "N60": 435,
+    "n_sec": 26100,
+    "hr_samples": 4474,
+    "bucket_counts": {
+      "0": 21804,
+      "1": 179,
+      "2": 358,
+      "3": 23
+    },
+    "payload_bytes": 37529,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab45_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab45",
+    "night": "3",
+    "bed_sec": 1631765700,
+    "wake_sec": 1631792820,
+    "N60": 452,
+    "n_sec": 27120,
+    "hr_samples": 4990,
+    "bucket_counts": {
+      "0": 24229,
+      "1": 199,
+      "2": 398,
+      "3": 25
+    },
+    "payload_bytes": 36175,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab45_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab45",
+    "night": "4",
+    "bed_sec": 1631850893,
+    "wake_sec": 1631877953,
+    "N60": 451,
+    "n_sec": 27060,
+    "hr_samples": 4647,
+    "bucket_counts": {
+      "0": 22595,
+      "1": 186,
+      "2": 370,
+      "3": 24
+    },
+    "payload_bytes": 38277,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab45_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab45",
+    "night": "5",
+    "bed_sec": 1631945509,
+    "wake_sec": 1631968129,
+    "N60": 377,
+    "n_sec": 22620,
+    "hr_samples": 4135,
+    "bucket_counts": {
+      "0": 20178,
+      "1": 166,
+      "2": 331,
+      "3": 21
+    },
+    "payload_bytes": 29891,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab45_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab45",
+    "night": "6",
+    "bed_sec": 1632026962,
+    "wake_sec": 1632051142,
+    "N60": 403,
+    "n_sec": 24180,
+    "hr_samples": 4089,
+    "bucket_counts": {
+      "0": 19945,
+      "1": 164,
+      "2": 327,
+      "3": 21
+    },
+    "payload_bytes": 30027,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab47_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab47",
+    "night": "1",
+    "bed_sec": 1635214284,
+    "wake_sec": 1635242184,
+    "N60": 465,
+    "n_sec": 27900,
+    "hr_samples": 5565,
+    "bucket_counts": {
+      "0": 27145,
+      "1": 222,
+      "2": 446,
+      "3": 28
+    },
+    "payload_bytes": 40947,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab47_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab47",
+    "night": "2",
+    "bed_sec": 1635302042,
+    "wake_sec": 1635330122,
+    "N60": 468,
+    "n_sec": 28080,
+    "hr_samples": 5565,
+    "bucket_counts": {
+      "0": 27160,
+      "1": 223,
+      "2": 446,
+      "3": 28
+    },
+    "payload_bytes": 45633,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab47_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab47",
+    "night": "3",
+    "bed_sec": 1635906455,
+    "wake_sec": 1635934595,
+    "N60": 469,
+    "n_sec": 28140,
+    "hr_samples": 5622,
+    "bucket_counts": {
+      "0": 27357,
+      "1": 225,
+      "2": 448,
+      "3": 29
+    },
+    "payload_bytes": 43050,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab47_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab47",
+    "night": "4",
+    "bed_sec": 1635991961,
+    "wake_sec": 1636022081,
+    "N60": 502,
+    "n_sec": 30120,
+    "hr_samples": 6016,
+    "bucket_counts": {
+      "0": 29369,
+      "1": 240,
+      "2": 481,
+      "3": 30
+    },
+    "payload_bytes": 47431,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab47_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab47",
+    "night": "5",
+    "bed_sec": 1636512606,
+    "wake_sec": 1636544046,
+    "N60": 524,
+    "n_sec": 31440,
+    "hr_samples": 6263,
+    "bucket_counts": {
+      "0": 30554,
+      "1": 251,
+      "2": 501,
+      "3": 32
+    },
+    "payload_bytes": 48821,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab49_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab49",
+    "night": "1",
+    "bed_sec": 1661486123,
+    "wake_sec": 1661511323,
+    "N60": 420,
+    "n_sec": 25200,
+    "hr_samples": 5019,
+    "bucket_counts": {
+      "0": 3031,
+      "1": 25,
+      "2": 49,
+      "3": 4
+    },
+    "payload_bytes": 34755,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab49_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab49",
+    "night": "2",
+    "bed_sec": 1661661149,
+    "wake_sec": 1661683889,
+    "N60": 379,
+    "n_sec": 22740,
+    "hr_samples": 4546,
+    "bucket_counts": {
+      "0": 22173,
+      "1": 180,
+      "2": 356,
+      "3": 23
+    },
+    "payload_bytes": 29528,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab49_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab49",
+    "night": "3",
+    "bed_sec": 1663473955,
+    "wake_sec": 1663497055,
+    "N60": 385,
+    "n_sec": 23100,
+    "hr_samples": 4608,
+    "bucket_counts": {
+      "0": 22473,
+      "1": 185,
+      "2": 368,
+      "3": 24
+    },
+    "payload_bytes": 30754,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab50_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab50",
+    "night": "1",
+    "bed_sec": 1639373879,
+    "wake_sec": 1639400219,
+    "N60": 439,
+    "n_sec": 26340,
+    "hr_samples": 5262,
+    "bucket_counts": {
+      "0": 25593,
+      "1": 210,
+      "2": 420,
+      "3": 27
+    },
+    "payload_bytes": 36760,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab50_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab50",
+    "night": "2",
+    "bed_sec": 1639716481,
+    "wake_sec": 1639742461,
+    "N60": 433,
+    "n_sec": 25980,
+    "hr_samples": 5166,
+    "bucket_counts": {
+      "0": 25263,
+      "1": 207,
+      "2": 415,
+      "3": 26
+    },
+    "payload_bytes": 41781,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab50_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab50",
+    "night": "3",
+    "bed_sec": 1639975425,
+    "wake_sec": 1640005365,
+    "N60": 499,
+    "n_sec": 29940,
+    "hr_samples": 5971,
+    "bucket_counts": {
+      "0": 29066,
+      "1": 239,
+      "2": 477,
+      "3": 30
+    },
+    "payload_bytes": 42468,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab50_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab50",
+    "night": "4",
+    "bed_sec": 1658378526,
+    "wake_sec": 1658400426,
+    "N60": 365,
+    "n_sec": 21900,
+    "hr_samples": 4364,
+    "bucket_counts": {
+      "0": 21340,
+      "1": 175,
+      "2": 351,
+      "3": 22
+    },
+    "payload_bytes": 31089,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab51_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab51",
+    "night": "1",
+    "bed_sec": 1655351223,
+    "wake_sec": 1655379963,
+    "N60": 479,
+    "n_sec": 28740,
+    "hr_samples": 5621,
+    "bucket_counts": {
+      "0": 27427,
+      "1": 225,
+      "2": 450,
+      "3": 29
+    },
+    "payload_bytes": 37987,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab51_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab51",
+    "night": "2",
+    "bed_sec": 1655439004,
+    "wake_sec": 1655460184,
+    "N60": 353,
+    "n_sec": 21180,
+    "hr_samples": 4232,
+    "bucket_counts": {
+      "0": 20624,
+      "1": 169,
+      "2": 338,
+      "3": 22
+    },
+    "payload_bytes": 28689,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab51_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab51",
+    "night": "3",
+    "bed_sec": 1656824175,
+    "wake_sec": 1656845415,
+    "N60": 354,
+    "n_sec": 21240,
+    "hr_samples": 4234,
+    "bucket_counts": {
+      "0": 20701,
+      "1": 169,
+      "2": 336,
+      "3": 22
+    },
+    "payload_bytes": 28521,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab51_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab51",
+    "night": "4",
+    "bed_sec": 1656992871,
+    "wake_sec": 1657023171,
+    "N60": 505,
+    "n_sec": 30300,
+    "hr_samples": 5979,
+    "bucket_counts": {
+      "0": 29382,
+      "1": 241,
+      "2": 482,
+      "3": 31
+    },
+    "payload_bytes": 41259,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab52_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab52",
+    "night": "1",
+    "bed_sec": 1660619410,
+    "wake_sec": 1660646050,
+    "N60": 444,
+    "n_sec": 26640,
+    "hr_samples": 5333,
+    "bucket_counts": {
+      "0": 25955,
+      "1": 213,
+      "2": 426,
+      "3": 27
+    },
+    "payload_bytes": 37424,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab52_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab52",
+    "night": "2",
+    "bed_sec": 1660707955,
+    "wake_sec": 1660732015,
+    "N60": 401,
+    "n_sec": 24060,
+    "hr_samples": 4800,
+    "bucket_counts": {
+      "0": 23375,
+      "1": 192,
+      "2": 384,
+      "3": 24
+    },
+    "payload_bytes": 34862,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab52_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab52",
+    "night": "3",
+    "bed_sec": 1660795577,
+    "wake_sec": 1660817657,
+    "N60": 368,
+    "n_sec": 22080,
+    "hr_samples": 4418,
+    "bucket_counts": {
+      "0": 21517,
+      "1": 176,
+      "2": 353,
+      "3": 23
+    },
+    "payload_bytes": 31962,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab52_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab52",
+    "night": "4",
+    "bed_sec": 1661052387,
+    "wake_sec": 1661080407,
+    "N60": 467,
+    "n_sec": 28020,
+    "hr_samples": 4876,
+    "bucket_counts": {
+      "0": 23744,
+      "1": 195,
+      "2": 389,
+      "3": 25
+    },
+    "payload_bytes": 41914,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab52_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab52",
+    "night": "5",
+    "bed_sec": 1661142457,
+    "wake_sec": 1661165077,
+    "N60": 377,
+    "n_sec": 22620,
+    "hr_samples": 4528,
+    "bucket_counts": {
+      "0": 22065,
+      "1": 178,
+      "2": 352,
+      "3": 21
+    },
+    "payload_bytes": 34581,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab52_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab52",
+    "night": "6",
+    "bed_sec": 1661227154,
+    "wake_sec": 1661256014,
+    "N60": 481,
+    "n_sec": 28860,
+    "hr_samples": 5003,
+    "bucket_counts": {
+      "0": 24521,
+      "1": 201,
+      "2": 402,
+      "3": 26
+    },
+    "payload_bytes": 42250,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab53_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab53",
+    "night": "1",
+    "bed_sec": 1651730448,
+    "wake_sec": 1651751448,
+    "N60": 350,
+    "n_sec": 21000,
+    "hr_samples": 4123,
+    "bucket_counts": {
+      "0": 20473,
+      "1": 168,
+      "2": 336,
+      "3": 21
+    },
+    "payload_bytes": 28554,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab53_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab53",
+    "night": "2",
+    "bed_sec": 1652161444,
+    "wake_sec": 1652187124,
+    "N60": 428,
+    "n_sec": 25680,
+    "hr_samples": 5038,
+    "bucket_counts": {
+      "0": 25012,
+      "1": 203,
+      "2": 409,
+      "3": 26
+    },
+    "payload_bytes": 35116,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab53_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab53",
+    "night": "3",
+    "bed_sec": 1652331092,
+    "wake_sec": 1652362232,
+    "N60": 519,
+    "n_sec": 31140,
+    "hr_samples": 5416,
+    "bucket_counts": {
+      "0": 26796,
+      "1": 220,
+      "2": 440,
+      "3": 28
+    },
+    "payload_bytes": 43317,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab53_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab53",
+    "night": "4",
+    "bed_sec": 1652675691,
+    "wake_sec": 1652702031,
+    "N60": 439,
+    "n_sec": 26340,
+    "hr_samples": 5149,
+    "bucket_counts": {
+      "0": 25679,
+      "1": 211,
+      "2": 421,
+      "3": 27
+    },
+    "payload_bytes": 35358,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab55_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab55",
+    "night": "1",
+    "bed_sec": 1658900234,
+    "wake_sec": 1658923394,
+    "N60": 386,
+    "n_sec": 23160,
+    "hr_samples": 4534,
+    "bucket_counts": {
+      "0": 22580,
+      "1": 186,
+      "2": 370,
+      "3": 24
+    },
+    "payload_bytes": 31872,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab55_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab55",
+    "night": "2",
+    "bed_sec": 1660622850,
+    "wake_sec": 1660651470,
+    "N60": 477,
+    "n_sec": 28620,
+    "hr_samples": 5450,
+    "bucket_counts": {
+      "0": 27801,
+      "1": 228,
+      "2": 456,
+      "3": 29
+    },
+    "payload_bytes": 36300,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab55_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab55",
+    "night": "3",
+    "bed_sec": 1661225413,
+    "wake_sec": 1661250433,
+    "N60": 417,
+    "n_sec": 25020,
+    "hr_samples": 4965,
+    "bucket_counts": {
+      "0": 24378,
+      "1": 200,
+      "2": 400,
+      "3": 26
+    },
+    "payload_bytes": 29888,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab55_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab55",
+    "night": "4",
+    "bed_sec": 1661833625,
+    "wake_sec": 1661855165,
+    "N60": 359,
+    "n_sec": 21540,
+    "hr_samples": 4249,
+    "bucket_counts": {
+      "0": 20994,
+      "1": 172,
+      "2": 345,
+      "3": 22
+    },
+    "payload_bytes": 28839,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab56_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab56",
+    "night": "1",
+    "bed_sec": 1653538151,
+    "wake_sec": 1653565331,
+    "N60": 453,
+    "n_sec": 27180,
+    "hr_samples": 5444,
+    "bucket_counts": {
+      "0": 26335,
+      "1": 215,
+      "2": 432,
+      "3": 28
+    },
+    "payload_bytes": 37467,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab56_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab56",
+    "night": "2",
+    "bed_sec": 1654056071,
+    "wake_sec": 1654079111,
+    "N60": 384,
+    "n_sec": 23040,
+    "hr_samples": 4635,
+    "bucket_counts": {
+      "0": 22337,
+      "1": 182,
+      "2": 366,
+      "3": 23
+    },
+    "payload_bytes": 32772,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab56_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab56",
+    "night": "3",
+    "bed_sec": 1655782733,
+    "wake_sec": 1655807633,
+    "N60": 415,
+    "n_sec": 24900,
+    "hr_samples": 4990,
+    "bucket_counts": {
+      "0": 21771,
+      "1": 179,
+      "2": 351,
+      "3": 23
+    },
+    "payload_bytes": 35166,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab56_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab56",
+    "night": "4",
+    "bed_sec": 1656130846,
+    "wake_sec": 1656156886,
+    "N60": 434,
+    "n_sec": 26040,
+    "hr_samples": 5164,
+    "bucket_counts": {
+      "0": 18912,
+      "1": 154,
+      "2": 311,
+      "3": 20
+    },
+    "payload_bytes": 37801,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab56_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab56",
+    "night": "5",
+    "bed_sec": 1656737123,
+    "wake_sec": 1656757283,
+    "N60": 336,
+    "n_sec": 20160,
+    "hr_samples": 3983,
+    "bucket_counts": {
+      "0": 19660,
+      "1": 160,
+      "2": 319,
+      "3": 21
+    },
+    "payload_bytes": 30115,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab60_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab60",
+    "night": "1",
+    "bed_sec": 1655959067,
+    "wake_sec": 1655984267,
+    "N60": 420,
+    "n_sec": 25200,
+    "hr_samples": 5041,
+    "bucket_counts": {
+      "0": 7969,
+      "1": 66,
+      "2": 130,
+      "3": 9
+    },
+    "payload_bytes": 31209,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab60_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab60",
+    "night": "2",
+    "bed_sec": 1656476864,
+    "wake_sec": 1656504104,
+    "N60": 454,
+    "n_sec": 27240,
+    "hr_samples": 5453,
+    "bucket_counts": {
+      "0": 26535,
+      "1": 218,
+      "2": 435,
+      "3": 28
+    },
+    "payload_bytes": 34561,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab60_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab60",
+    "night": "3",
+    "bed_sec": 1656650682,
+    "wake_sec": 1656674262,
+    "N60": 393,
+    "n_sec": 23580,
+    "hr_samples": 4719,
+    "bucket_counts": {
+      "0": 22810,
+      "1": 187,
+      "2": 374,
+      "3": 24
+    },
+    "payload_bytes": 28022,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab60_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab60",
+    "night": "4",
+    "bed_sec": 1656736155,
+    "wake_sec": 1656764835,
+    "N60": 478,
+    "n_sec": 28680,
+    "hr_samples": 5741,
+    "bucket_counts": {
+      "0": 27218,
+      "1": 223,
+      "2": 447,
+      "3": 28
+    },
+    "payload_bytes": 34586,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab60_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab60",
+    "night": "5",
+    "bed_sec": 1656820321,
+    "wake_sec": 1656842941,
+    "N60": 377,
+    "n_sec": 22620,
+    "hr_samples": 4526,
+    "bucket_counts": {
+      "0": 22030,
+      "1": 180,
+      "2": 362,
+      "3": 23
+    },
+    "payload_bytes": 27539,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab60_6.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab60",
+    "night": "6",
+    "bed_sec": 1657077346,
+    "wake_sec": 1657103446,
+    "N60": 435,
+    "n_sec": 26100,
+    "hr_samples": 5229,
+    "bucket_counts": {
+      "0": 25214,
+      "1": 207,
+      "2": 414,
+      "3": 26
+    },
+    "payload_bytes": 32119,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab60_7.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab60",
+    "night": "7",
+    "bed_sec": 1657247270,
+    "wake_sec": 1657279910,
+    "N60": 544,
+    "n_sec": 32640,
+    "hr_samples": 6257,
+    "bucket_counts": {
+      "0": 31728,
+      "1": 260,
+      "2": 521,
+      "3": 33
+    },
+    "payload_bytes": 41387,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab62_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab62",
+    "night": "1",
+    "bed_sec": 1657684102,
+    "wake_sec": 1657707622,
+    "N60": 392,
+    "n_sec": 23520,
+    "hr_samples": 4574,
+    "bucket_counts": {
+      "0": 22301,
+      "1": 183,
+      "2": 366,
+      "3": 23
+    },
+    "payload_bytes": 32300,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab62_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab62",
+    "night": "2",
+    "bed_sec": 1657772912,
+    "wake_sec": 1657800152,
+    "N60": 454,
+    "n_sec": 27240,
+    "hr_samples": 5440,
+    "bucket_counts": {
+      "0": 26573,
+      "1": 217,
+      "2": 422,
+      "3": 28
+    },
+    "payload_bytes": 40260,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab62_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab62",
+    "night": "3",
+    "bed_sec": 1657860848,
+    "wake_sec": 1657888628,
+    "N60": 463,
+    "n_sec": 27780,
+    "hr_samples": 5518,
+    "bucket_counts": {
+      "0": 27084,
+      "1": 214,
+      "2": 436,
+      "3": 27
+    },
+    "payload_bytes": 42808,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab62_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab62",
+    "night": "4",
+    "bed_sec": 1657949845,
+    "wake_sec": 1657972825,
+    "N60": 383,
+    "n_sec": 22980,
+    "hr_samples": 4580,
+    "bucket_counts": {
+      "0": 22383,
+      "1": 183,
+      "2": 368,
+      "3": 23
+    },
+    "payload_bytes": 34478,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab62_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab62",
+    "night": "5",
+    "bed_sec": 1660102542,
+    "wake_sec": 1660126062,
+    "N60": 392,
+    "n_sec": 23520,
+    "hr_samples": 4664,
+    "bucket_counts": {
+      "0": 22819,
+      "1": 188,
+      "2": 374,
+      "3": 24
+    },
+    "payload_bytes": 33755,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab63_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab63",
+    "night": "1",
+    "bed_sec": 1658898010,
+    "wake_sec": 1658918530,
+    "N60": 342,
+    "n_sec": 20520,
+    "hr_samples": 4035,
+    "bucket_counts": {
+      "0": 19992,
+      "1": 164,
+      "2": 328,
+      "3": 21
+    },
+    "payload_bytes": 29642,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab63_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab63",
+    "night": "2",
+    "bed_sec": 1659069185,
+    "wake_sec": 1659087545,
+    "N60": 306,
+    "n_sec": 18360,
+    "hr_samples": 3635,
+    "bucket_counts": {
+      "0": 17901,
+      "1": 146,
+      "2": 294,
+      "3": 19
+    },
+    "payload_bytes": 27093,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab63_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab63",
+    "night": "3",
+    "bed_sec": 1659848414,
+    "wake_sec": 1659870014,
+    "N60": 360,
+    "n_sec": 21600,
+    "hr_samples": 3710,
+    "bucket_counts": {
+      "0": 18208,
+      "1": 149,
+      "2": 299,
+      "3": 19
+    },
+    "payload_bytes": 30572,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab64_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab64",
+    "night": "1",
+    "bed_sec": 1658282379,
+    "wake_sec": 1658307879,
+    "N60": 425,
+    "n_sec": 25500,
+    "hr_samples": 5094,
+    "bucket_counts": {
+      "0": 24862,
+      "1": 204,
+      "2": 408,
+      "3": 26
+    },
+    "payload_bytes": 33025,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab64_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab64",
+    "night": "2",
+    "bed_sec": 1658369281,
+    "wake_sec": 1658392201,
+    "N60": 382,
+    "n_sec": 22920,
+    "hr_samples": 4564,
+    "bucket_counts": {
+      "0": 22348,
+      "1": 174,
+      "2": 358,
+      "3": 23
+    },
+    "payload_bytes": 29839,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab64_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab64",
+    "night": "3",
+    "bed_sec": 1658457581,
+    "wake_sec": 1658479481,
+    "N60": 365,
+    "n_sec": 21900,
+    "hr_samples": 4308,
+    "bucket_counts": {
+      "0": 21210,
+      "1": 174,
+      "2": 348,
+      "3": 22
+    },
+    "payload_bytes": 28591,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab64_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab64",
+    "night": "4",
+    "bed_sec": 1658638937,
+    "wake_sec": 1658657597,
+    "N60": 311,
+    "n_sec": 18660,
+    "hr_samples": 3682,
+    "bucket_counts": {
+      "0": 18188,
+      "1": 140,
+      "2": 293,
+      "3": 19
+    },
+    "payload_bytes": 25183,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab64_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab64",
+    "night": "5",
+    "bed_sec": 1658717771,
+    "wake_sec": 1658739311,
+    "N60": 359,
+    "n_sec": 21540,
+    "hr_samples": 4266,
+    "bucket_counts": {
+      "0": 20990,
+      "1": 163,
+      "2": 334,
+      "3": 21
+    },
+    "payload_bytes": 27279,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab65_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab65",
+    "night": "1",
+    "bed_sec": 1658639325,
+    "wake_sec": 1658659425,
+    "N60": 335,
+    "n_sec": 20100,
+    "hr_samples": 3672,
+    "bucket_counts": {
+      "0": 17800,
+      "1": 146,
+      "2": 292,
+      "3": 19
+    },
+    "payload_bytes": 31558,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab65_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab65",
+    "night": "2",
+    "bed_sec": 1658801707,
+    "wake_sec": 1658820007,
+    "N60": 305,
+    "n_sec": 18300,
+    "hr_samples": 3624,
+    "bucket_counts": {
+      "0": 17707,
+      "1": 146,
+      "2": 290,
+      "3": 19
+    },
+    "payload_bytes": 28623,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab65_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab65",
+    "night": "3",
+    "bed_sec": 1658977024,
+    "wake_sec": 1658995564,
+    "N60": 309,
+    "n_sec": 18540,
+    "hr_samples": 3704,
+    "bucket_counts": {
+      "0": 18055,
+      "1": 148,
+      "2": 296,
+      "3": 19
+    },
+    "payload_bytes": 29348,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab65_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab65",
+    "night": "4",
+    "bed_sec": 1659065073,
+    "wake_sec": 1659088053,
+    "N60": 383,
+    "n_sec": 22980,
+    "hr_samples": 4581,
+    "bucket_counts": {
+      "0": 22357,
+      "1": 183,
+      "2": 362,
+      "3": 23
+    },
+    "payload_bytes": 35013,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab66_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab66",
+    "night": "1",
+    "bed_sec": 1661223249,
+    "wake_sec": 1661251089,
+    "N60": 464,
+    "n_sec": 27840,
+    "hr_samples": 5547,
+    "bucket_counts": {
+      "0": 27112,
+      "1": 223,
+      "2": 445,
+      "3": 28
+    },
+    "payload_bytes": 42473,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab66_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab66",
+    "night": "2",
+    "bed_sec": 1661316133,
+    "wake_sec": 1661341933,
+    "N60": 430,
+    "n_sec": 25800,
+    "hr_samples": 5150,
+    "bucket_counts": {
+      "0": 24834,
+      "1": 204,
+      "2": 407,
+      "3": 26
+    },
+    "payload_bytes": 38357,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab66_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab66",
+    "night": "3",
+    "bed_sec": 1662521853,
+    "wake_sec": 1662545193,
+    "N60": 389,
+    "n_sec": 23340,
+    "hr_samples": 4615,
+    "bucket_counts": {
+      "0": 22376,
+      "1": 183,
+      "2": 368,
+      "3": 23
+    },
+    "payload_bytes": 39177,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab66_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab66",
+    "night": "4",
+    "bed_sec": 1662609524,
+    "wake_sec": 1662632324,
+    "N60": 380,
+    "n_sec": 22800,
+    "hr_samples": 4528,
+    "bucket_counts": {
+      "0": 21881,
+      "1": 180,
+      "2": 359,
+      "3": 23
+    },
+    "payload_bytes": 37767,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab66_5.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab66",
+    "night": "5",
+    "bed_sec": 1662691728,
+    "wake_sec": 1662722748,
+    "N60": 517,
+    "n_sec": 31020,
+    "hr_samples": 6174,
+    "bucket_counts": {
+      "0": 29771,
+      "1": 241,
+      "2": 475,
+      "3": 31
+    },
+    "payload_bytes": 51152,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab68_1.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab68",
+    "night": "1",
+    "bed_sec": 1661833091,
+    "wake_sec": 1661856191,
+    "N60": 385,
+    "n_sec": 23100,
+    "hr_samples": 4620,
+    "bucket_counts": {
+      "0": 22511,
+      "1": 184,
+      "2": 370,
+      "3": 24
+    },
+    "payload_bytes": 33728,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab68_2.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab68",
+    "night": "2",
+    "bed_sec": 1662001711,
+    "wake_sec": 1662025591,
+    "N60": 398,
+    "n_sec": 23880,
+    "hr_samples": 4070,
+    "bucket_counts": {
+      "0": 19825,
+      "1": 163,
+      "2": 325,
+      "3": 21
+    },
+    "payload_bytes": 38174,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab68_3.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab68",
+    "night": "3",
+    "bed_sec": 1662263019,
+    "wake_sec": 1662287379,
+    "N60": 406,
+    "n_sec": 24360,
+    "hr_samples": 4870,
+    "bucket_counts": {
+      "0": 23716,
+      "1": 195,
+      "2": 389,
+      "3": 25
+    },
+    "payload_bytes": 33623,
+    "scheme": "redmi_quantile"
+  },
+  {
+    "file": "Bidslab68_4.bin",
+    "dataset": "bidsleep",
+    "subject": "Bidslab68",
+    "night": "4",
+    "bed_sec": 1662434807,
+    "wake_sec": 1662455447,
+    "N60": 344,
+    "n_sec": 20640,
+    "hr_samples": 4126,
+    "bucket_counts": {
+      "0": 20119,
+      "1": 165,
+      "2": 330,
+      "3": 21
+    },
+    "payload_bytes": 28540,
+    "scheme": "redmi_quantile"
+  }
+]

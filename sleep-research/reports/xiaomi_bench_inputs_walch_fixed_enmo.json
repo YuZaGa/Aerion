@@ -1,0 +1,591 @@
+[
+  {
+    "file": "1066528.bin",
+    "dataset": "walch",
+    "subject": "1066528",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700028560,
+    "N60": 476,
+    "n_sec": 28560,
+    "hr_samples": 14892,
+    "bucket_counts": {
+      "0": 23638,
+      "1": 101,
+      "2": 30,
+      "3": 4
+    },
+    "payload_bytes": 37622,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "1360686.bin",
+    "dataset": "walch",
+    "subject": "1360686",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700029040,
+    "N60": 484,
+    "n_sec": 29040,
+    "hr_samples": 5579,
+    "bucket_counts": {
+      "0": 27422,
+      "1": 177,
+      "2": 105,
+      "3": 17
+    },
+    "payload_bytes": 42728,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "1449548.bin",
+    "dataset": "walch",
+    "subject": "1449548",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700028920,
+    "N60": 482,
+    "n_sec": 28920,
+    "hr_samples": 5549,
+    "bucket_counts": {
+      "0": 26065,
+      "1": 166,
+      "2": 97,
+      "3": 29
+    },
+    "payload_bytes": 42412,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "1455390.bin",
+    "dataset": "walch",
+    "subject": "1455390",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700029700,
+    "N60": 495,
+    "n_sec": 29700,
+    "hr_samples": 5722,
+    "bucket_counts": {
+      "0": 29395,
+      "1": 210,
+      "2": 81,
+      "3": 14
+    },
+    "payload_bytes": 36166,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "1818471.bin",
+    "dataset": "walch",
+    "subject": "1818471",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700029640,
+    "N60": 494,
+    "n_sec": 29640,
+    "hr_samples": 5706,
+    "bucket_counts": {
+      "0": 29435,
+      "1": 122,
+      "2": 68,
+      "3": 15
+    },
+    "payload_bytes": 47089,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "2598705.bin",
+    "dataset": "walch",
+    "subject": "2598705",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700029460,
+    "N60": 491,
+    "n_sec": 29460,
+    "hr_samples": 5334,
+    "bucket_counts": {
+      "0": 25123,
+      "1": 138,
+      "2": 49,
+      "3": 7
+    },
+    "payload_bytes": 35395,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "2638030.bin",
+    "dataset": "walch",
+    "subject": "2638030",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700029040,
+    "N60": 484,
+    "n_sec": 29040,
+    "hr_samples": 5537,
+    "bucket_counts": {
+      "0": 28654,
+      "1": 210,
+      "2": 131,
+      "3": 45
+    },
+    "payload_bytes": 37522,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "3509524.bin",
+    "dataset": "walch",
+    "subject": "3509524",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700012480,
+    "N60": 208,
+    "n_sec": 12480,
+    "hr_samples": 2496,
+    "bucket_counts": {
+      "0": 12416,
+      "1": 61,
+      "2": 3,
+      "3": 0
+    },
+    "payload_bytes": 22438,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "3997827.bin",
+    "dataset": "walch",
+    "subject": "3997827",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700029280,
+    "N60": 488,
+    "n_sec": 29280,
+    "hr_samples": 5673,
+    "bucket_counts": {
+      "0": 29070,
+      "1": 162,
+      "2": 39,
+      "3": 9
+    },
+    "payload_bytes": 35624,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "4018081.bin",
+    "dataset": "walch",
+    "subject": "4018081",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700015300,
+    "N60": 255,
+    "n_sec": 15300,
+    "hr_samples": 3060,
+    "bucket_counts": {
+      "0": 14511,
+      "1": 203,
+      "2": 78,
+      "3": 14
+    },
+    "payload_bytes": 21050,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "4314139.bin",
+    "dataset": "walch",
+    "subject": "4314139",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700029100,
+    "N60": 485,
+    "n_sec": 29100,
+    "hr_samples": 5581,
+    "bucket_counts": {
+      "0": 28787,
+      "1": 210,
+      "2": 86,
+      "3": 17
+    },
+    "payload_bytes": 38884,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "4426783.bin",
+    "dataset": "walch",
+    "subject": "4426783",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700029400,
+    "N60": 490,
+    "n_sec": 29400,
+    "hr_samples": 5642,
+    "bucket_counts": {
+      "0": 29118,
+      "1": 181,
+      "2": 83,
+      "3": 18
+    },
+    "payload_bytes": 36993,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "46343.bin",
+    "dataset": "walch",
+    "subject": "46343",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700016980,
+    "N60": 283,
+    "n_sec": 16980,
+    "hr_samples": 3301,
+    "bucket_counts": {
+      "0": 16746,
+      "1": 176,
+      "2": 53,
+      "3": 5
+    },
+    "payload_bytes": 28326,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "5132496.bin",
+    "dataset": "walch",
+    "subject": "5132496",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700013920,
+    "N60": 232,
+    "n_sec": 13920,
+    "hr_samples": 2784,
+    "bucket_counts": {
+      "0": 13783,
+      "1": 52,
+      "2": 52,
+      "3": 19
+    },
+    "payload_bytes": 23681,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "5383425.bin",
+    "dataset": "walch",
+    "subject": "5383425",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700029340,
+    "N60": 489,
+    "n_sec": 29340,
+    "hr_samples": 5616,
+    "bucket_counts": {
+      "0": 29112,
+      "1": 148,
+      "2": 56,
+      "3": 15
+    },
+    "payload_bytes": 44805,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "5498603.bin",
+    "dataset": "walch",
+    "subject": "5498603",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700022740,
+    "N60": 379,
+    "n_sec": 22740,
+    "hr_samples": 4382,
+    "bucket_counts": {
+      "0": 22347,
+      "1": 241,
+      "2": 66,
+      "3": 7
+    },
+    "payload_bytes": 32790,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "5797046.bin",
+    "dataset": "walch",
+    "subject": "5797046",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700028860,
+    "N60": 481,
+    "n_sec": 28860,
+    "hr_samples": 5588,
+    "bucket_counts": {
+      "0": 28718,
+      "1": 126,
+      "2": 16,
+      "3": 0
+    },
+    "payload_bytes": 37500,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "6220552.bin",
+    "dataset": "walch",
+    "subject": "6220552",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700029460,
+    "N60": 491,
+    "n_sec": 29460,
+    "hr_samples": 5696,
+    "bucket_counts": {
+      "0": 29101,
+      "1": 242,
+      "2": 115,
+      "3": 2
+    },
+    "payload_bytes": 40696,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "759667.bin",
+    "dataset": "walch",
+    "subject": "759667",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700014220,
+    "N60": 237,
+    "n_sec": 14220,
+    "hr_samples": 2843,
+    "bucket_counts": {
+      "0": 13489,
+      "1": 75,
+      "2": 21,
+      "3": 0
+    },
+    "payload_bytes": 19911,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "7749105.bin",
+    "dataset": "walch",
+    "subject": "7749105",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700028800,
+    "N60": 480,
+    "n_sec": 28800,
+    "hr_samples": 836,
+    "bucket_counts": {
+      "0": 3860,
+      "1": 25,
+      "2": 10,
+      "3": 6
+    },
+    "payload_bytes": 43050,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "781756.bin",
+    "dataset": "walch",
+    "subject": "781756",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700029400,
+    "N60": 490,
+    "n_sec": 29400,
+    "hr_samples": 16956,
+    "bucket_counts": {
+      "0": 28914,
+      "1": 322,
+      "2": 63,
+      "3": 2
+    },
+    "payload_bytes": 33366,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "8000685.bin",
+    "dataset": "walch",
+    "subject": "8000685",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700028920,
+    "N60": 482,
+    "n_sec": 28920,
+    "hr_samples": 5581,
+    "bucket_counts": {
+      "0": 28347,
+      "1": 105,
+      "2": 45,
+      "3": 8
+    },
+    "payload_bytes": 41834,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "8173033.bin",
+    "dataset": "walch",
+    "subject": "8173033",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700029520,
+    "N60": 492,
+    "n_sec": 29520,
+    "hr_samples": 5651,
+    "bucket_counts": {
+      "0": 29184,
+      "1": 161,
+      "2": 118,
+      "3": 57
+    },
+    "payload_bytes": 41997,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "8258170.bin",
+    "dataset": "walch",
+    "subject": "8258170",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700029160,
+    "N60": 486,
+    "n_sec": 29160,
+    "hr_samples": 5630,
+    "bucket_counts": {
+      "0": 28962,
+      "1": 139,
+      "2": 52,
+      "3": 7
+    },
+    "payload_bytes": 35965,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "844359.bin",
+    "dataset": "walch",
+    "subject": "844359",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700028440,
+    "N60": 474,
+    "n_sec": 28440,
+    "hr_samples": 5467,
+    "bucket_counts": {
+      "0": 27897,
+      "1": 317,
+      "2": 134,
+      "3": 13
+    },
+    "payload_bytes": 41234,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "8530312.bin",
+    "dataset": "walch",
+    "subject": "8530312",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700028980,
+    "N60": 483,
+    "n_sec": 28980,
+    "hr_samples": 5532,
+    "bucket_counts": {
+      "0": 26448,
+      "1": 341,
+      "2": 97,
+      "3": 7
+    },
+    "payload_bytes": 39322,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "8686948.bin",
+    "dataset": "walch",
+    "subject": "8686948",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700029100,
+    "N60": 485,
+    "n_sec": 29100,
+    "hr_samples": 5618,
+    "bucket_counts": {
+      "0": 28819,
+      "1": 189,
+      "2": 78,
+      "3": 14
+    },
+    "payload_bytes": 43846,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "8692923.bin",
+    "dataset": "walch",
+    "subject": "8692923",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700028920,
+    "N60": 482,
+    "n_sec": 28920,
+    "hr_samples": 5536,
+    "bucket_counts": {
+      "0": 28588,
+      "1": 219,
+      "2": 93,
+      "3": 20
+    },
+    "payload_bytes": 40814,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "9106476.bin",
+    "dataset": "walch",
+    "subject": "9106476",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700029220,
+    "N60": 487,
+    "n_sec": 29220,
+    "hr_samples": 5618,
+    "bucket_counts": {
+      "0": 29038,
+      "1": 112,
+      "2": 44,
+      "3": 7
+    },
+    "payload_bytes": 45100,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "9618981.bin",
+    "dataset": "walch",
+    "subject": "9618981",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700028320,
+    "N60": 472,
+    "n_sec": 28320,
+    "hr_samples": 5421,
+    "bucket_counts": {
+      "0": 28092,
+      "1": 153,
+      "2": 59,
+      "3": 16
+    },
+    "payload_bytes": 37952,
+    "scheme": "fixed_enmo"
+  },
+  {
+    "file": "9961348.bin",
+    "dataset": "walch",
+    "subject": "9961348",
+    "night": "1",
+    "bed_sec": 1700000000,
+    "wake_sec": 1700021600,
+    "N60": 360,
+    "n_sec": 21600,
+    "hr_samples": 12030,
+    "bucket_counts": {
+      "0": 21114,
+      "1": 255,
+      "2": 180,
+      "3": 51
+    },
+    "payload_bytes": 27327,
+    "scheme": "fixed_enmo"
+  }
+]

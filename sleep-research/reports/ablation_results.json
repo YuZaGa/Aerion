@@ -1,0 +1,2065 @@
+{
+  "generated_at": "2026-12-17 17:02:18",
+  "protocol": {
+    "bidsleep": "subject-wise 5-fold GroupKFold, same folds/seed/config as train.py; balanced class weights; Viterbi uses fold-training transition matrix and lambda=0.5",
+    "walch": "zero-shot after refit on all 47 BIDSleep subjects with identical 3x threshold-jitter augmentation/config/seed; frozen transition matrix; lambda=0.5. Diagnostic only; primary frozen model unchanged.",
+    "decoder_note": "LightGBM alone = argmax of class probabilities; +Viterbi = lambda=0.5 sequence decoding with BIDSleep transition matrix",
+    "motion_only_definition": "Primary motion-only row = motion features + shared time-context (no HR), so the HR comparison changes only HR columns. Strict motion-only (no context), HR+context (no motion), and context-only rows separate those factors.",
+    "config": {
+      "n_estimators": 300,
+      "learning_rate": 0.05,
+      "num_leaves": 31,
+      "min_child_samples": 50,
+      "subsample": 0.8,
+      "colsample": 0.8,
+      "reg_lambda": 1.0
+    },
+    "feature_names_count": 127,
+    "lambda": 0.5
+  },
+  "feature_sets": {
+    "all": {
+      "description": "Motion + HR + time context (full 127)",
+      "n_features": 127,
+      "prefixes": [
+        "mot_",
+        "hr_",
+        "ctx_"
+      ],
+      "feature_names": [
+        "mot_1m_valid",
+        "mot_1m_mean",
+        "mot_1m_std",
+        "mot_1m_nz",
+        "mot_1m_b1",
+        "mot_1m_b2",
+        "mot_1m_b3",
+        "mot_1m_burstpm",
+        "mot_1m_transpm",
+        "mot_1m_adiff",
+        "mot_1m_stillsec",
+        "mot_1m_ent",
+        "mot_2m_valid",
+        "mot_2m_mean",
+        "mot_2m_std",
+        "mot_2m_nz",
+        "mot_2m_b1",
+        "mot_2m_b2",
+        "mot_2m_b3",
+        "mot_2m_burstpm",
+        "mot_2m_transpm",
+        "mot_2m_adiff",
+        "mot_2m_stillsec",
+        "mot_2m_ent",
+        "mot_5m_valid",
+        "mot_5m_mean",
+        "mot_5m_std",
+        "mot_5m_nz",
+        "mot_5m_b1",
+        "mot_5m_b2",
+        "mot_5m_b3",
+        "mot_5m_burstpm",
+        "mot_5m_transpm",
+        "mot_5m_adiff",
+        "mot_5m_stillsec",
+        "mot_5m_ent",
+        "mot_15m_valid",
+        "mot_15m_mean",
+        "mot_15m_std",
+        "mot_15m_nz",
+        "mot_15m_b1",
+        "mot_15m_b2",
+        "mot_15m_b3",
+        "mot_15m_burstpm",
+        "mot_15m_transpm",
+        "mot_15m_adiff",
+        "mot_15m_stillsec",
+        "mot_15m_ent",
+        "mot_30m_valid",
+        "mot_30m_mean",
+        "mot_30m_std",
+        "mot_30m_nz",
+        "mot_30m_b1",
+        "mot_30m_b2",
+        "mot_30m_b3",
+        "mot_30m_burstpm",
+        "mot_30m_transpm",
+        "mot_30m_adiff",
+        "mot_30m_stillsec",
+        "mot_30m_ent",
+        "mot_60m_valid",
+        "mot_60m_mean",
+        "mot_60m_std",
+        "mot_60m_nz",
+        "mot_60m_b1",
+        "mot_60m_b2",
+        "mot_60m_b3",
+        "mot_60m_burstpm",
+        "mot_60m_transpm",
+        "mot_60m_adiff",
+        "mot_60m_stillsec",
+        "mot_60m_ent",
+        "hr_epoch_missing",
+        "hr_epoch_gap_sec",
+        "hr_night_median",
+        "hr_night_mad",
+        "hr_epoch_dev_scaled",
+        "hr_1m_n",
+        "hr_1m_mean",
+        "hr_1m_std",
+        "hr_1m_min",
+        "hr_1m_max",
+        "hr_1m_slope",
+        "hr_1m_devnight",
+        "hr_2m_n",
+        "hr_2m_mean",
+        "hr_2m_std",
+        "hr_2m_min",
+        "hr_2m_max",
+        "hr_2m_slope",
+        "hr_2m_devnight",
+        "hr_5m_n",
+        "hr_5m_mean",
+        "hr_5m_std",
+        "hr_5m_min",
+        "hr_5m_max",
+        "hr_5m_slope",
+        "hr_5m_devnight",
+        "hr_15m_n",
+        "hr_15m_mean",
+        "hr_15m_std",
+        "hr_15m_min",
+        "hr_15m_max",
+        "hr_15m_slope",
+        "hr_15m_devnight",
+        "hr_30m_n",
+        "hr_30m_mean",
+        "hr_30m_std",
+        "hr_30m_min",
+        "hr_30m_max",
+        "hr_30m_slope",
+        "hr_30m_devnight",
+        "hr_60m_n",
+        "hr_60m_mean",
+        "hr_60m_std",
+        "hr_60m_min",
+        "hr_60m_max",
+        "hr_60m_slope",
+        "hr_60m_devnight",
+        "hr_delta_1m_5m",
+        "hr_delta_5m_30m",
+        "ctx_epoch",
+        "ctx_min_since_start",
+        "ctx_frac_elapsed",
+        "ctx_night_minutes",
+        "ctx_phase_sin",
+        "ctx_phase_cos"
+      ]
+    },
+    "motion_context": {
+      "description": "Motion + time context (no HR, 78)",
+      "n_features": 78,
+      "prefixes": [
+        "mot_",
+        "ctx_"
+      ],
+      "feature_names": [
+        "mot_1m_valid",
+        "mot_1m_mean",
+        "mot_1m_std",
+        "mot_1m_nz",
+        "mot_1m_b1",
+        "mot_1m_b2",
+        "mot_1m_b3",
+        "mot_1m_burstpm",
+        "mot_1m_transpm",
+        "mot_1m_adiff",
+        "mot_1m_stillsec",
+        "mot_1m_ent",
+        "mot_2m_valid",
+        "mot_2m_mean",
+        "mot_2m_std",
+        "mot_2m_nz",
+        "mot_2m_b1",
+        "mot_2m_b2",
+        "mot_2m_b3",
+        "mot_2m_burstpm",
+        "mot_2m_transpm",
+        "mot_2m_adiff",
+        "mot_2m_stillsec",
+        "mot_2m_ent",
+        "mot_5m_valid",
+        "mot_5m_mean",
+        "mot_5m_std",
+        "mot_5m_nz",
+        "mot_5m_b1",
+        "mot_5m_b2",
+        "mot_5m_b3",
+        "mot_5m_burstpm",
+        "mot_5m_transpm",
+        "mot_5m_adiff",
+        "mot_5m_stillsec",
+        "mot_5m_ent",
+        "mot_15m_valid",
+        "mot_15m_mean",
+        "mot_15m_std",
+        "mot_15m_nz",
+        "mot_15m_b1",
+        "mot_15m_b2",
+        "mot_15m_b3",
+        "mot_15m_burstpm",
+        "mot_15m_transpm",
+        "mot_15m_adiff",
+        "mot_15m_stillsec",
+        "mot_15m_ent",
+        "mot_30m_valid",
+        "mot_30m_mean",
+        "mot_30m_std",
+        "mot_30m_nz",
+        "mot_30m_b1",
+        "mot_30m_b2",
+        "mot_30m_b3",
+        "mot_30m_burstpm",
+        "mot_30m_transpm",
+        "mot_30m_adiff",
+        "mot_30m_stillsec",
+        "mot_30m_ent",
+        "mot_60m_valid",
+        "mot_60m_mean",
+        "mot_60m_std",
+        "mot_60m_nz",
+        "mot_60m_b1",
+        "mot_60m_b2",
+        "mot_60m_b3",
+        "mot_60m_burstpm",
+        "mot_60m_transpm",
+        "mot_60m_adiff",
+        "mot_60m_stillsec",
+        "mot_60m_ent",
+        "ctx_epoch",
+        "ctx_min_since_start",
+        "ctx_frac_elapsed",
+        "ctx_night_minutes",
+        "ctx_phase_sin",
+        "ctx_phase_cos"
+      ]
+    },
+    "motion_only": {
+      "description": "Strict motion only (no HR/context, 72)",
+      "n_features": 72,
+      "prefixes": [
+        "mot_"
+      ],
+      "feature_names": [
+        "mot_1m_valid",
+        "mot_1m_mean",
+        "mot_1m_std",
+        "mot_1m_nz",
+        "mot_1m_b1",
+        "mot_1m_b2",
+        "mot_1m_b3",
+        "mot_1m_burstpm",
+        "mot_1m_transpm",
+        "mot_1m_adiff",
+        "mot_1m_stillsec",
+        "mot_1m_ent",
+        "mot_2m_valid",
+        "mot_2m_mean",
+        "mot_2m_std",
+        "mot_2m_nz",
+        "mot_2m_b1",
+        "mot_2m_b2",
+        "mot_2m_b3",
+        "mot_2m_burstpm",
+        "mot_2m_transpm",
+        "mot_2m_adiff",
+        "mot_2m_stillsec",
+        "mot_2m_ent",
+        "mot_5m_valid",
+        "mot_5m_mean",
+        "mot_5m_std",
+        "mot_5m_nz",
+        "mot_5m_b1",
+        "mot_5m_b2",
+        "mot_5m_b3",
+        "mot_5m_burstpm",
+        "mot_5m_transpm",
+        "mot_5m_adiff",
+        "mot_5m_stillsec",
+        "mot_5m_ent",
+        "mot_15m_valid",
+        "mot_15m_mean",
+        "mot_15m_std",
+        "mot_15m_nz",
+        "mot_15m_b1",
+        "mot_15m_b2",
+        "mot_15m_b3",
+        "mot_15m_burstpm",
+        "mot_15m_transpm",
+        "mot_15m_adiff",
+        "mot_15m_stillsec",
+        "mot_15m_ent",
+        "mot_30m_valid",
+        "mot_30m_mean",
+        "mot_30m_std",
+        "mot_30m_nz",
+        "mot_30m_b1",
+        "mot_30m_b2",
+        "mot_30m_b3",
+        "mot_30m_burstpm",
+        "mot_30m_transpm",
+        "mot_30m_adiff",
+        "mot_30m_stillsec",
+        "mot_30m_ent",
+        "mot_60m_valid",
+        "mot_60m_mean",
+        "mot_60m_std",
+        "mot_60m_nz",
+        "mot_60m_b1",
+        "mot_60m_b2",
+        "mot_60m_b3",
+        "mot_60m_burstpm",
+        "mot_60m_transpm",
+        "mot_60m_adiff",
+        "mot_60m_stillsec",
+        "mot_60m_ent"
+      ]
+    },
+    "hr_context": {
+      "description": "HR + time context (no motion, 55)",
+      "n_features": 55,
+      "prefixes": [
+        "hr_",
+        "ctx_"
+      ],
+      "feature_names": [
+        "hr_epoch_missing",
+        "hr_epoch_gap_sec",
+        "hr_night_median",
+        "hr_night_mad",
+        "hr_epoch_dev_scaled",
+        "hr_1m_n",
+        "hr_1m_mean",
+        "hr_1m_std",
+        "hr_1m_min",
+        "hr_1m_max",
+        "hr_1m_slope",
+        "hr_1m_devnight",
+        "hr_2m_n",
+        "hr_2m_mean",
+        "hr_2m_std",
+        "hr_2m_min",
+        "hr_2m_max",
+        "hr_2m_slope",
+        "hr_2m_devnight",
+        "hr_5m_n",
+        "hr_5m_mean",
+        "hr_5m_std",
+        "hr_5m_min",
+        "hr_5m_max",
+        "hr_5m_slope",
+        "hr_5m_devnight",
+        "hr_15m_n",
+        "hr_15m_mean",
+        "hr_15m_std",
+        "hr_15m_min",
+        "hr_15m_max",
+        "hr_15m_slope",
+        "hr_15m_devnight",
+        "hr_30m_n",
+        "hr_30m_mean",
+        "hr_30m_std",
+        "hr_30m_min",
+        "hr_30m_max",
+        "hr_30m_slope",
+        "hr_30m_devnight",
+        "hr_60m_n",
+        "hr_60m_mean",
+        "hr_60m_std",
+        "hr_60m_min",
+        "hr_60m_max",
+        "hr_60m_slope",
+        "hr_60m_devnight",
+        "hr_delta_1m_5m",
+        "hr_delta_5m_30m",
+        "ctx_epoch",
+        "ctx_min_since_start",
+        "ctx_frac_elapsed",
+        "ctx_night_minutes",
+        "ctx_phase_sin",
+        "ctx_phase_cos"
+      ]
+    },
+    "context_only": {
+      "description": "Time context only (6)",
+      "n_features": 6,
+      "prefixes": [
+        "ctx_"
+      ],
+      "feature_names": [
+        "ctx_epoch",
+        "ctx_min_since_start",
+        "ctx_frac_elapsed",
+        "ctx_night_minutes",
+        "ctx_phase_sin",
+        "ctx_phase_cos"
+      ]
+    }
+  },
+  "bidsleep_cv": {
+    "all": {
+      "source": "existing saved balanced OOF predictions (verified exact)",
+      "n_features": 127,
+      "n_rows": 107805,
+      "n_subjects": 47,
+      "argmax": {
+        "n_epochs": 107805,
+        "accuracy": 0.5990260192013357,
+        "kappa": 0.4351113605706655,
+        "macro_f1": 0.6054268014557721,
+        "weighted_f1": 0.5979818822967679,
+        "wake_sensitivity": 0.6496092765313839,
+        "sleep_sensitivity": 0.9411286286286287,
+        "sleep_specificity": 0.6496092765313839,
+        "sleep_wake_accuracy": 0.9089467093363016,
+        "per_class": {
+          "Wake": {
+            "precision": 0.5779322718098229,
+            "recall_sensitivity": 0.6496092765313839,
+            "specificity": 0.9411286286286287,
+            "f1": 0.6116781390932827,
+            "support": 11901
+          },
+          "Light": {
+            "precision": 0.6633517495395949,
+            "recall_sensitivity": 0.5243412980639258,
+            "specificity": 0.7857262466927895,
+            "f1": 0.5857114649755509,
+            "support": 48087
+          },
+          "Deep": {
+            "precision": 0.5939247585155059,
+            "recall_sensitivity": 0.7028476887596511,
+            "specificity": 0.890904745102949,
+            "f1": 0.6438117106773824,
+            "support": 19946
+          },
+          "REM": {
+            "precision": 0.5367830803925154,
+            "recall_sensitivity": 0.6319830648344157,
+            "specificity": 0.8098431205744739,
+            "f1": 0.5805058910768723,
+            "support": 27871
+          }
+        },
+        "confusion_matrix": [
+          [
+            7731,
+            1720,
+            994,
+            1456
+          ],
+          [
+            3851,
+            25214,
+            6731,
+            12291
+          ],
+          [
+            769,
+            3705,
+            14019,
+            1453
+          ],
+          [
+            1026,
+            7371,
+            1860,
+            17614
+          ]
+        ]
+      },
+      "viterbi": {
+        "n_epochs": 107805,
+        "accuracy": 0.610008812207226,
+        "kappa": 0.44718995857093785,
+        "macro_f1": 0.6164803801138761,
+        "weighted_f1": 0.6093420323105686,
+        "wake_sensitivity": 0.6326359129484918,
+        "sleep_sensitivity": 0.9522126292959626,
+        "sleep_specificity": 0.6326359129484918,
+        "sleep_wake_accuracy": 0.9169333518853485,
+        "per_class": {
+          "Wake": {
+            "precision": 0.6216149273447821,
+            "recall_sensitivity": 0.6326359129484918,
+            "specificity": 0.9522126292959626,
+            "f1": 0.6270769999583559,
+            "support": 11901
+          },
+          "Light": {
+            "precision": 0.6645239661891987,
+            "recall_sensitivity": 0.5460519475118015,
+            "specificity": 0.7780233765363876,
+            "f1": 0.5994908733918564,
+            "support": 48087
+          },
+          "Deep": {
+            "precision": 0.598669435145557,
+            "recall_sensitivity": 0.7083124435977138,
+            "specificity": 0.8922022786510204,
+            "f1": 0.6488919508554369,
+            "support": 19946
+          },
+          "REM": {
+            "precision": 0.5477900552486188,
+            "recall_sensitivity": 0.6403430088622583,
+            "specificity": 0.815685440488403,
+            "f1": 0.5904616962498552,
+            "support": 27871
+          }
+        },
+        "confusion_matrix": [
+          [
+            7529,
+            1811,
+            1029,
+            1532
+          ],
+          [
+            3195,
+            26258,
+            6652,
+            11982
+          ],
+          [
+            685,
+            3914,
+            14128,
+            1219
+          ],
+          [
+            703,
+            7531,
+            1790,
+            17847
+          ]
+        ]
+      },
+      "viterbi_lambda": 0.5
+    },
+    "motion_context": {
+      "source": "new diagnostic CV run in run_validation_ablation.py",
+      "n_features": 78,
+      "n_rows": 107805,
+      "n_subjects": 47,
+      "argmax": {
+        "n_epochs": 107805,
+        "accuracy": 0.5076666202866287,
+        "kappa": 0.31450564408381176,
+        "macro_f1": 0.5246189187110726,
+        "weighted_f1": 0.5049436147842754,
+        "wake_sensitivity": 0.6358289219393328,
+        "sleep_sensitivity": 0.9363113113113113,
+        "sleep_specificity": 0.6358289219393328,
+        "sleep_wake_accuracy": 0.9031399285747415,
+        "per_class": {
+          "Wake": {
+            "precision": 0.553345521023766,
+            "recall_sensitivity": 0.6358289219393328,
+            "specificity": 0.9363113113113113,
+            "f1": 0.591726618705036,
+            "support": 11901
+          },
+          "Light": {
+            "precision": 0.5846938190983559,
+            "recall_sensitivity": 0.4245222201426581,
+            "specificity": 0.7571921363742925,
+            "f1": 0.4918976879796629,
+            "support": 48087
+          },
+          "Deep": {
+            "precision": 0.4954938519356369,
+            "recall_sensitivity": 0.6808382633109396,
+            "specificity": 0.8426228388668207,
+            "f1": 0.5735645048888138,
+            "support": 19946
+          },
+          "REM": {
+            "precision": 0.4139708887421799,
+            "recall_sensitivity": 0.47246241613146284,
+            "specificity": 0.766795105962419,
+            "f1": 0.4412868632707775,
+            "support": 27871
+          }
+        },
+        "confusion_matrix": [
+          [
+            7567,
+            1399,
+            1420,
+            1515
+          ],
+          [
+            3952,
+            20414,
+            8551,
+            15170
+          ],
+          [
+            1100,
+            3310,
+            13580,
+            1956
+          ],
+          [
+            1056,
+            9791,
+            3856,
+            13168
+          ]
+        ]
+      },
+      "viterbi": {
+        "n_epochs": 107805,
+        "accuracy": 0.5156903668661008,
+        "kappa": 0.3222197250815215,
+        "macro_f1": 0.5331544823297516,
+        "weighted_f1": 0.5134547638621004,
+        "wake_sensitivity": 0.6152424166036468,
+        "sleep_sensitivity": 0.948020937604271,
+        "sleep_specificity": 0.6152424166036468,
+        "sleep_wake_accuracy": 0.9112842632530959,
+        "per_class": {
+          "Wake": {
+            "precision": 0.5949459657105712,
+            "recall_sensitivity": 0.6152424166036468,
+            "specificity": 0.948020937604271,
+            "f1": 0.6049239920687376,
+            "support": 11901
+          },
+          "Light": {
+            "precision": 0.5848353528940904,
+            "recall_sensitivity": 0.4406180464574625,
+            "specificity": 0.7481328912555678,
+            "f1": 0.5025855116466625,
+            "support": 48087
+          },
+          "Deep": {
+            "precision": 0.4942618582341446,
+            "recall_sensitivity": 0.6974330692870752,
+            "specificity": 0.8379904164627414,
+            "f1": 0.5785282069410076,
+            "support": 19946
+          },
+          "REM": {
+            "precision": 0.42324251381570493,
+            "recall_sensitivity": 0.4726418140719745,
+            "specificity": 0.7754272274626567,
+            "f1": 0.44658021866259856,
+            "support": 27871
+          }
+        },
+        "confusion_matrix": [
+          [
+            7322,
+            1517,
+            1539,
+            1523
+          ],
+          [
+            3353,
+            21188,
+            8825,
+            14721
+          ],
+          [
+            894,
+            3434,
+            13911,
+            1707
+          ],
+          [
+            738,
+            10090,
+            3870,
+            13173
+          ]
+        ]
+      },
+      "viterbi_lambda": 0.5,
+      "fit_seconds": 72.0
+    },
+    "motion_only": {
+      "source": "new diagnostic CV run in run_validation_ablation.py",
+      "n_features": 72,
+      "n_rows": 107805,
+      "n_subjects": 47,
+      "argmax": {
+        "n_epochs": 107805,
+        "accuracy": 0.39899819117851676,
+        "kappa": 0.18891107297508797,
+        "macro_f1": 0.41678798360695174,
+        "weighted_f1": 0.3898640941278055,
+        "wake_sensitivity": 0.5890261322577934,
+        "sleep_sensitivity": 0.9067087921254587,
+        "sleep_specificity": 0.5890261322577934,
+        "sleep_wake_accuracy": 0.8716386067436576,
+        "per_class": {
+          "Wake": {
+            "precision": 0.4393056338910823,
+            "recall_sensitivity": 0.5890261322577934,
+            "specificity": 0.9067087921254587,
+            "f1": 0.5032665661569388,
+            "support": 11901
+          },
+          "Light": {
+            "precision": 0.4893344709897611,
+            "recall_sensitivity": 0.26237860544429886,
+            "specificity": 0.7795137144579524,
+            "f1": 0.34159548401943923,
+            "support": 48087
+          },
+          "Deep": {
+            "precision": 0.3348630823937027,
+            "recall_sensitivity": 0.552391456933721,
+            "specificity": 0.7509077043899886,
+            "f1": 0.41696153191167284,
+            "support": 19946
+          },
+          "REM": {
+            "precision": 0.3729984017369802,
+            "recall_sensitivity": 0.44379462523770224,
+            "specificity": 0.7398854054595041,
+            "f1": 0.4053283523397562,
+            "support": 27871
+          }
+        },
+        "confusion_matrix": [
+          [
+            7010,
+            1800,
+            797,
+            2294
+          ],
+          [
+            5316,
+            12617,
+            15149,
+            15005
+          ],
+          [
+            900,
+            4535,
+            11018,
+            3493
+          ],
+          [
+            2731,
+            6832,
+            5939,
+            12369
+          ]
+        ]
+      },
+      "viterbi": {
+        "n_epochs": 107805,
+        "accuracy": 0.41402532350076526,
+        "kappa": 0.20377969889918826,
+        "macro_f1": 0.43322204254191415,
+        "weighted_f1": 0.40690207393319433,
+        "wake_sensitivity": 0.5748256449037896,
+        "sleep_sensitivity": 0.9229750583917251,
+        "sleep_specificity": 0.5748256449037896,
+        "sleep_wake_accuracy": 0.8845415333240573,
+        "per_class": {
+          "Wake": {
+            "precision": 0.4808124824290132,
+            "recall_sensitivity": 0.5748256449037896,
+            "specificity": 0.9229750583917251,
+            "f1": 0.5236327452256114,
+            "support": 11901
+          },
+          "Light": {
+            "precision": 0.49992688989618367,
+            "recall_sensitivity": 0.28440118951067855,
+            "specificity": 0.7709233396965739,
+            "f1": 0.3625518603448961,
+            "support": 48087
+          },
+          "Deep": {
+            "precision": 0.34393553859202713,
+            "recall_sensitivity": 0.5692369397372907,
+            "specificity": 0.7534913896129025,
+            "f1": 0.4287926281203973,
+            "support": 19946
+          },
+          "REM": {
+            "precision": 0.38432352675479536,
+            "recall_sensitivity": 0.4579311829500197,
+            "specificity": 0.7442139765306378,
+            "f1": 0.41791093647675176,
+            "support": 27871
+          }
+        },
+        "confusion_matrix": [
+          [
+            6841,
+            2004,
+            797,
+            2259
+          ],
+          [
+            4489,
+            13676,
+            14948,
+            14974
+          ],
+          [
+            682,
+            4697,
+            11354,
+            3213
+          ],
+          [
+            2216,
+            6979,
+            5913,
+            12763
+          ]
+        ]
+      },
+      "viterbi_lambda": 0.5,
+      "fit_seconds": 295.8
+    },
+    "hr_context": {
+      "source": "new diagnostic CV run in run_validation_ablation.py",
+      "n_features": 55,
+      "n_rows": 107805,
+      "n_subjects": 47,
+      "argmax": {
+        "n_epochs": 107805,
+        "accuracy": 0.5792588469922545,
+        "kappa": 0.4089143625794382,
+        "macro_f1": 0.5787296731045797,
+        "weighted_f1": 0.5789713712650065,
+        "wake_sensitivity": 0.5925552474581968,
+        "sleep_sensitivity": 0.9305868368368369,
+        "sleep_specificity": 0.5925552474581968,
+        "sleep_wake_accuracy": 0.8932702564816103,
+        "per_class": {
+          "Wake": {
+            "precision": 0.5144065942081844,
+            "recall_sensitivity": 0.5925552474581968,
+            "specificity": 0.9305868368368369,
+            "f1": 0.5507223740726279,
+            "support": 11901
+          },
+          "Light": {
+            "precision": 0.6610260687094778,
+            "recall_sensitivity": 0.5109697007507227,
+            "specificity": 0.7890083391942128,
+            "f1": 0.5763916582608084,
+            "support": 48087
+          },
+          "Deep": {
+            "precision": 0.5763226731921357,
+            "recall_sensitivity": 0.6848490925498847,
+            "specificity": 0.885703229037435,
+            "f1": 0.62591642228739,
+            "support": 19946
+          },
+          "REM": {
+            "precision": 0.516630045450441,
+            "recall_sensitivity": 0.6158372501883679,
+            "specificity": 0.7990967548227288,
+            "f1": 0.5618882377974924,
+            "support": 27871
+          }
+        },
+        "confusion_matrix": [
+          [
+            7052,
+            1703,
+            1233,
+            1913
+          ],
+          [
+            3977,
+            24571,
+            6916,
+            12623
+          ],
+          [
+            1168,
+            3595,
+            13660,
+            1523
+          ],
+          [
+            1512,
+            7302,
+            1893,
+            17164
+          ]
+        ]
+      },
+      "viterbi": {
+        "n_epochs": 107805,
+        "accuracy": 0.5910115486294699,
+        "kappa": 0.4210379320257,
+        "macro_f1": 0.5901957906072064,
+        "weighted_f1": 0.5908635314819511,
+        "wake_sensitivity": 0.5693639189984036,
+        "sleep_sensitivity": 0.944725975975976,
+        "sleep_specificity": 0.5693639189984036,
+        "sleep_wake_accuracy": 0.9032883446964427,
+        "per_class": {
+          "Wake": {
+            "precision": 0.5610664900223565,
+            "recall_sensitivity": 0.5693639189984036,
+            "specificity": 0.944725975975976,
+            "f1": 0.5651847526899658,
+            "support": 11901
+          },
+          "Light": {
+            "precision": 0.6610675241157556,
+            "recall_sensitivity": 0.5344271840622206,
+            "specificity": 0.7793630061288054,
+            "f1": 0.5910397644948369,
+            "support": 48087
+          },
+          "Deep": {
+            "precision": 0.5865881248132496,
+            "recall_sensitivity": 0.6889601925198034,
+            "specificity": 0.8897665577800794,
+            "f1": 0.6336661056417587,
+            "support": 19946
+          },
+          "REM": {
+            "precision": 0.5234547956680429,
+            "recall_sensitivity": 0.6277851530264432,
+            "specificity": 0.8007230965546576,
+            "f1": 0.5708925396022644,
+            "support": 27871
+          }
+        },
+        "confusion_matrix": [
+          [
+            6776,
+            1794,
+            1288,
+            2043
+          ],
+          [
+            3301,
+            25699,
+            6616,
+            12471
+          ],
+          [
+            991,
+            3798,
+            13742,
+            1415
+          ],
+          [
+            1009,
+            7584,
+            1781,
+            17497
+          ]
+        ]
+      },
+      "viterbi_lambda": 0.5,
+      "fit_seconds": 71.3
+    },
+    "context_only": {
+      "source": "new diagnostic CV run in run_validation_ablation.py",
+      "n_features": 6,
+      "n_rows": 107805,
+      "n_subjects": 47,
+      "argmax": {
+        "n_epochs": 107805,
+        "accuracy": 0.4347293724780854,
+        "kappa": 0.21950783342058902,
+        "macro_f1": 0.43952169207806085,
+        "weighted_f1": 0.4340165445491642,
+        "wake_sensitivity": 0.47844718931182256,
+        "sleep_sensitivity": 0.925342008675342,
+        "sleep_specificity": 0.47844718931182256,
+        "sleep_wake_accuracy": 0.8760076063262372,
+        "per_class": {
+          "Wake": {
+            "precision": 0.4429749494320834,
+            "recall_sensitivity": 0.47844718931182256,
+            "specificity": 0.925342008675342,
+            "f1": 0.46002827711573424,
+            "support": 11901
+          },
+          "Light": {
+            "precision": 0.5522295173787224,
+            "recall_sensitivity": 0.3690602449726537,
+            "specificity": 0.7590341270638669,
+            "f1": 0.442436178699641,
+            "support": 48087
+          },
+          "Deep": {
+            "precision": 0.3957305995328316,
+            "recall_sensitivity": 0.611551188208162,
+            "specificity": 0.7880012292423088,
+            "f1": 0.48051999212133145,
+            "support": 19946
+          },
+          "REM": {
+            "precision": 0.3509534229446702,
+            "recall_sensitivity": 0.40282013562484303,
+            "specificity": 0.7402482047689344,
+            "f1": 0.37510232037553665,
+            "support": 27871
+          }
+        },
+        "confusion_matrix": [
+          [
+            5694,
+            1512,
+            2877,
+            1818
+          ],
+          [
+            3785,
+            17747,
+            10454,
+            16101
+          ],
+          [
+            2000,
+            2904,
+            12198,
+            2844
+          ],
+          [
+            1375,
+            9974,
+            5295,
+            11227
+          ]
+        ]
+      },
+      "viterbi": {
+        "n_epochs": 107805,
+        "accuracy": 0.4369092342655721,
+        "kappa": 0.2225155330275732,
+        "macro_f1": 0.44206376066428,
+        "weighted_f1": 0.4356382062679887,
+        "wake_sensitivity": 0.46802789681539364,
+        "sleep_sensitivity": 0.9327035368702036,
+        "sleep_specificity": 0.46802789681539364,
+        "sleep_wake_accuracy": 0.8814062427531191,
+        "per_class": {
+          "Wake": {
+            "precision": 0.4632401862940785,
+            "recall_sensitivity": 0.46802789681539364,
+            "specificity": 0.9327035368702036,
+            "f1": 0.46562173458725176,
+            "support": 11901
+          },
+          "Light": {
+            "precision": 0.5532823951348823,
+            "recall_sensitivity": 0.36893547112525216,
+            "specificity": 0.7601393214776114,
+            "f1": 0.44268390058888113,
+            "support": 48087
+          },
+          "Deep": {
+            "precision": 0.3910554008047044,
+            "recall_sensitivity": 0.6334603429258999,
+            "specificity": 0.7760616442254066,
+            "f1": 0.4835808328230251,
+            "support": 19946
+          },
+          "REM": {
+            "precision": 0.3551869069604534,
+            "recall_sensitivity": 0.40023680528147537,
+            "specificity": 0.746653489128531,
+            "f1": 0.3763685746579618,
+            "support": 27871
+          }
+        },
+        "confusion_matrix": [
+          [
+            5570,
+            1498,
+            3017,
+            1816
+          ],
+          [
+            3412,
+            17741,
+            11105,
+            15829
+          ],
+          [
+            1863,
+            2842,
+            12635,
+            2606
+          ],
+          [
+            1179,
+            9984,
+            5553,
+            11155
+          ]
+        ]
+      },
+      "viterbi_lambda": 0.5,
+      "fit_seconds": 20.2
+    }
+  },
+  "walch_zero_shot": {
+    "all": {
+      "source": "frozen primary final model (verified exact vs saved predictions)",
+      "n_features": 127,
+      "n_rows": 13369,
+      "n_subjects": 31,
+      "argmax": {
+        "n_epochs": 13369,
+        "accuracy": 0.5914428902685317,
+        "kappa": 0.4091163427181431,
+        "macro_f1": 0.5826659019019046,
+        "weighted_f1": 0.5956503905959545,
+        "wake_sensitivity": 0.5052888527257934,
+        "sleep_sensitivity": 0.9779242174629325,
+        "sleep_specificity": 0.5052888527257934,
+        "sleep_wake_accuracy": 0.9344752786296656,
+        "per_class": {
+          "Wake": {
+            "precision": 0.6985376827896513,
+            "recall_sensitivity": 0.5052888527257934,
+            "specificity": 0.9779242174629325,
+            "f1": 0.5864022662889519,
+            "support": 1229
+          },
+          "Light": {
+            "precision": 0.7685069008782937,
+            "recall_sensitivity": 0.4990494296577947,
+            "specificity": 0.8156536219816819,
+            "f1": 0.6051374938251276,
+            "support": 7364
+          },
+          "Deep": {
+            "precision": 0.391304347826087,
+            "recall_sensitivity": 0.7276180141074335,
+            "specificity": 0.81901787263578,
+            "f1": 0.5089184060721064,
+            "support": 1843
+          },
+          "REM": {
+            "precision": 0.5314914539920393,
+            "recall_sensitivity": 0.7739515854074327,
+            "specificity": 0.8082598696818705,
+            "f1": 0.6302054414214325,
+            "support": 2933
+          }
+        },
+        "confusion_matrix": [
+          [
+            621,
+            243,
+            127,
+            238
+          ],
+          [
+            245,
+            3675,
+            1776,
+            1668
+          ],
+          [
+            4,
+            403,
+            1341,
+            95
+          ],
+          [
+            19,
+            461,
+            183,
+            2270
+          ]
+        ]
+      },
+      "viterbi": {
+        "n_epochs": 13369,
+        "accuracy": 0.5963048844341386,
+        "kappa": 0.41460546623582895,
+        "macro_f1": 0.5841522228917305,
+        "weighted_f1": 0.6009325547073201,
+        "wake_sensitivity": 0.4808787632221318,
+        "sleep_sensitivity": 0.9814662273476112,
+        "sleep_specificity": 0.4808787632221318,
+        "sleep_wake_accuracy": 0.935447677462787,
+        "per_class": {
+          "Wake": {
+            "precision": 0.7242647058823529,
+            "recall_sensitivity": 0.4808787632221318,
+            "specificity": 0.9814662273476112,
+            "f1": 0.5779951100244498,
+            "support": 1229
+          },
+          "Light": {
+            "precision": 0.7724266225713105,
+            "recall_sensitivity": 0.5074687669744704,
+            "specificity": 0.8166527893422149,
+            "f1": 0.6125225372889691,
+            "support": 7364
+          },
+          "Deep": {
+            "precision": 0.38530259365994235,
+            "recall_sensitivity": 0.7254476397178513,
+            "specificity": 0.8149401353461738,
+            "f1": 0.5032938076416337,
+            "support": 1843
+          },
+          "REM": {
+            "precision": 0.5434628975265018,
+            "recall_sensitivity": 0.7865666553017389,
+            "specificity": 0.814296665389038,
+            "f1": 0.6427974366118696,
+            "support": 2933
+          }
+        },
+        "confusion_matrix": [
+          [
+            591,
+            271,
+            135,
+            232
+          ],
+          [
+            211,
+            3737,
+            1815,
+            1601
+          ],
+          [
+            4,
+            397,
+            1337,
+            105
+          ],
+          [
+            10,
+            433,
+            183,
+            2307
+          ]
+        ]
+      },
+      "viterbi_lambda": 0.5
+    },
+    "motion_context": {
+      "source": "diagnostic final model refit on all BIDSleep augmented rows (primary model unchanged)",
+      "n_features": 78,
+      "n_rows": 13369,
+      "n_subjects": 31,
+      "argmax": {
+        "n_epochs": 13369,
+        "accuracy": 0.4401226718527938,
+        "kappa": 0.18530811560635516,
+        "macro_f1": 0.43292356947889704,
+        "weighted_f1": 0.44130261326332754,
+        "wake_sensitivity": 0.5573637103336045,
+        "sleep_sensitivity": 0.964497528830313,
+        "sleep_specificity": 0.5573637103336045,
+        "sleep_wake_accuracy": 0.927070087515895,
+        "per_class": {
+          "Wake": {
+            "precision": 0.6137992831541219,
+            "recall_sensitivity": 0.5573637103336045,
+            "specificity": 0.964497528830313,
+            "f1": 0.5842217484008528,
+            "support": 1229
+          },
+          "Light": {
+            "precision": 0.6027726432532348,
+            "recall_sensitivity": 0.44282998370450843,
+            "specificity": 0.6421315570358035,
+            "f1": 0.5105683419445749,
+            "support": 7364
+          },
+          "Deep": {
+            "precision": 0.28105369807497466,
+            "recall_sensitivity": 0.7525773195876289,
+            "specificity": 0.6921742148186708,
+            "f1": 0.4092652699911478,
+            "support": 1843
+          },
+          "REM": {
+            "precision": 0.2887840670859539,
+            "recall_sensitivity": 0.18786225707466758,
+            "specificity": 0.8699693369106938,
+            "f1": 0.2276389175790126,
+            "support": 2933
+          }
+        },
+        "confusion_matrix": [
+          [
+            685,
+            252,
+            168,
+            124
+          ],
+          [
+            339,
+            3261,
+            2607,
+            1157
+          ],
+          [
+            36,
+            344,
+            1387,
+            76
+          ],
+          [
+            56,
+            1553,
+            773,
+            551
+          ]
+        ]
+      },
+      "viterbi": {
+        "n_epochs": 13369,
+        "accuracy": 0.445134265838881,
+        "kappa": 0.18284910999688003,
+        "macro_f1": 0.42643140368023547,
+        "weighted_f1": 0.4421700599491939,
+        "wake_sensitivity": 0.532953620829943,
+        "sleep_sensitivity": 0.9671334431630972,
+        "sleep_specificity": 0.532953620829943,
+        "sleep_wake_accuracy": 0.9272196873363752,
+        "per_class": {
+          "Wake": {
+            "precision": 0.6214421252371917,
+            "recall_sensitivity": 0.532953620829943,
+            "specificity": 0.9671334431630972,
+            "f1": 0.5738063950941743,
+            "support": 1229
+          },
+          "Light": {
+            "precision": 0.6003481288076589,
+            "recall_sensitivity": 0.46835958718087994,
+            "specificity": 0.6176519567027478,
+            "f1": 0.5262033717293463,
+            "support": 7364
+          },
+          "Deep": {
+            "precision": 0.2788671023965142,
+            "recall_sensitivity": 0.7639717851329354,
+            "specificity": 0.6841055006073226,
+            "f1": 0.4085896691816599,
+            "support": 1843
+          },
+          "REM": {
+            "precision": 0.2886259040105194,
+            "recall_sensitivity": 0.1496760995567678,
+            "specificity": 0.8963204292832503,
+            "f1": 0.1971261787157611,
+            "support": 2933
+          }
+        },
+        "confusion_matrix": [
+          [
+            655,
+            268,
+            183,
+            123
+          ],
+          [
+            311,
+            3449,
+            2687,
+            917
+          ],
+          [
+            34,
+            359,
+            1408,
+            42
+          ],
+          [
+            54,
+            1669,
+            771,
+            439
+          ]
+        ]
+      },
+      "viterbi_lambda": 0.5,
+      "fit_predict_seconds": 34.2
+    },
+    "motion_only": {
+      "source": "diagnostic final model refit on all BIDSleep augmented rows (primary model unchanged)",
+      "n_features": 72,
+      "n_rows": 13369,
+      "n_subjects": 31,
+      "argmax": {
+        "n_epochs": 13369,
+        "accuracy": 0.30024683970379235,
+        "kappa": 0.09874020713965517,
+        "macro_f1": 0.333045622449932,
+        "weighted_f1": 0.29248112742905824,
+        "wake_sensitivity": 0.48494711147274205,
+        "sleep_sensitivity": 0.9530477759472817,
+        "sleep_specificity": 0.48494711147274205,
+        "sleep_wake_accuracy": 0.9100157079811504,
+        "per_class": {
+          "Wake": {
+            "precision": 0.5111492281303602,
+            "recall_sensitivity": 0.48494711147274205,
+            "specificity": 0.9530477759472817,
+            "f1": 0.4977035490605428,
+            "support": 1229
+          },
+          "Light": {
+            "precision": 0.5498947368421052,
+            "recall_sensitivity": 0.17734926670287887,
+            "specificity": 0.8219816819317236,
+            "f1": 0.2682000205359893,
+            "support": 7364
+          },
+          "Deep": {
+            "precision": 0.19470884658454649,
+            "recall_sensitivity": 0.7547476939772111,
+            "specificity": 0.5008676036786396,
+            "f1": 0.30955825080672084,
+            "support": 1843
+          },
+          "REM": {
+            "precision": 0.268628912071535,
+            "recall_sensitivity": 0.2458233890214797,
+            "specificity": 0.8119011115369873,
+            "f1": 0.256720669396475,
+            "support": 2933
+          }
+        },
+        "confusion_matrix": [
+          [
+            596,
+            237,
+            159,
+            237
+          ],
+          [
+            452,
+            1306,
+            4091,
+            1515
+          ],
+          [
+            17,
+            224,
+            1391,
+            211
+          ],
+          [
+            101,
+            608,
+            1503,
+            721
+          ]
+        ]
+      },
+      "viterbi": {
+        "n_epochs": 13369,
+        "accuracy": 0.3018924377290747,
+        "kappa": 0.10078633870173921,
+        "macro_f1": 0.3348472246527677,
+        "weighted_f1": 0.29592911623204743,
+        "wake_sensitivity": 0.4499593165174939,
+        "sleep_sensitivity": 0.9619439868204284,
+        "sleep_specificity": 0.4499593165174939,
+        "sleep_wake_accuracy": 0.9148777021467575,
+        "per_class": {
+          "Wake": {
+            "precision": 0.5448275862068965,
+            "recall_sensitivity": 0.4499593165174939,
+            "specificity": 0.9619439868204284,
+            "f1": 0.4928698752228164,
+            "support": 1229
+          },
+          "Light": {
+            "precision": 0.5563025210084034,
+            "recall_sensitivity": 0.17979359043997828,
+            "specificity": 0.8241465445462115,
+            "f1": 0.2717569786535304,
+            "support": 7364
+          },
+          "Deep": {
+            "precision": 0.19282814614343707,
+            "recall_sensitivity": 0.7731958762886598,
+            "specificity": 0.48247440569148015,
+            "f1": 0.3086754034441677,
+            "support": 1843
+          },
+          "REM": {
+            "precision": 0.28405572755417957,
+            "recall_sensitivity": 0.25025571087623594,
+            "specificity": 0.822729014948256,
+            "f1": 0.2660866412905565,
+            "support": 2933
+          }
+        },
+        "confusion_matrix": [
+          [
+            553,
+            243,
+            187,
+            246
+          ],
+          [
+            383,
+            1324,
+            4257,
+            1400
+          ],
+          [
+            10,
+            204,
+            1425,
+            204
+          ],
+          [
+            69,
+            609,
+            1521,
+            734
+          ]
+        ]
+      },
+      "viterbi_lambda": 0.5,
+      "fit_predict_seconds": 34.1
+    },
+    "hr_context": {
+      "source": "diagnostic final model refit on all BIDSleep augmented rows (primary model unchanged)",
+      "n_features": 55,
+      "n_rows": 13369,
+      "n_subjects": 31,
+      "argmax": {
+        "n_epochs": 13369,
+        "accuracy": 0.57640810831027,
+        "kappa": 0.39009191892313394,
+        "macro_f1": 0.555537494141581,
+        "weighted_f1": 0.5794002060268979,
+        "wake_sensitivity": 0.49877949552481693,
+        "sleep_sensitivity": 0.9486820428336079,
+        "sleep_specificity": 0.49877949552481693,
+        "sleep_wake_accuracy": 0.9073229112125065,
+        "per_class": {
+          "Wake": {
+            "precision": 0.4959546925566343,
+            "recall_sensitivity": 0.49877949552481693,
+            "specificity": 0.9486820428336079,
+            "f1": 0.49736308316430017,
+            "support": 1229
+          },
+          "Light": {
+            "precision": 0.7734593085677475,
+            "recall_sensitivity": 0.4891363389462249,
+            "specificity": 0.8243130724396336,
+            "f1": 0.5992845853090425,
+            "support": 7364
+          },
+          "Deep": {
+            "precision": 0.4358084663428175,
+            "recall_sensitivity": 0.6814975583288118,
+            "specificity": 0.8589276418532015,
+            "f1": 0.5316402116402116,
+            "support": 1843
+          },
+          "REM": {
+            "precision": 0.4865041358293426,
+            "recall_sensitivity": 0.762018411183089,
+            "specificity": 0.7739555385205059,
+            "f1": 0.59386209645277,
+            "support": 2933
+          }
+        },
+        "confusion_matrix": [
+          [
+            613,
+            230,
+            99,
+            287
+          ],
+          [
+            456,
+            3602,
+            1401,
+            1905
+          ],
+          [
+            14,
+            406,
+            1256,
+            167
+          ],
+          [
+            153,
+            419,
+            126,
+            2235
+          ]
+        ]
+      },
+      "viterbi": {
+        "n_epochs": 13369,
+        "accuracy": 0.5823921011294786,
+        "kappa": 0.3967505179245104,
+        "macro_f1": 0.5600025682032796,
+        "weighted_f1": 0.5842648535682812,
+        "wake_sensitivity": 0.46379170056956875,
+        "sleep_sensitivity": 0.9588138385502472,
+        "sleep_specificity": 0.46379170056956875,
+        "sleep_wake_accuracy": 0.9133069040317152,
+        "per_class": {
+          "Wake": {
+            "precision": 0.5327102803738317,
+            "recall_sensitivity": 0.46379170056956875,
+            "specificity": 0.9588138385502472,
+            "f1": 0.49586776859504134,
+            "support": 1229
+          },
+          "Light": {
+            "precision": 0.774957337883959,
+            "recall_sensitivity": 0.49334600760456276,
+            "specificity": 0.8243130724396336,
+            "f1": 0.602887487553933,
+            "support": 7364
+          },
+          "Deep": {
+            "precision": 0.4392684610075914,
+            "recall_sensitivity": 0.6907216494845361,
+            "specificity": 0.8590144022210654,
+            "f1": 0.5370175068550939,
+            "support": 1843
+          },
+          "REM": {
+            "precision": 0.49013367281986,
+            "recall_sensitivity": 0.7875894988066826,
+            "specificity": 0.7697393637408969,
+            "f1": 0.6042375098090504,
+            "support": 2933
+          }
+        },
+        "confusion_matrix": [
+          [
+            570,
+            272,
+            98,
+            289
+          ],
+          [
+            362,
+            3633,
+            1401,
+            1968
+          ],
+          [
+            9,
+            415,
+            1273,
+            146
+          ],
+          [
+            129,
+            368,
+            126,
+            2310
+          ]
+        ]
+      },
+      "viterbi_lambda": 0.5,
+      "fit_predict_seconds": 35.4
+    },
+    "context_only": {
+      "source": "diagnostic final model refit on all BIDSleep augmented rows (primary model unchanged)",
+      "n_features": 6,
+      "n_rows": 13369,
+      "n_subjects": 31,
+      "argmax": {
+        "n_epochs": 13369,
+        "accuracy": 0.39546712543944945,
+        "kappa": 0.1566557659512411,
+        "macro_f1": 0.3807908876532622,
+        "weighted_f1": 0.40414646589958353,
+        "wake_sensitivity": 0.3279088689991863,
+        "sleep_sensitivity": 0.9516474464579902,
+        "sleep_specificity": 0.3279088689991863,
+        "sleep_wake_accuracy": 0.8943077268307278,
+        "per_class": {
+          "Wake": {
+            "precision": 0.4070707070707071,
+            "recall_sensitivity": 0.3279088689991863,
+            "specificity": 0.9516474464579902,
+            "f1": 0.3632266786840919,
+            "support": 1229
+          },
+          "Light": {
+            "precision": 0.6212859230394544,
+            "recall_sensitivity": 0.3464149918522542,
+            "specificity": 0.7410491257285595,
+            "f1": 0.44481255448997387,
+            "support": 7364
+          },
+          "Deep": {
+            "precision": 0.26616862326574176,
+            "recall_sensitivity": 0.6766142159522518,
+            "specificity": 0.7017178552837064,
+            "f1": 0.382046568627451,
+            "support": 1843
+          },
+          "REM": {
+            "precision": 0.30267558528428096,
+            "recall_sensitivity": 0.3702693487896352,
+            "specificity": 0.7602529704867765,
+            "f1": 0.33307774881153196,
+            "support": 2933
+          }
+        },
+        "confusion_matrix": [
+          [
+            403,
+            216,
+            300,
+            310
+          ],
+          [
+            407,
+            2551,
+            2483,
+            1923
+          ],
+          [
+            96,
+            231,
+            1247,
+            269
+          ],
+          [
+            84,
+            1108,
+            655,
+            1086
+          ]
+        ]
+      },
+      "viterbi": {
+        "n_epochs": 13369,
+        "accuracy": 0.3999551200538559,
+        "kappa": 0.16439979929598073,
+        "macro_f1": 0.3837547016504316,
+        "weighted_f1": 0.40764180853831533,
+        "wake_sensitivity": 0.31651749389747763,
+        "sleep_sensitivity": 0.9541186161449753,
+        "sleep_specificity": 0.31651749389747763,
+        "sleep_wake_accuracy": 0.8955045253945695,
+        "per_class": {
+          "Wake": {
+            "precision": 0.41120507399577166,
+            "recall_sensitivity": 0.31651749389747763,
+            "specificity": 0.9541186161449753,
+            "f1": 0.35770114942528736,
+            "support": 1229
+          },
+          "Light": {
+            "precision": 0.6296387318751536,
+            "recall_sensitivity": 0.34790874524714827,
+            "specificity": 0.7490424646128226,
+            "f1": 0.4481763316714773,
+            "support": 7364
+          },
+          "Deep": {
+            "precision": 0.2720282626766417,
+            "recall_sensitivity": 0.7102550189907759,
+            "specificity": 0.696078431372549,
+            "f1": 0.39338842975206606,
+            "support": 1843
+          },
+          "REM": {
+            "precision": 0.30688876341050253,
+            "recall_sensitivity": 0.3706102966246164,
+            "specificity": 0.7647566117286316,
+            "f1": 0.33575289575289574,
+            "support": 2933
+          }
+        },
+        "confusion_matrix": [
+          [
+            389,
+            203,
+            309,
+            328
+          ],
+          [
+            387,
+            2562,
+            2519,
+            1896
+          ],
+          [
+            92,
+            211,
+            1309,
+            231
+          ],
+          [
+            78,
+            1093,
+            675,
+            1087
+          ]
+        ]
+      },
+      "viterbi_lambda": 0.5,
+      "fit_predict_seconds": 9.6
+    }
+  },
+  "paired_deltas": {
+    "walch_viterbi_minus_argmax_all": {
+      "n_subjects": 31,
+      "n_bootstrap": 1000,
+      "accuracy": {
+        "delta_point": 0.004861994165606953,
+        "lo": -0.002473283479052635,
+        "hi": 0.011388471332870586
+      },
+      "kappa": {
+        "delta_point": 0.005489123517685823,
+        "lo": -0.003916312278974517,
+        "hi": 0.014096996596833252
+      },
+      "macro_f1": {
+        "delta_point": 0.0014863209898259289,
+        "lo": -0.0051325765178559775,
+        "hi": 0.007665535444302948
+      },
+      "wake_sensitivity": {
+        "delta_point": -0.02441008950366158,
+        "lo": -0.04214075183445148,
+        "hi": -0.008676670396419464
+      },
+      "sleep_wake_accuracy": {
+        "delta_point": 0.0009723988331213906,
+        "lo": -0.001975560368232387,
+        "hi": 0.0037428458607953025
+      }
+    },
+    "walch_viterbi_minus_argmax_motion_context": {
+      "n_subjects": 31,
+      "n_bootstrap": 1000,
+      "accuracy": {
+        "delta_point": 0.005011593986087193,
+        "lo": -0.0028396228620417353,
+        "hi": 0.014750034156300565
+      },
+      "kappa": {
+        "delta_point": -0.0024590056094751234,
+        "lo": -0.015193560679855014,
+        "hi": 0.010948378354504091
+      },
+      "macro_f1": {
+        "delta_point": -0.0064921657986615755,
+        "lo": -0.016525156600733698,
+        "hi": 0.004095885807866375
+      },
+      "wake_sensitivity": {
+        "delta_point": -0.024410089503661525,
+        "lo": -0.039372662978190656,
+        "hi": -0.009199665365309594
+      },
+      "sleep_wake_accuracy": {
+        "delta_point": 0.00014959982048012854,
+        "lo": -0.002246190214627361,
+        "hi": 0.003033995813615949
+      }
+    },
+    "walch_hr_plus_motion_minus_motion_only_viterbi": {
+      "n_subjects": 31,
+      "n_bootstrap": 1000,
+      "accuracy": {
+        "delta_point": 0.15117061859525766,
+        "lo": 0.11832042604671661,
+        "hi": 0.18501199576928953
+      },
+      "kappa": {
+        "delta_point": 0.2317563562389489,
+        "lo": 0.18363687944908835,
+        "hi": 0.2778085497121706
+      },
+      "macro_f1": {
+        "delta_point": 0.15772081921149506,
+        "lo": 0.13210305439624084,
+        "hi": 0.18261071533623033
+      },
+      "wake_sensitivity": {
+        "delta_point": -0.05207485760781122,
+        "lo": -0.11732510162524115,
+        "hi": 0.007657139095597736
+      },
+      "sleep_wake_accuracy": {
+        "delta_point": 0.008227990126411844,
+        "lo": -0.0011727527122775499,
+        "hi": 0.019117391633413132
+      }
+    },
+    "walch_hr_plus_motion_minus_motion_only_argmax": {
+      "n_subjects": 31,
+      "n_bootstrap": 1000,
+      "accuracy": {
+        "delta_point": 0.1513202184157379,
+        "lo": 0.11959946414474266,
+        "hi": 0.18469688101400908
+      },
+      "kappa": {
+        "delta_point": 0.22380822711178797,
+        "lo": 0.17789960316184492,
+        "hi": 0.2688480308913082
+      },
+      "macro_f1": {
+        "delta_point": 0.14974233242300755,
+        "lo": 0.12527068554835175,
+        "hi": 0.1759056275109579
+      },
+      "wake_sensitivity": {
+        "delta_point": -0.052074857607811165,
+        "lo": -0.12410121012101213,
+        "hi": 0.011319928487744487
+      },
+      "sleep_wake_accuracy": {
+        "delta_point": 0.007405191113770582,
+        "lo": -0.0005137580748138997,
+        "hi": 0.01677938324540932
+      }
+    },
+    "bidsleep_viterbi_minus_argmax_all": {
+      "n_subjects": 47,
+      "n_bootstrap": 1000,
+      "accuracy": {
+        "delta_point": 0.010982793005890334,
+        "lo": 0.007926474252996623,
+        "hi": 0.01458597154015642
+      },
+      "kappa": {
+        "delta_point": 0.012078598000272334,
+        "lo": 0.008096912246144002,
+        "hi": 0.01662012481678281
+      },
+      "macro_f1": {
+        "delta_point": 0.011053578658103969,
+        "lo": 0.008216886668042114,
+        "hi": 0.014486219578769183
+      },
+      "wake_sensitivity": {
+        "delta_point": -0.016973363582892143,
+        "lo": -0.024230906863688874,
+        "hi": -0.010622371769464352
+      },
+      "sleep_wake_accuracy": {
+        "delta_point": 0.007986642549046907,
+        "lo": 0.006289942990635356,
+        "hi": 0.010124021965037104
+      }
+    },
+    "bidsleep_viterbi_minus_argmax_motion_context": {
+      "n_subjects": 47,
+      "n_bootstrap": 1000,
+      "accuracy": {
+        "delta_point": 0.008023746579472135,
+        "lo": 0.004733589602150027,
+        "hi": 0.011470562589354097
+      },
+      "kappa": {
+        "delta_point": 0.00771408099770976,
+        "lo": 0.002974900940471105,
+        "hi": 0.012299867572994923
+      },
+      "macro_f1": {
+        "delta_point": 0.00853556361867902,
+        "lo": 0.0052448306440079,
+        "hi": 0.011903143284514573
+      },
+      "wake_sensitivity": {
+        "delta_point": -0.020586505335686067,
+        "lo": -0.02788384122631927,
+        "hi": -0.013178443336616816
+      },
+      "sleep_wake_accuracy": {
+        "delta_point": 0.008144334678354404,
+        "lo": 0.00658672699482662,
+        "hi": 0.009921116762106337
+      }
+    },
+    "bidsleep_hr_plus_motion_minus_motion_only_viterbi": {
+      "n_subjects": 47,
+      "n_bootstrap": 1000,
+      "accuracy": {
+        "delta_point": 0.09431844534112521,
+        "lo": 0.07406068503116416,
+        "hi": 0.11192296086557946
+      },
+      "kappa": {
+        "delta_point": 0.12497023348941633,
+        "lo": 0.0984213456170791,
+        "hi": 0.14849055127643385
+      },
+      "macro_f1": {
+        "delta_point": 0.08332589778412447,
+        "lo": 0.06635009858331578,
+        "hi": 0.09863612568814416
+      },
+      "wake_sensitivity": {
+        "delta_point": 0.017393496344844994,
+        "lo": -0.002770754319426849,
+        "hi": 0.03616281452029016
+      },
+      "sleep_wake_accuracy": {
+        "delta_point": 0.0056490886322526634,
+        "lo": -0.0006391304135413084,
+        "hi": 0.012418267162845902
+      }
+    },
+    "bidsleep_hr_plus_motion_minus_motion_only_argmax": {
+      "n_subjects": 47,
+      "n_bootstrap": 1000,
+      "accuracy": {
+        "delta_point": 0.09135939891470701,
+        "lo": 0.07275794928332706,
+        "hi": 0.1075503025520701
+      },
+      "kappa": {
+        "delta_point": 0.12060571648685375,
+        "lo": 0.09473089220004749,
+        "hi": 0.14296148603502068
+      },
+      "macro_f1": {
+        "delta_point": 0.08080788274469952,
+        "lo": 0.06512630379841682,
+        "hi": 0.09463788400312094
+      },
+      "wake_sensitivity": {
+        "delta_point": 0.01378035459205107,
+        "lo": -0.002391156508259093,
+        "hi": 0.029348371570156333
+      },
+      "sleep_wake_accuracy": {
+        "delta_point": 0.00580678076156016,
+        "lo": -7.99864070862047e-05,
+        "hi": 0.012295500478794014
+      }
+    }
+  }
+}

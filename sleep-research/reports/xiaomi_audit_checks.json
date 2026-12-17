@@ -1,0 +1,1510 @@
+{
+  "generated_at": "2026-12-17 18:03:07",
+  "rr_audit_summary": {
+    "synthetic": {
+      "bidsleep": {
+        "n_nights": 253,
+        "packet_validity_summary": {
+          "nights_with_parity_bad": 0,
+          "nights_with_bad_low2": 0,
+          "nights_with_bad_range": 0,
+          "nights_with_empty_packet": 0,
+          "max_spacing_error_ms": 0,
+          "first_ts_offset_ms_min": 0,
+          "first_ts_offset_ms_max": 0,
+          "rr_total_minus_window_ms_min": 0,
+          "rr_total_minus_window_ms_max": 1040
+        },
+        "same_rr_packets_across_motion_schemes_sample": true,
+        "nights_with_hr_source_n0": 0,
+        "aggregate_intervals": {
+          "n": {
+            "mean": 28451.834,
+            "std": 5765.619,
+            "min": 19095.0,
+            "median": 27219.0,
+            "max": 48004.0
+          },
+          "rr_mean_ms": {
+            "mean": 919.357,
+            "std": 88.709,
+            "min": 683.65,
+            "median": 923.34,
+            "max": 1149.19
+          },
+          "rr_median_ms": {
+            "mean": 926.798,
+            "std": 93.409,
+            "min": 680.0,
+            "median": 920.0,
+            "max": 1160.0
+          },
+          "rr_std_ms": {
+            "mean": 77.04,
+            "std": 22.855,
+            "min": 36.01,
+            "median": 72.82,
+            "max": 191.92
+          },
+          "rr_min_ms": {
+            "mean": 587.194,
+            "std": 64.167,
+            "min": 400.0,
+            "median": 600.0,
+            "max": 760.0
+          },
+          "rr_max_ms": {
+            "mean": 1112.569,
+            "std": 113.089,
+            "min": 840.0,
+            "median": 1120.0,
+            "max": 1400.0
+          },
+          "rr_p01_ms": {
+            "mean": 683.741,
+            "std": 71.961,
+            "min": 400.0,
+            "median": 680.0,
+            "max": 840.0
+          },
+          "rr_p05_ms": {
+            "mean": 783.779,
+            "std": 78.98,
+            "min": 400.0,
+            "median": 800.0,
+            "max": 1000.0
+          },
+          "rr_p25_ms": {
+            "mean": 878.261,
+            "std": 89.99,
+            "min": 640.0,
+            "median": 880.0,
+            "max": 1120.0
+          },
+          "rr_p75_ms": {
+            "mean": 971.542,
+            "std": 97.654,
+            "min": 720.0,
+            "median": 1000.0,
+            "max": 1240.0
+          },
+          "rr_p95_ms": {
+            "mean": 1025.138,
+            "std": 103.353,
+            "min": 760.0,
+            "median": 1040.0,
+            "max": 1320.0
+          },
+          "rr_p99_ms": {
+            "mean": 1054.704,
+            "std": 105.765,
+            "min": 760.0,
+            "median": 1040.0,
+            "max": 1360.0
+          },
+          "rmssd_ms": {
+            "mean": 10.184,
+            "std": 3.703,
+            "min": 5.87,
+            "median": 9.77,
+            "max": 63.73
+          },
+          "sdnn_ms": {
+            "mean": 77.04,
+            "std": 22.855,
+            "min": 36.01,
+            "median": 72.82,
+            "max": 191.92
+          },
+          "pnn50_frac": {
+            "mean": 0.001,
+            "std": 0.015,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.233
+          },
+          "frac_identical_consecutive": {
+            "mean": 0.934,
+            "std": 0.039,
+            "min": 0.405,
+            "median": 0.94,
+            "max": 0.978
+          },
+          "unique_intervals": {
+            "mean": 14.126,
+            "std": 2.679,
+            "min": 8.0,
+            "median": 14.0,
+            "max": 23.0
+          },
+          "hr_mean_bpm": {
+            "mean": 66.442,
+            "std": 6.509,
+            "min": 52.7,
+            "median": 65.73,
+            "max": 88.19
+          },
+          "hr_std_bpm": {
+            "mean": 6.23,
+            "std": 2.173,
+            "min": 3.36,
+            "median": 5.82,
+            "max": 25.63
+          },
+          "hr_min_bpm": {
+            "mean": 54.491,
+            "std": 5.589,
+            "min": 42.86,
+            "median": 53.57,
+            "max": 71.43
+          },
+          "hr_max_bpm": {
+            "mean": 103.457,
+            "std": 11.839,
+            "min": 78.95,
+            "median": 100.0,
+            "max": 150.0
+          },
+          "hr_p05_bpm": {
+            "mean": 59.138,
+            "std": 6.108,
+            "min": 45.45,
+            "median": 57.69,
+            "max": 78.95
+          },
+          "hr_p95_bpm": {
+            "mean": 77.43,
+            "std": 8.993,
+            "min": 60.0,
+            "median": 75.0,
+            "max": 150.0
+          },
+          "frac_below_40bpm": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0
+          },
+          "frac_above_120bpm": {
+            "mean": 0.001,
+            "std": 0.006,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.091
+          }
+        },
+        "source_hr_missingness": {
+          "extrapolated_before_frac": {
+            "median": 0.0002,
+            "max": 0.2684,
+            "n_gt5pct": 4,
+            "n_gt10pct": 3,
+            "n_gt20pct": 1
+          },
+          "extrapolated_after_frac": {
+            "median": 0.0003,
+            "max": 0.4067,
+            "n_gt5pct": 31,
+            "n_gt10pct": 25,
+            "n_gt20pct": 3
+          },
+          "gap_gt60s_frac": {
+            "median": 0.0,
+            "max": 0.1107,
+            "n_gt5pct": 4,
+            "n_gt10pct": 1,
+            "n_gt20pct": 0
+          },
+          "gap_gt300s_frac": {
+            "median": 0.0,
+            "max": 0.064,
+            "n_gt5pct": 2,
+            "n_gt10pct": 0,
+            "n_gt20pct": 0
+          }
+        }
+      },
+      "walch": {
+        "n_nights": 31,
+        "packet_validity_summary": {
+          "nights_with_parity_bad": 0,
+          "nights_with_bad_low2": 0,
+          "nights_with_bad_range": 0,
+          "nights_with_empty_packet": 0,
+          "max_spacing_error_ms": 0,
+          "first_ts_offset_ms_min": 0,
+          "first_ts_offset_ms_max": 0,
+          "rr_total_minus_window_ms_min": 80,
+          "rr_total_minus_window_ms_max": 960
+        },
+        "same_rr_packets_across_motion_schemes_sample": true,
+        "nights_with_hr_source_n0": 0,
+        "aggregate_intervals": {
+          "n": {
+            "mean": 28343.258,
+            "std": 5770.896,
+            "min": 15437.0,
+            "median": 28732.0,
+            "max": 37831.0
+          },
+          "rr_mean_ms": {
+            "mean": 932.028,
+            "std": 124.242,
+            "min": 674.02,
+            "median": 921.2,
+            "max": 1210.28
+          },
+          "rr_median_ms": {
+            "mean": 941.935,
+            "std": 137.005,
+            "min": 680.0,
+            "median": 920.0,
+            "max": 1240.0
+          },
+          "rr_std_ms": {
+            "mean": 80.569,
+            "std": 36.624,
+            "min": 40.0,
+            "median": 71.64,
+            "max": 225.78
+          },
+          "rr_min_ms": {
+            "mean": 587.097,
+            "std": 65.362,
+            "min": 480.0,
+            "median": 600.0,
+            "max": 720.0
+          },
+          "rr_max_ms": {
+            "mean": 1144.516,
+            "std": 153.641,
+            "min": 840.0,
+            "median": 1120.0,
+            "max": 1480.0
+          },
+          "rr_p01_ms": {
+            "mean": 682.581,
+            "std": 75.987,
+            "min": 520.0,
+            "median": 680.0,
+            "max": 840.0
+          },
+          "rr_p05_ms": {
+            "mean": 793.484,
+            "std": 95.331,
+            "min": 600.0,
+            "median": 800.0,
+            "max": 1040.0
+          },
+          "rr_p25_ms": {
+            "mean": 889.032,
+            "std": 123.481,
+            "min": 640.0,
+            "median": 880.0,
+            "max": 1200.0
+          },
+          "rr_p75_ms": {
+            "mean": 987.097,
+            "std": 144.539,
+            "min": 680.0,
+            "median": 960.0,
+            "max": 1280.0
+          },
+          "rr_p95_ms": {
+            "mean": 1042.581,
+            "std": 149.299,
+            "min": 760.0,
+            "median": 1000.0,
+            "max": 1320.0
+          },
+          "rr_p99_ms": {
+            "mean": 1074.839,
+            "std": 145.022,
+            "min": 800.0,
+            "median": 1040.0,
+            "max": 1360.0
+          },
+          "rmssd_ms": {
+            "mean": 10.067,
+            "std": 2.102,
+            "min": 3.28,
+            "median": 10.14,
+            "max": 13.91
+          },
+          "sdnn_ms": {
+            "mean": 80.569,
+            "std": 36.624,
+            "min": 40.0,
+            "median": 71.64,
+            "max": 225.78
+          },
+          "pnn50_frac": {
+            "mean": 0.0,
+            "std": 0.001,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.005
+          },
+          "frac_identical_consecutive": {
+            "mean": 0.936,
+            "std": 0.022,
+            "min": 0.892,
+            "median": 0.936,
+            "max": 0.993
+          },
+          "unique_intervals": {
+            "mean": 14.935,
+            "std": 3.671,
+            "min": 9.0,
+            "median": 15.0,
+            "max": 26.0
+          },
+          "hr_mean_bpm": {
+            "mean": 66.141,
+            "std": 8.848,
+            "min": 49.93,
+            "median": 65.61,
+            "max": 89.47
+          },
+          "hr_std_bpm": {
+            "mean": 6.224,
+            "std": 2.283,
+            "min": 3.36,
+            "median": 5.79,
+            "max": 16.15
+          },
+          "hr_min_bpm": {
+            "mean": 53.389,
+            "std": 7.288,
+            "min": 40.54,
+            "median": 53.57,
+            "max": 71.43
+          },
+          "hr_max_bpm": {
+            "mean": 103.496,
+            "std": 11.738,
+            "min": 83.33,
+            "median": 100.0,
+            "max": 125.0
+          },
+          "hr_p05_bpm": {
+            "mean": 58.761,
+            "std": 8.579,
+            "min": 45.45,
+            "median": 60.0,
+            "max": 78.95
+          },
+          "hr_p95_bpm": {
+            "mean": 76.743,
+            "std": 9.499,
+            "min": 57.69,
+            "median": 75.0,
+            "max": 100.0
+          },
+          "frac_below_40bpm": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0
+          },
+          "frac_above_120bpm": {
+            "mean": 0.0,
+            "std": 0.002,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.009
+          }
+        },
+        "source_hr_missingness": {
+          "extrapolated_before_frac": {
+            "median": 0.0001,
+            "max": 0.0005,
+            "n_gt5pct": 0,
+            "n_gt10pct": 0,
+            "n_gt20pct": 0
+          },
+          "extrapolated_after_frac": {
+            "median": 0.0001,
+            "max": 0.0159,
+            "n_gt5pct": 0,
+            "n_gt10pct": 0,
+            "n_gt20pct": 0
+          },
+          "gap_gt60s_frac": {
+            "median": 0.0,
+            "max": 0.8472,
+            "n_gt5pct": 2,
+            "n_gt10pct": 1,
+            "n_gt20pct": 1
+          },
+          "gap_gt300s_frac": {
+            "median": 0.0,
+            "max": 0.4671,
+            "n_gt5pct": 2,
+            "n_gt10pct": 1,
+            "n_gt20pct": 1
+          }
+        }
+      }
+    },
+    "real_vs_synthetic_dec15": {
+      "real_redmi_dec15": {
+        "intervals": {
+          "n": 23750,
+          "rr_mean_ms": 909.3,
+          "rr_median_ms": 920.0,
+          "rr_std_ms": 138.81,
+          "rr_min_ms": 400.0,
+          "rr_max_ms": 2520.0,
+          "rr_p05_ms": 720.0,
+          "rr_p95_ms": 1080.0,
+          "rmssd_ms": 167.07,
+          "sdnn_ms": 138.81,
+          "pnn50_frac": 0.43572,
+          "frac_identical_consecutive": 0.2105,
+          "unique_intervals": 52,
+          "hr_mean_bpm": 67.34,
+          "hr_std_bpm": 9.78,
+          "hr_min_bpm": 23.81,
+          "hr_max_bpm": 150.0
+        },
+        "packets": 36,
+        "first_ts_minus_bed_ms": 1016520,
+        "last_ts_minus_bed_ms": 22013280,
+        "bad_low2_bits": 0,
+        "parity_bad": 0
+      },
+      "synthetic_dec15": {
+        "intervals": {
+          "n": 22494,
+          "rr_mean_ms": 917.6,
+          "rr_median_ms": 920.0,
+          "rr_std_ms": 56.5,
+          "rr_min_ms": 720.0,
+          "rr_max_ms": 1120.0,
+          "rr_p05_ms": 800.0,
+          "rr_p95_ms": 1000.0,
+          "rmssd_ms": 5.27,
+          "sdnn_ms": 56.5,
+          "pnn50_frac": 0.0,
+          "frac_identical_consecutive": 0.9826,
+          "unique_intervals": 11,
+          "hr_mean_bpm": 65.65,
+          "hr_std_bpm": 4.26,
+          "hr_min_bpm": 53.57,
+          "hr_max_bpm": 83.33
+        },
+        "packets": 35,
+        "first_ts_minus_bed_ms": 0,
+        "last_ts_minus_bed_ms": 20415560,
+        "source_hr": {
+          "n": 327,
+          "mean": 65.36,
+          "min": 54.0,
+          "max": 84.0,
+          "std": 4.62,
+          "dt_median_sec": 60.0,
+          "dt_max_sec": 60.0,
+          "extrapolated_before_frac": 0.0494,
+          "extrapolated_after_frac": 0.0029,
+          "gap_gt60s_frac": 0.0,
+          "gap_gt300s_frac": 0.0
+        }
+      }
+    },
+    "worst_hr_gaps": {
+      "bidsleep": [
+        {
+          "file": "Bidslab34_1.bin",
+          "before_frac": 0.0,
+          "after_frac": 0.4067,
+          "gap_gt60_frac": 0.0,
+          "gap_gt300_frac": 0.0,
+          "max_gap_sec": 25.0
+        },
+        {
+          "file": "Bidslab01_3.bin",
+          "before_frac": 0.0003,
+          "after_frac": 0.336,
+          "gap_gt60_frac": 0.0,
+          "gap_gt300_frac": 0.0,
+          "max_gap_sec": 19.0
+        },
+        {
+          "file": "Bidslab14_4.bin",
+          "before_frac": 0.2684,
+          "after_frac": 0.0001,
+          "gap_gt60_frac": 0.0,
+          "gap_gt300_frac": 0.0,
+          "max_gap_sec": 39.3
+        },
+        {
+          "file": "Bidslab44_6.bin",
+          "before_frac": 0.0032,
+          "after_frac": 0.2062,
+          "gap_gt60_frac": 0.0,
+          "gap_gt300_frac": 0.0,
+          "max_gap_sec": 18.9
+        },
+        {
+          "file": "Bidslab18_6.bin",
+          "before_frac": 0.0016,
+          "after_frac": 0.1633,
+          "gap_gt60_frac": 0.0,
+          "gap_gt300_frac": 0.0,
+          "max_gap_sec": 44.0
+        },
+        {
+          "file": "Bidslab43_2.bin",
+          "before_frac": 0.0006,
+          "after_frac": 0.1577,
+          "gap_gt60_frac": 0.0,
+          "gap_gt300_frac": 0.0,
+          "max_gap_sec": 36.0
+        }
+      ],
+      "walch": [
+        {
+          "file": "7749105.bin",
+          "before_frac": 0.0002,
+          "after_frac": 0.0159,
+          "gap_gt60_frac": 0.8472,
+          "gap_gt300_frac": 0.4671,
+          "max_gap_sec": 476.4
+        },
+        {
+          "file": "1066528.bin",
+          "before_frac": 0.0002,
+          "after_frac": 0.0027,
+          "gap_gt60_frac": 0.0868,
+          "gap_gt300_frac": 0.0672,
+          "max_gap_sec": 858.5
+        },
+        {
+          "file": "46343.bin",
+          "before_frac": 0.0005,
+          "after_frac": 0.0003,
+          "gap_gt60_frac": 0.0,
+          "gap_gt300_frac": 0.0,
+          "max_gap_sec": 14.0
+        },
+        {
+          "file": "5132496.bin",
+          "before_frac": 0.0005,
+          "after_frac": 0.0,
+          "gap_gt60_frac": 0.0,
+          "gap_gt300_frac": 0.0,
+          "max_gap_sec": 9.0
+        },
+        {
+          "file": "759667.bin",
+          "before_frac": 0.0005,
+          "after_frac": 0.0005,
+          "gap_gt60_frac": 0.0,
+          "gap_gt300_frac": 0.0,
+          "max_gap_sec": 9.0
+        },
+        {
+          "file": "4018081.bin",
+          "before_frac": 0.0001,
+          "after_frac": 0.0004,
+          "gap_gt60_frac": 0.0,
+          "gap_gt300_frac": 0.0,
+          "max_gap_sec": 9.0
+        }
+      ]
+    },
+    "real_redmi": {
+      "redmi_dec14_night.bin": {
+        "file": "redmi_dec14_night.bin",
+        "bed_sec": 1797196080,
+        "wake_sec": 1797222540,
+        "window_min": 441,
+        "type1_packets": 46,
+        "type1_first_ts_minus_bed_ms": 327940,
+        "type1_last_ts_minus_bed_ms": 27871020,
+        "type1_ts_diff_ms_min": 490410,
+        "type1_ts_diff_ms_median": 600040.0,
+        "type1_ts_diff_ms_max": 1095020,
+        "parity_bad_packets": 0,
+        "bad_low2_bits": 0,
+        "bad_range": 3,
+        "intervals": {
+          "n": 30055,
+          "rr_mean_ms": 913.25,
+          "rr_median_ms": 920.0,
+          "rr_std_ms": 169.24,
+          "rr_min_ms": 40.0,
+          "rr_max_ms": 2520.0,
+          "rr_p05_ms": 720.0,
+          "rr_p95_ms": 1120.0,
+          "rmssd_ms": 221.45,
+          "sdnn_ms": 169.24,
+          "pnn50_frac": 0.57323,
+          "frac_identical_consecutive": 0.1608,
+          "unique_intervals": 55,
+          "hr_mean_bpm": 67.66,
+          "hr_std_bpm": 16.35,
+          "hr_min_bpm": 23.81,
+          "hr_max_bpm": 1500.0
+        }
+      },
+      "redmi_dec15_night.bin": {
+        "file": "redmi_dec15_night.bin",
+        "bed_sec": 1797284520,
+        "wake_sec": 1797305160,
+        "window_min": 344,
+        "type1_packets": 36,
+        "type1_first_ts_minus_bed_ms": 1016520,
+        "type1_last_ts_minus_bed_ms": 22013280,
+        "type1_ts_diff_ms_min": 596640,
+        "type1_ts_diff_ms_median": 599880.0,
+        "type1_ts_diff_ms_max": 600760,
+        "parity_bad_packets": 0,
+        "bad_low2_bits": 0,
+        "bad_range": 0,
+        "intervals": {
+          "n": 23750,
+          "rr_mean_ms": 909.3,
+          "rr_median_ms": 920.0,
+          "rr_std_ms": 138.81,
+          "rr_min_ms": 400.0,
+          "rr_max_ms": 2520.0,
+          "rr_p05_ms": 720.0,
+          "rr_p95_ms": 1080.0,
+          "rmssd_ms": 167.07,
+          "sdnn_ms": 138.81,
+          "pnn50_frac": 0.43572,
+          "frac_identical_consecutive": 0.2105,
+          "unique_intervals": 52,
+          "hr_mean_bpm": 67.34,
+          "hr_std_bpm": 9.78,
+          "hr_min_bpm": 23.81,
+          "hr_max_bpm": 150.0
+        }
+      },
+      "redmi_dec17_night_snapshot.bin": {
+        "file": "redmi_dec17_night_snapshot.bin",
+        "bed_sec": 1797455400,
+        "wake_sec": 1797471180,
+        "window_min": 263,
+        "type1_packets": 27,
+        "type1_first_ts_minus_bed_ms": 856880,
+        "type1_last_ts_minus_bed_ms": 16454000,
+        "type1_ts_diff_ms_min": 597120,
+        "type1_ts_diff_ms_median": 599980.0,
+        "type1_ts_diff_ms_max": 601160,
+        "parity_bad_packets": 0,
+        "bad_low2_bits": 0,
+        "bad_range": 2,
+        "intervals": {
+          "n": 16875,
+          "rr_mean_ms": 959.48,
+          "rr_median_ms": 960.0,
+          "rr_std_ms": 196.66,
+          "rr_min_ms": 200.0,
+          "rr_max_ms": 2520.0,
+          "rr_p05_ms": 680.0,
+          "rr_p95_ms": 1252.0,
+          "rmssd_ms": 266.23,
+          "sdnn_ms": 196.66,
+          "pnn50_frac": 0.60993,
+          "frac_identical_consecutive": 0.1399,
+          "unique_intervals": 55,
+          "hr_mean_bpm": 64.94,
+          "hr_std_bpm": 13.27,
+          "hr_min_bpm": 23.81,
+          "hr_max_bpm": 300.0
+        }
+      },
+      "redmi_dec17_nap.bin": {
+        "file": "redmi_dec17_nap.bin",
+        "bed_sec": 1797482040,
+        "wake_sec": 1797483720,
+        "window_min": 28,
+        "type1_packets": 1,
+        "type1_first_ts_minus_bed_ms": 961560,
+        "type1_last_ts_minus_bed_ms": 961560,
+        "type1_ts_diff_ms_min": 0,
+        "type1_ts_diff_ms_median": 0.0,
+        "type1_ts_diff_ms_max": 0,
+        "parity_bad_packets": 0,
+        "bad_low2_bits": 0,
+        "bad_range": 0,
+        "intervals": {
+          "n": 637,
+          "rr_mean_ms": 938.96,
+          "rr_median_ms": 920.0,
+          "rr_std_ms": 101.94,
+          "rr_min_ms": 720.0,
+          "rr_max_ms": 2080.0,
+          "rr_p05_ms": 800.0,
+          "rr_p95_ms": 1120.0,
+          "rmssd_ms": 101.91,
+          "sdnn_ms": 101.94,
+          "pnn50_frac": 0.44025,
+          "frac_identical_consecutive": 0.2186,
+          "unique_intervals": 17,
+          "hr_mean_bpm": 64.55,
+          "hr_std_bpm": 6.22,
+          "hr_min_bpm": 28.85,
+          "hr_max_bpm": 83.33
+        }
+      },
+      "tablet_1797483720_22_t0_s8_d0_v2.bin": {
+        "file": "tablet_1797483720_22_t0_s8_d0_v2.bin",
+        "bed_sec": 1797482040,
+        "wake_sec": 1797483720,
+        "window_min": 28,
+        "type1_packets": 5,
+        "type1_first_ts_minus_bed_ms": 961560,
+        "type1_last_ts_minus_bed_ms": 3358480,
+        "type1_ts_diff_ms_min": 596600,
+        "type1_ts_diff_ms_median": 600040.0,
+        "type1_ts_diff_ms_max": 600240,
+        "parity_bad_packets": 0,
+        "bad_low2_bits": 0,
+        "bad_range": 0,
+        "intervals": {
+          "n": 3210,
+          "rr_mean_ms": 933.76,
+          "rr_median_ms": 880.0,
+          "rr_std_ms": 248.84,
+          "rr_min_ms": 400.0,
+          "rr_max_ms": 2480.0,
+          "rr_p05_ms": 640.0,
+          "rr_p95_ms": 1520.0,
+          "rmssd_ms": 317.58,
+          "sdnn_ms": 248.84,
+          "pnn50_frac": 0.59084,
+          "frac_identical_consecutive": 0.1546,
+          "unique_intervals": 51,
+          "hr_mean_bpm": 67.85,
+          "hr_std_bpm": 14.95,
+          "hr_min_bpm": 24.19,
+          "hr_max_bpm": 150.0
+        }
+      }
+    }
+  },
+  "session_validation": {
+    "datasets": {
+      "bidsleep": {
+        "redmi_quantile": {
+          "files_meta": 253,
+          "files_present": 252,
+          "checked": 252,
+          "missing_files": [
+            "Bidslab43_3.bin"
+          ],
+          "errors": [],
+          "boundary_bad": 0,
+          "continuity_bad": 0,
+          "state_or_time_bad": 0,
+          "empty_stage_reports": 0,
+          "summary_state_mapping_errors": 0,
+          "summary_state_mapping_max_abs_min": 4.0,
+          "majority_epoch_coverage_bad_nights": 0,
+          "total_epochs_covered_by_stages": 108537,
+          "total_epochs_window": 108537,
+          "independent_vs_existing_epoch_eval_mismatches": 0,
+          "nights_with_any_state5_wake": 0,
+          "total_state5_wake_min": 0.0
+        },
+        "fixed_enmo": {
+          "files_meta": 253,
+          "files_present": 252,
+          "checked": 252,
+          "missing_files": [
+            "Bidslab43_3.bin"
+          ],
+          "errors": [],
+          "boundary_bad": 0,
+          "continuity_bad": 0,
+          "state_or_time_bad": 0,
+          "empty_stage_reports": 0,
+          "summary_state_mapping_errors": 0,
+          "summary_state_mapping_max_abs_min": 4.0,
+          "majority_epoch_coverage_bad_nights": 0,
+          "total_epochs_covered_by_stages": 108537,
+          "total_epochs_window": 108537,
+          "independent_vs_existing_epoch_eval_mismatches": 0,
+          "nights_with_any_state5_wake": 0,
+          "total_state5_wake_min": 0.0
+        }
+      },
+      "walch": {
+        "redmi_quantile": {
+          "files_meta": 31,
+          "files_present": 31,
+          "checked": 31,
+          "missing_files": [],
+          "errors": [],
+          "boundary_bad": 0,
+          "continuity_bad": 0,
+          "state_or_time_bad": 0,
+          "empty_stage_reports": 0,
+          "summary_state_mapping_errors": 0,
+          "summary_state_mapping_max_abs_min": 3.0,
+          "majority_epoch_coverage_bad_nights": 0,
+          "total_epochs_covered_by_stages": 13597,
+          "total_epochs_window": 13597,
+          "independent_vs_existing_epoch_eval_mismatches": 0,
+          "nights_with_any_state5_wake": 0,
+          "total_state5_wake_min": 0.0
+        },
+        "fixed_enmo": {
+          "files_meta": 31,
+          "files_present": 31,
+          "checked": 31,
+          "missing_files": [],
+          "errors": [],
+          "boundary_bad": 0,
+          "continuity_bad": 0,
+          "state_or_time_bad": 0,
+          "empty_stage_reports": 0,
+          "summary_state_mapping_errors": 0,
+          "summary_state_mapping_max_abs_min": 3.0,
+          "majority_epoch_coverage_bad_nights": 0,
+          "total_epochs_covered_by_stages": 13597,
+          "total_epochs_window": 13597,
+          "independent_vs_existing_epoch_eval_mismatches": 0,
+          "nights_with_any_state5_wake": 0,
+          "total_state5_wake_min": 0.0
+        }
+      }
+    },
+    "logs_bit_error_check": "no \"Check bit error\" lines in benchmark or audit device logs (verified via adb grep on device)",
+    "input_marker_validation": {
+      "files_checked": 568,
+      "bad_type2_or_type3_markers": 0,
+      "missing_type101": 0,
+      "bad_type1_ts_units": 0,
+      "bad_type0_ts_units": 0,
+      "all_single_clip": true,
+      "notes": "Each benchmark payload constructed as one sleep clip (one type2 at bed, one type3 at wake); wake gap mechanism absent by construction."
+    },
+    "global": {
+      "summary_state_mapping_errors": 0,
+      "summary_state_mapping_max_abs_min": 4.0,
+      "summary_state_mapping_note": "Native summary duration fields vs exact state-segment totals differ only by rounding (max 4 min across multi-stage nights); all state/segment boundaries and total window coverage exact.",
+      "independent_vs_existing_epoch_eval_mismatches": 0,
+      "independent_vs_existing_epoch_eval_comparisons": 566
+    }
+  },
+  "wake_investigation": {
+    "public_benchmark_zero_wake": {
+      "bidsleep_redmi_quantile": {
+        "nights_with_any_state5_wake": 0,
+        "total_state5_wake_min": 0.0,
+        "checked_nights": 252
+      },
+      "bidsleep_fixed_enmo": {
+        "nights_with_any_state5_wake": 0,
+        "total_state5_wake_min": 0.0,
+        "checked_nights": 252
+      },
+      "walch_redmi_quantile": {
+        "nights_with_any_state5_wake": 0,
+        "total_state5_wake_min": 0.0,
+        "checked_nights": 31
+      },
+      "walch_fixed_enmo": {
+        "nights_with_any_state5_wake": 0,
+        "total_state5_wake_min": 0.0,
+        "checked_nights": 31
+      }
+    },
+    "variants": {
+      "w_base.bin": {
+        "file": "w_base.bin",
+        "error": null,
+        "errorCode": 6,
+        "sleepDuration": 476,
+        "sleepIntoTs": 1700000000,
+        "sleepOutofTs": 1700028560,
+        "deepDuration": 118,
+        "lightDuration": 324,
+        "remDuration": 34,
+        "wakeDuration": 0,
+        "wakeCount": 0,
+        "stage_minutes": {
+          "2": 118.5,
+          "3": 322.0,
+          "4": 35.5
+        },
+        "n_stages": 17,
+        "state5_segments_rel_sec": []
+      },
+      "w_markers_first25_wake.bin": {
+        "file": "w_markers_first25_wake.bin",
+        "error": null,
+        "errorCode": 6,
+        "sleepDuration": 25,
+        "sleepIntoTs": 1700000000,
+        "sleepOutofTs": 1700001500,
+        "deepDuration": 0,
+        "lightDuration": 0,
+        "remDuration": 0,
+        "wakeDuration": 0,
+        "wakeCount": 0,
+        "stage_minutes": {},
+        "n_stages": 0,
+        "state5_segments_rel_sec": []
+      },
+      "w_markers_last19_wake.bin": {
+        "file": "w_markers_last19_wake.bin",
+        "error": null,
+        "errorCode": 6,
+        "sleepDuration": 19,
+        "sleepIntoTs": 1700027420,
+        "sleepOutofTs": 1700028560,
+        "deepDuration": 0,
+        "lightDuration": 0,
+        "remDuration": 0,
+        "wakeDuration": 0,
+        "wakeCount": 0,
+        "stage_minutes": {},
+        "n_stages": 0,
+        "state5_segments_rel_sec": []
+      },
+      "w_motion_active.bin": {
+        "file": "w_motion_active.bin",
+        "error": null,
+        "errorCode": 6,
+        "sleepDuration": 476,
+        "sleepIntoTs": 1700000000,
+        "sleepOutofTs": 1700028560,
+        "deepDuration": 118,
+        "lightDuration": 324,
+        "remDuration": 34,
+        "wakeDuration": 0,
+        "wakeCount": 0,
+        "stage_minutes": {
+          "2": 118.5,
+          "3": 322.0,
+          "4": 35.5
+        },
+        "n_stages": 17,
+        "state5_segments_rel_sec": []
+      },
+      "w_motion_still.bin": {
+        "file": "w_motion_still.bin",
+        "error": null,
+        "errorCode": 6,
+        "sleepDuration": 476,
+        "sleepIntoTs": 1700000000,
+        "sleepOutofTs": 1700028560,
+        "deepDuration": 118,
+        "lightDuration": 324,
+        "remDuration": 34,
+        "wakeDuration": 0,
+        "wakeCount": 0,
+        "stage_minutes": {
+          "2": 118.5,
+          "3": 322.0,
+          "4": 35.5
+        },
+        "n_stages": 17,
+        "state5_segments_rel_sec": []
+      },
+      "w_no_markers.bin": {
+        "file": "w_no_markers.bin",
+        "error": "java.lang.IllegalStateException: stage engine rejected raw data: 1",
+        "errorCode": 1,
+        "sleepDuration": null,
+        "sleepIntoTs": null,
+        "sleepOutofTs": null,
+        "deepDuration": null,
+        "lightDuration": null,
+        "remDuration": null,
+        "wakeDuration": null,
+        "wakeCount": null,
+        "stage_minutes": {},
+        "n_stages": 0,
+        "state5_segments_rel_sec": []
+      },
+      "w_realredmi_dec14_rr.bin": {
+        "file": "w_realredmi_dec14_rr.bin",
+        "error": null,
+        "errorCode": 6,
+        "sleepDuration": 476,
+        "sleepIntoTs": 1700000000,
+        "sleepOutofTs": 1700028560,
+        "deepDuration": 181,
+        "lightDuration": 203,
+        "remDuration": 92,
+        "wakeDuration": 0,
+        "wakeCount": 0,
+        "stage_minutes": {
+          "2": 181.5,
+          "3": 202.5,
+          "4": 92.0
+        },
+        "n_stages": 22,
+        "state5_segments_rel_sec": []
+      },
+      "w_realredmi_dec15_rr.bin": {
+        "file": "w_realredmi_dec15_rr.bin",
+        "error": null,
+        "errorCode": 6,
+        "sleepDuration": 476,
+        "sleepIntoTs": 1700000000,
+        "sleepOutofTs": 1700028560,
+        "deepDuration": 161,
+        "lightDuration": 186,
+        "remDuration": 129,
+        "wakeDuration": 0,
+        "wakeCount": 0,
+        "stage_minutes": {
+          "2": 161.5,
+          "3": 186.0,
+          "4": 128.5
+        },
+        "n_stages": 27,
+        "state5_segments_rel_sec": []
+      },
+      "w_wake_high_hr.bin": {
+        "file": "w_wake_high_hr.bin",
+        "error": null,
+        "errorCode": 6,
+        "sleepDuration": 476,
+        "sleepIntoTs": 1700000000,
+        "sleepOutofTs": 1700028560,
+        "deepDuration": 118,
+        "lightDuration": 324,
+        "remDuration": 34,
+        "wakeDuration": 0,
+        "wakeCount": 0,
+        "stage_minutes": {
+          "2": 118.5,
+          "3": 322.0,
+          "4": 35.5
+        },
+        "n_stages": 17,
+        "state5_segments_rel_sec": []
+      },
+      "w_wake_irregular_hr.bin": {
+        "file": "w_wake_irregular_hr.bin",
+        "error": null,
+        "errorCode": 6,
+        "sleepDuration": 476,
+        "sleepIntoTs": 1700000000,
+        "sleepOutofTs": 1700028560,
+        "deepDuration": 252,
+        "lightDuration": 126,
+        "remDuration": 98,
+        "wakeDuration": 0,
+        "wakeCount": 0,
+        "stage_minutes": {
+          "2": 252.5,
+          "3": 124.0,
+          "4": 99.5
+        },
+        "n_stages": 28,
+        "state5_segments_rel_sec": []
+      },
+      "w_multiclip_gap.bin": {
+        "file": "w_multiclip_gap.bin",
+        "error": null,
+        "errorCode": 6,
+        "sleepDuration": 466,
+        "sleepIntoTs": 1700000000,
+        "sleepOutofTs": 1700028560,
+        "deepDuration": 118,
+        "lightDuration": 244,
+        "remDuration": 104,
+        "wakeDuration": 10,
+        "wakeCount": 1,
+        "stage_minutes": {
+          "2": 118.5,
+          "3": 242.5,
+          "4": 105.0,
+          "5": 10.0
+        },
+        "n_stages": 28,
+        "state5_segments_rel_sec": [
+          [
+            7200,
+            7800
+          ]
+        ]
+      }
+    },
+    "motion_feature_controls": {
+      "debug_w_motion_still.bin": {
+        "shape": [
+          1800,
+          44
+        ],
+        "nans": 18640,
+        "features_identical_to_base": true,
+        "outputs_identical_to_base_reports": true
+      },
+      "debug_w_motion_active.bin": {
+        "shape": [
+          1800,
+          44
+        ],
+        "nans": 18640,
+        "features_identical_to_base": true,
+        "outputs_identical_to_base_reports": true
+      }
+    },
+    "conclusion": {
+      "zero_wake_cause": "single continuous sleep-clip marker construction + engine-specific wake-from-gaps postprocessing",
+      "evidence": [
+        "Public benchmark payloads contain one type2 (sleep start) and one type3 (wake end) marker spanning the whole night; all 566 checked nights produce zero state5 Wake.",
+        "Real Redmi direct payloads: dec14 has 3 type2/3 marker pairs and 2 one-minute Wake state5 segments exactly in the gaps between sleep clips (7020-7080s, 11220-11280s); dec15/dec17 single-clip payloads have zero Wake; 28-min nap too short returns empty stage list.",
+        "Controlled multi-clip variant with one 10-min marker gap emits exactly one state5 Wake segment covering the 600s gap (7200-7800s) and wakeDuration=10, sleepDuration=466.",
+        "Single-clip variants with real Redmi dec14/dec15 RR tiled onto a public night, wake-boosted/irregular HR, and still vs active motion all still produce zero state5 Wake; removing markers is rejected (errorCode=1); short 19/25-min sub-windows return empty stage lists.",
+        "Motion payload values are not used by this stage feature extractor in controlled tests: still/active motion feature matrices are identical (equal_nan) and outputs identical; multi-clip markers also leave the 44-feature matrix unchanged while changing final stage summary via clip splicing."
+      ],
+      "implication": "Zero Wake in the provisional public benchmark is an artifact of providing a single uninterruptible sleep clip with no Xiaomi sleep-detection wake fragments; it must NOT be interpreted as the Xiaomi model failing to detect Wake on public data. The benchmark cannot fairly score Xiaomi wake recall without simulating watch sleep/wake clip segmentation (not available in BIDSleep/Walch)."
+    }
+  },
+  "real_redmi_reproduction": {
+    "deterministic_rerun_equal_ignoring_ms": true,
+    "bridge_vs_archived_temp_reference": {
+      "redmi_dec14_night": {
+        "reference_file": "C:\\Users\\yuman\\AppData\\Local\\Temp\\opencode\\stage_out\\out_dec14_src.json",
+        "summary_match": true,
+        "stage_tuples_exact_match": true,
+        "direct_summary": [
+          143,
+          219,
+          77,
+          2
+        ],
+        "ref_summary": [
+          143,
+          219,
+          77,
+          2
+        ]
+      },
+      "redmi_dec15_night": {
+        "reference_file": "C:\\Users\\yuman\\AppData\\Local\\Temp\\opencode\\stage_out\\out_dec15_src.json",
+        "summary_match": true,
+        "stage_tuples_exact_match": true,
+        "direct_summary": [
+          116,
+          131,
+          97,
+          0
+        ],
+        "ref_summary": [
+          116,
+          131,
+          97,
+          0
+        ]
+      },
+      "redmi_dec17_night": {
+        "reference_file": "C:\\Users\\yuman\\AppData\\Local\\Temp\\opencode\\stage_out\\out_dec17_src.json",
+        "summary_match": false,
+        "stage_tuples_exact_match": false,
+        "direct_summary": [
+          95,
+          101,
+          67,
+          0
+        ],
+        "ref_summary": [
+          46,
+          172,
+          45,
+          0
+        ]
+      }
+    },
+    "dec17_direct_summary_matches_spec_snapshot_95_101_67_0": true,
+    "nap_direct_engine_empty_stages": true,
+    "nap_archive_json_matches_legacy_heuristic_fallback": true,
+    "nap_legacy_heuristic_counts": {
+      "Wake": 1,
+      "Light": 27,
+      "Deep": 0,
+      "REM": 0
+    },
+    "nap_archive_note": "28-min nap is below native engine minimum usable duration (19/25-min controlled clips also return empty stages); archive JSON 27 light + 1 wake matches legacy SleepStageEstimator output on same file (verified: Wake=1, Light=27, Deep=0, REM=0).",
+    "python_independent_eval_vs_report_summary": {
+      "redmi_dec14_night.bin": {
+        "window_min": 441,
+        "summary_durations": [
+          143,
+          219,
+          77,
+          2
+        ],
+        "state_minutes_exact_from_segments": {
+          "2": 143.5,
+          "3": 220.0,
+          "4": 75.5,
+          "5": 2.0
+        },
+        "summary_vs_segment_max_abs_min": 1.5,
+        "boundary_ok": true,
+        "continuity_ok": true,
+        "coverage_ok": true,
+        "epoch_majority_class_counts": {
+          "0": 2,
+          "1": 221,
+          "2": 144,
+          "3": 74
+        },
+        "independent_vs_eval_module_epoch_mismatch": false
+      },
+      "redmi_dec15_night.bin": {
+        "window_min": 344,
+        "summary_durations": [
+          116,
+          131,
+          97,
+          0
+        ],
+        "state_minutes_exact_from_segments": {
+          "2": 115.5,
+          "3": 131.5,
+          "4": 97.0
+        },
+        "summary_vs_segment_max_abs_min": 0.5,
+        "boundary_ok": true,
+        "continuity_ok": true,
+        "coverage_ok": true,
+        "epoch_majority_class_counts": {
+          "1": 132,
+          "2": 115,
+          "3": 97
+        },
+        "independent_vs_eval_module_epoch_mismatch": false
+      },
+      "redmi_dec17_nap.bin": {
+        "empty_stage_list": true,
+        "window_min": 28,
+        "summary_durations": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "redmi_dec17_night.bin": {
+        "window_min": 263,
+        "summary_durations": [
+          95,
+          101,
+          67,
+          0
+        ],
+        "state_minutes_exact_from_segments": {
+          "2": 94.5,
+          "3": 101.5,
+          "4": 67.0
+        },
+        "summary_vs_segment_max_abs_min": 0.5,
+        "boundary_ok": true,
+        "continuity_ok": true,
+        "coverage_ok": true,
+        "epoch_majority_class_counts": {
+          "1": 102,
+          "2": 94,
+          "3": 67
+        },
+        "independent_vs_eval_module_epoch_mismatch": false
+      }
+    },
+    "conversion_comparison": {
+      "redmi_dec14_night.bin": {
+        "direct_native_raw": [
+          143,
+          219,
+          77,
+          2
+        ],
+        "hybrid_real_RR_synth_motion": [
+          139,
+          224,
+          76,
+          2
+        ],
+        "benchmark_converter_conv": [
+          184,
+          221,
+          36,
+          0
+        ]
+      },
+      "redmi_dec15_night.bin": {
+        "direct_native_raw": [
+          116,
+          131,
+          97,
+          0
+        ],
+        "hybrid_real_RR_synth_motion": [
+          116,
+          131,
+          97,
+          0
+        ],
+        "benchmark_converter_conv": [
+          133,
+          178,
+          33,
+          0
+        ]
+      },
+      "redmi_dec17_nap.bin": {
+        "direct_native_raw": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hybrid_real_RR_synth_motion": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "benchmark_converter_conv": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "redmi_dec17_night.bin": {
+        "direct_native_raw": [
+          95,
+          101,
+          67,
+          0
+        ],
+        "hybrid_real_RR_synth_motion": [
+          95,
+          101,
+          67,
+          0
+        ],
+        "benchmark_converter_conv": [
+          46,
+          172,
+          45,
+          0
+        ]
+      }
+    },
+    "hybrid_note": "Hybrid real-RR + synth-motion matches direct native output exactly on dec15, dec17 and nap(empty); dec14 differs slightly [139,224,76,2] vs [143,219,77,2] with same wake gaps likely due audit hybrid omitting sparse type9/10 packets/order; direct native run is authoritative."
+  },
+  "label_alignment": {
+    "schemes_predictions_identical": true,
+    "bidsleep": {
+      "our_valid_epochs_all_nights": 107805,
+      "xiaomi_evaluated_epochs": 107305,
+      "our_rows_restricted_to_xiaomi_nights": 107305,
+      "keys_not_in_ours": 0,
+      "keys_not_in_xiaomi": 500,
+      "label_value_mismatches_common_keys": 0,
+      "label_distribution_xiaomi": {
+        "0": 11875,
+        "1": 47896,
+        "2": 19805,
+        "3": 27729
+      },
+      "label_distribution_ours_common": {
+        "1": 47896,
+        "2": 19805,
+        "3": 27729,
+        "0": 11875
+      },
+      "missing_nights_from_xiaomi": [
+        "Bidslab43_3"
+      ]
+    },
+    "walch": {
+      "our_valid_epochs": 13369,
+      "xiaomi_evaluated_epochs": 13369,
+      "common_keys": 13369,
+      "keys_diff_ours": 0,
+      "keys_diff_xiaomi": 0,
+      "label_value_mismatches_common_keys": 0,
+      "label_distribution_xiaomi": {
+        "0": 1229,
+        "1": 7364,
+        "2": 1843,
+        "3": 2933
+      }
+    },
+    "session_window_checks": {
+      "nights_window_equals_N60x60": 284,
+      "boundary_mismatches": {
+        "bidsleep": 0,
+        "walch": 0
+      },
+      "summary_state_mapping_within_5min_tolerance": true,
+      "summary_state_mapping_max_abs_min": 4.0,
+      "state_to_class_mapping": {
+        "2": "Deep",
+        "3": "Light",
+        "4": "REM",
+        "5": "Wake"
+      },
+      "odd_n30_consistency": {
+        "bidsleep": {
+          "nights": 253,
+          "odd_n30_nights_trailing_30s_dropped_by_both": 121,
+          "N60_mismatch_vs_n30_floor2": 0
+        },
+        "walch": {
+          "nights": 31,
+          "odd_n30_nights_trailing_30s_dropped_by_both": 17,
+          "N60_mismatch_vs_n30_floor2": 0
+        }
+      },
+      "note": "BIDSleep recStart (US Eastern -> Unix) is session start for both; Walch relative t=0 label start is mapped to fixed arbitrary epoch (engine verified wall-clock shift-invariant); both use 60-s epochs from paired 30-s labels with identical unknown-exclusion/tie-break; the 60-s grid drops any trailing odd 30-s epoch consistently for both (see odd_n30_consistency). Native summary duration fields differ from exact segment-second totals only by rounding (max <=4 min over multi-stage nights); state->field mapping is unambiguous (2 Deep,3 Light,4 REM,5 Wake)."
+    },
+    "provisional_archive_files": [
+      "README_PROVISIONAL.txt",
+      "xiaomi_benchmark_results.json",
+      "xiaomi_vs_ours.json"
+    ]
+  },
+  "privacy_and_repo": {
+    "head_commit": "ab27922f24cbc34873617d732dfde7fb4aa2f3dc",
+    "tracked_file_count": 97,
+    "tracked_suspicious_xiaomi_or_model_files": [],
+    "tracked_files_under_sleep_research": [],
+    "git_check_ignore_local_proprietary": {
+      "sleep-research/xiaomi_bench_android/app/src/main/assets/stage_engine_v1.tflite": ".git/info/exclude:8:sleep-research/\tsleep-research/xiaomi_bench_android/app/src/main/assets/stage_engine_v1.tflite",
+      "sleep-research/xiaomi_bench_android/app/src/main/jniLibs/arm64-v8a/libaerionsleep.so": ".git/info/exclude:8:sleep-research/\tsleep-research/xiaomi_bench_android/app/src/main/jniLibs/arm64-v8a/libaerionsleep.so",
+      "sleep-research/xiaomi_bench_android/app/src/main/jniLibs/arm64-v8a/libstgcore.so": ".git/info/exclude:8:sleep-research/\tsleep-research/xiaomi_bench_android/app/src/main/jniLibs/arm64-v8a/libstgcore.so",
+      "sleep-research/xiaomi_bench_android/app/src/main/jniLibs/arm64-v8a/libstgqual.so": ".git/info/exclude:8:sleep-research/\tsleep-research/xiaomi_bench_android/app/src/main/jniLibs/arm64-v8a/libstgqual.so",
+      "aerion/app/src/main/assets/stage_engine_v1.tflite": ".gitignore:24:**/*.tflite\taerion/app/src/main/assets/stage_engine_v1.tflite",
+      "aerion/app/src/main/jniLibs/arm64-v8a/libaerionsleep.so": ".gitignore:25:aerion/app/src/main/jniLibs/\taerion/app/src/main/jniLibs/arm64-v8a/libaerionsleep.so"
+    },
+    "local_proprietary_artifacts_present": {
+      "sleep-research/xiaomi_bench_android/app/src/main/assets/stage_engine_v1.tflite": true,
+      "sleep-research/xiaomi_bench_android/app/src/main/jniLibs/arm64-v8a/libaerionsleep.so": true,
+      "sleep-research/xiaomi_bench_android/app/src/main/jniLibs/arm64-v8a/libstgcore.so": true,
+      "sleep-research/xiaomi_bench_android/app/src/main/jniLibs/arm64-v8a/libstgqual.so": true,
+      "aerion/app/src/main/assets/stage_engine_v1.tflite": true,
+      "aerion/app/src/main/jniLibs/arm64-v8a/libaerionsleep.so": true
+    },
+    "note": "All copied Xiaomi-derived test assets and benchmark harness are under locally excluded sleep-research/; existing app test-only Xiaomi-derived files remain untracked/ignored by local .gitignore; no commits were made and no Xiaomi weights/binaries are tracked.",
+    "app_source_modified_by_this_work": false
+  },
+  "audit_verdict": {
+    "check_1_rr_format_plausibility": "FORMAT PASS / PHYSIOLOGICAL VARIABILITY FAIL (non-definitive): packet parity/range/spacing valid; synthetic RR is smooth interpolated HR with ~93% identical consecutive intervals, RMSSD ~10 ms vs real Dec15 167 ms, pNN50 ~0 vs 0.44; long edge extrapolation/gaps filled silently up to 40.7% of a night.",
+    "check_2_compare_real_vs_synthetic_rr": "DONE - significant mismatch; engine outputs strongly sensitive to RR source (Dec15 real 116/131/97/0 vs synthetic 133/178/33/0).",
+    "check_3_zero_wake_investigation": "ROOT CAUSE FOUND - zero Wake is caused by single continuous sleep-clip markers + engine wake-from-inter-clip-gap design; multi-clip gap test yields exact 10-min Wake, single-clip variants with real RR/erratic HR/motion still zero. Current zero-Wake metric is invalid as model wake performance.",
+    "check_4_session_processing": "PASS for processed 566 benchmark runs: exact marker boundaries, contiguous segments, duration sums/mapping checks pass; 1 BIDSleep night native crash excluded; markers required; missing type9/10 doesn't change features.",
+    "check_5_real_redmi_reproduction": "PASS with notes: bridge deterministic rerun exact; dec14/dec15 match archived native refs, dec17 matches spec current snapshot 95/101/67/0; Python independent evaluator agrees with bridge summaries/epoch mapping; 28-min nap returns empty native stages (archive JSON matches legacy heuristic fallback); synthetic RR conversion differs from direct real-RR output as expected.",
+    "check_6_label_session_alignment": "PASS: identical valid epoch key sets and labels for Xiaomi vs Aerion (BIDSleep 107,305 common rows / Walch 13,369; 0 label mismatches); same 60-s session boundaries, mapping confirmed; Bidslab43_3 excluded from both in subset comparison.",
+    "check_7_privacy_local_only": "PASS: no tracked *.tflite/jniLibs/Xiaomi libs; proprietary assets only in ignored local sleep-research and existing ignored app test paths; HEAD unchanged.",
+    "overall": "CURRENT XIAOMI BENCHMARK RESULTS REMAIN PROVISIONAL / NOT PROMOTED TO DEFINITIVE: checks 1-3 fail/identify structural bias (synthetic RR lacks physiological HRV and single-clip markers make Wake impossible). Archived separately in reports/provisional_xiaomi_benchmark/ until a fair rerun (watch sleep-clip marker simulation + better RR/HRV or real-RRI validation) passes."
+  }
+}

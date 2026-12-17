@@ -1,0 +1,89 @@
+[
+  {
+    "name": "redmi_dec14_night",
+    "source": "redmi_dec14_night.bin",
+    "bed_local": "2026-12-14 02:38:00",
+    "wake_local": "2026-12-14 09:59:00",
+    "window_min": 441,
+    "n_sec": 26460,
+    "motion_missing_sec": 0,
+    "hr_samples": 430,
+    "raw_bucket_counts": {
+      "0": 597,
+      "1": 149,
+      "2": 25714
+    },
+    "bed_sec": 1797196080,
+    "wake_sec": 1797222540
+  },
+  {
+    "name": "redmi_dec15_night",
+    "source": "redmi_dec15_night.bin",
+    "bed_local": "2026-12-15 03:12:00",
+    "wake_local": "2026-12-15 08:56:00",
+    "window_min": 344,
+    "n_sec": 20640,
+    "motion_missing_sec": 1,
+    "hr_samples": 327,
+    "raw_bucket_counts": {
+      "-1": 1,
+      "0": 419,
+      "1": 231,
+      "2": 19989
+    },
+    "bed_sec": 1797284520,
+    "wake_sec": 1797305160
+  },
+  {
+    "name": "redmi_dec17_night",
+    "source": "redmi_dec17_night_snapshot.bin",
+    "bed_local": "2026-12-17 02:40:00",
+    "wake_local": "2026-12-17 07:03:00",
+    "window_min": 263,
+    "n_sec": 15780,
+    "motion_missing_sec": 0,
+    "hr_samples": 248,
+    "raw_bucket_counts": {
+      "0": 276,
+      "1": 119,
+      "2": 15385
+    },
+    "bed_sec": 1797455400,
+    "wake_sec": 1797471180
+  },
+  {
+    "name": "redmi_dec17_nap_sync",
+    "source": "redmi_dec17_nap.bin",
+    "bed_local": "2026-12-17 10:04:00",
+    "wake_local": "2026-12-17 10:32:00",
+    "window_min": 28,
+    "n_sec": 1680,
+    "motion_missing_sec": 63,
+    "hr_samples": 12,
+    "raw_bucket_counts": {
+      "-1": 63,
+      "0": 22,
+      "1": 6,
+      "2": 1589
+    },
+    "bed_sec": 1797482040,
+    "wake_sec": 1797483720
+  },
+  {
+    "name": "redmi_dec17_nap_tablet",
+    "source": "tablet_1797483720_22_t0_s8_d0_v2.bin",
+    "bed_local": "2026-12-17 10:04:00",
+    "wake_local": "2026-12-17 10:32:00",
+    "window_min": 28,
+    "n_sec": 1680,
+    "motion_missing_sec": 0,
+    "hr_samples": 12,
+    "raw_bucket_counts": {
+      "0": 22,
+      "1": 6,
+      "2": 1652
+    },
+    "bed_sec": 1797482040,
+    "wake_sec": 1797483720
+  }
+]

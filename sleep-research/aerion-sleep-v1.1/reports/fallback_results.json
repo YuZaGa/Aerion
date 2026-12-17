@@ -1,0 +1,606 @@
+{
+  "generated_at": "2026-12-17 18:54:26",
+  "experiment": "short_session_sleep_wake_fallback",
+  "scheme_for_features": "fixed_enmo",
+  "note": "BIDSleep/Walch have only long nights; short sessions simulated as deterministic contiguous 20/45/75-min windows from held-out nights. Fallback is evaluated separately from the 4-stage model. It outputs only Light (3) or Awake (5), marks four-stage estimates unavailable, and never emits Deep/REM. No claim of clinical validation; metrics below are sleep/wake metrics on simulated short sessions.",
+  "config": {
+    "n_estimators": 120,
+    "learning_rate": 0.05,
+    "num_leaves": 15,
+    "min_child_samples": 30,
+    "subsample": 0.8,
+    "colsample": 0.8,
+    "reg_lambda": 1.0,
+    "n_jobs": 4,
+    "random_state": 42
+  },
+  "seeds": {
+    "slice_seed": 123,
+    "lgb_seed": 42
+  },
+  "eval_lengths_min": [
+    20,
+    45,
+    75
+  ],
+  "threshold_mapping": {
+    "20": "<30 min (20-min simulated sessions)",
+    "45": "<60 min (45-min simulated sessions)",
+    "75": "<90 min (75-min simulated sessions)"
+  },
+  "bidsleep_oof": {
+    "20": {
+      "threshold": "<30 min (20-min simulated sessions)",
+      "n_epochs": 9993,
+      "n_subjects": 47,
+      "n_nights": 253,
+      "sleep_epochs": 9034,
+      "wake_epochs": 959,
+      "metrics": {
+        "n_epochs": 9993,
+        "accuracy": 0.9117382167517262,
+        "kappa": 0.4424844355584295,
+        "macro_f1": 0.7209302634845207,
+        "weighted_f1": 0.9073969490264165,
+        "sleep_sensitivity": 0.9615895505866726,
+        "wake_sensitivity": 0.4421272158498436,
+        "sleep_specificity": 0.4421272158498436,
+        "wake_specificity": 0.9615895505866726,
+        "sleep_precision": 0.9419865538928649,
+        "wake_precision": 0.5499351491569391,
+        "sleep_f1": 0.9516871165644172,
+        "wake_f1": 0.4901734104046243,
+        "confusion_matrix_2x2": [
+          [
+            8687,
+            347
+          ],
+          [
+            535,
+            424
+          ]
+        ],
+        "classes": [
+          "Sleep(Light)",
+          "Wake"
+        ]
+      },
+      "ci": {
+        "accuracy": {
+          "point": 0.9117382167517262,
+          "lo": 0.8922633406377367,
+          "hi": 0.930099747604663
+        },
+        "kappa": {
+          "point": 0.4424844355584295,
+          "lo": 0.34763169337293603,
+          "hi": 0.5222671381528604
+        },
+        "macro_f1": {
+          "point": 0.7209302634845207,
+          "lo": 0.6723241175848411,
+          "hi": 0.7611022838971977
+        },
+        "wake_sensitivity": {
+          "point": 0.4421272158498436,
+          "lo": 0.3260484437863628,
+          "hi": 0.5597651834697984
+        },
+        "wake_specificity": {
+          "point": 0.9615895505866726,
+          "lo": 0.944100145643173,
+          "hi": 0.9761090010502272
+        },
+        "sleep_sensitivity": {
+          "point": 0.9615895505866726,
+          "lo": 0.944100145643173,
+          "hi": 0.9761090010502272
+        },
+        "sleep_specificity": {
+          "point": 0.4421272158498436,
+          "lo": 0.3260484437863628,
+          "hi": 0.5597651834697984
+        },
+        "n_subjects": 47,
+        "n_bootstrap": 1000
+      },
+      "output_contract": {
+        "stage_estimates_available": false,
+        "fallback_used": true,
+        "emitted_stages": [
+          3,
+          5
+        ],
+        "never_emits_deep_or_rem": true
+      }
+    },
+    "45": {
+      "threshold": "<60 min (45-min simulated sessions)",
+      "n_epochs": 22462,
+      "n_subjects": 47,
+      "n_nights": 253,
+      "sleep_epochs": 20580,
+      "wake_epochs": 1882,
+      "metrics": {
+        "n_epochs": 22462,
+        "accuracy": 0.9193749443504585,
+        "kappa": 0.3808615611822808,
+        "macro_f1": 0.6894958926906393,
+        "weighted_f1": 0.9118934974888647,
+        "sleep_sensitivity": 0.9712827988338193,
+        "wake_sensitivity": 0.3517534537725824,
+        "sleep_specificity": 0.3517534537725824,
+        "wake_specificity": 0.9712827988338193,
+        "sleep_precision": 0.9424772502239616,
+        "wake_precision": 0.5283320031923384,
+        "sleep_f1": 0.9566632367369404,
+        "wake_f1": 0.42232854864433816,
+        "confusion_matrix_2x2": [
+          [
+            19989,
+            591
+          ],
+          [
+            1220,
+            662
+          ]
+        ],
+        "classes": [
+          "Sleep(Light)",
+          "Wake"
+        ]
+      },
+      "ci": {
+        "accuracy": {
+          "point": 0.9193749443504585,
+          "lo": 0.9004323802064044,
+          "hi": 0.9358669139655708
+        },
+        "kappa": {
+          "point": 0.3808615611822808,
+          "lo": 0.29466621697429896,
+          "hi": 0.4531939183007148
+        },
+        "macro_f1": {
+          "point": 0.6894958926906393,
+          "lo": 0.6451219599284331,
+          "hi": 0.7262080770490913
+        },
+        "wake_sensitivity": {
+          "point": 0.3517534537725824,
+          "lo": 0.25295926104965827,
+          "hi": 0.4507638702385748
+        },
+        "wake_specificity": {
+          "point": 0.9712827988338193,
+          "lo": 0.9603367728046864,
+          "hi": 0.9806567766040429
+        },
+        "sleep_sensitivity": {
+          "point": 0.9712827988338193,
+          "lo": 0.9603367728046864,
+          "hi": 0.9806567766040429
+        },
+        "sleep_specificity": {
+          "point": 0.3517534537725824,
+          "lo": 0.25295926104965827,
+          "hi": 0.4507638702385748
+        },
+        "n_subjects": 47,
+        "n_bootstrap": 1000
+      },
+      "output_contract": {
+        "stage_estimates_available": false,
+        "fallback_used": true,
+        "emitted_stages": [
+          3,
+          5
+        ],
+        "never_emits_deep_or_rem": true
+      }
+    },
+    "75": {
+      "threshold": "<90 min (75-min simulated sessions)",
+      "n_epochs": 37484,
+      "n_subjects": 47,
+      "n_nights": 253,
+      "sleep_epochs": 34816,
+      "wake_epochs": 2668,
+      "metrics": {
+        "n_epochs": 37484,
+        "accuracy": 0.9203927008857112,
+        "kappa": 0.3812218122761879,
+        "macro_f1": 0.6905900783243593,
+        "weighted_f1": 0.9192829556801773,
+        "sleep_sensitivity": 0.9593864889705882,
+        "wake_sensitivity": 0.411544227886057,
+        "sleep_specificity": 0.411544227886057,
+        "wake_specificity": 0.9593864889705882,
+        "sleep_precision": 0.9551069426970148,
+        "wake_precision": 0.43710191082802546,
+        "sleep_f1": 0.9572419327104946,
+        "wake_f1": 0.42393822393822395,
+        "confusion_matrix_2x2": [
+          [
+            33402,
+            1414
+          ],
+          [
+            1570,
+            1098
+          ]
+        ],
+        "classes": [
+          "Sleep(Light)",
+          "Wake"
+        ]
+      },
+      "ci": {
+        "accuracy": {
+          "point": 0.9203927008857112,
+          "lo": 0.9055911954562862,
+          "hi": 0.9336918651014552
+        },
+        "kappa": {
+          "point": 0.3812218122761879,
+          "lo": 0.31777691201293756,
+          "hi": 0.4420393403255167
+        },
+        "macro_f1": {
+          "point": 0.6905900783243593,
+          "lo": 0.6584644386858172,
+          "hi": 0.7209881977857714
+        },
+        "wake_sensitivity": {
+          "point": 0.411544227886057,
+          "lo": 0.3419285949472362,
+          "hi": 0.48705702250099214
+        },
+        "wake_specificity": {
+          "point": 0.9593864889705882,
+          "lo": 0.9472067677754741,
+          "hi": 0.9710989279259464
+        },
+        "sleep_sensitivity": {
+          "point": 0.9593864889705882,
+          "lo": 0.9472067677754741,
+          "hi": 0.9710989279259464
+        },
+        "sleep_specificity": {
+          "point": 0.411544227886057,
+          "lo": 0.3419285949472362,
+          "hi": 0.48705702250099214
+        },
+        "n_subjects": 47,
+        "n_bootstrap": 1000
+      },
+      "output_contract": {
+        "stage_estimates_available": false,
+        "fallback_used": true,
+        "emitted_stages": [
+          3,
+          5
+        ],
+        "never_emits_deep_or_rem": true
+      }
+    }
+  },
+  "walch_zero_shot": {
+    "20": {
+      "threshold": "<30 min (20-min simulated sessions)",
+      "n_sessions_unique_nights": 31,
+      "n_epochs": 1240,
+      "n_subjects": 31,
+      "sleep_epochs": 1167,
+      "wake_epochs": 73,
+      "metrics": {
+        "n_epochs": 1240,
+        "accuracy": 0.9338709677419355,
+        "kappa": 0.31529541689674173,
+        "macro_f1": 0.6571860123261992,
+        "weighted_f1": 0.9289035538206477,
+        "sleep_sensitivity": 0.9734361610968295,
+        "wake_sensitivity": 0.3013698630136986,
+        "sleep_specificity": 0.3013698630136986,
+        "wake_specificity": 0.9734361610968295,
+        "sleep_precision": 0.9570345408593092,
+        "wake_precision": 0.41509433962264153,
+        "sleep_f1": 0.9651656754460493,
+        "wake_f1": 0.34920634920634924,
+        "confusion_matrix_2x2": [
+          [
+            1136,
+            31
+          ],
+          [
+            51,
+            22
+          ]
+        ],
+        "classes": [
+          "Sleep(Light)",
+          "Wake"
+        ]
+      },
+      "ci": {
+        "accuracy": {
+          "point": 0.9338709677419355,
+          "lo": 0.8903225806451613,
+          "hi": 0.9677620967741936
+        },
+        "kappa": {
+          "point": 0.31529541689674173,
+          "lo": 0.0,
+          "hi": 0.5434985583290144
+        },
+        "macro_f1": {
+          "point": 0.6571860123261992,
+          "lo": 0.48823243939769334,
+          "hi": 0.7717170963323198
+        },
+        "wake_sensitivity": {
+          "point": 0.3013698630136986,
+          "lo": 0.0,
+          "hi": 0.6112938596491226
+        },
+        "wake_specificity": {
+          "point": 0.9734361610968295,
+          "lo": 0.9359371859840275,
+          "hi": 0.9974027096499006
+        },
+        "sleep_sensitivity": {
+          "point": 0.9734361610968295,
+          "lo": 0.9359371859840275,
+          "hi": 0.9974027096499006
+        },
+        "sleep_specificity": {
+          "point": 0.3013698630136986,
+          "lo": 0.0,
+          "hi": 0.6112938596491226
+        },
+        "n_subjects": 31,
+        "n_bootstrap": 1000
+      },
+      "output_contract": {
+        "stage_estimates_available": false,
+        "fallback_used": true,
+        "emitted_stages": [
+          3,
+          5
+        ],
+        "never_emits_deep_or_rem": true
+      }
+    },
+    "45": {
+      "threshold": "<60 min (45-min simulated sessions)",
+      "n_sessions_unique_nights": 31,
+      "n_epochs": 2779,
+      "n_subjects": 31,
+      "sleep_epochs": 2610,
+      "wake_epochs": 169,
+      "metrics": {
+        "n_epochs": 2779,
+        "accuracy": 0.9402662828355524,
+        "kappa": 0.2298906220785814,
+        "macro_f1": 0.6105714034874454,
+        "weighted_f1": 0.9253094560837415,
+        "sleep_sensitivity": 0.9904214559386973,
+        "wake_sensitivity": 0.16568047337278108,
+        "sleep_specificity": 0.16568047337278108,
+        "wake_specificity": 0.9904214559386973,
+        "sleep_precision": 0.9482758620689655,
+        "wake_precision": 0.5283018867924528,
+        "sleep_f1": 0.9688905547226387,
+        "wake_f1": 0.25225225225225223,
+        "confusion_matrix_2x2": [
+          [
+            2585,
+            25
+          ],
+          [
+            141,
+            28
+          ]
+        ],
+        "classes": [
+          "Sleep(Light)",
+          "Wake"
+        ]
+      },
+      "ci": {
+        "accuracy": {
+          "point": 0.9402662828355524,
+          "lo": 0.9064336917562724,
+          "hi": 0.9670275693020075
+        },
+        "kappa": {
+          "point": 0.2298906220785814,
+          "lo": 0.0030987417261317844,
+          "hi": 0.4617861755174035
+        },
+        "macro_f1": {
+          "point": 0.6105714034874454,
+          "lo": 0.4901987190920758,
+          "hi": 0.7300682151080083
+        },
+        "wake_sensitivity": {
+          "point": 0.16568047337278108,
+          "lo": 0.00817837044286763,
+          "hi": 0.38277929568913166
+        },
+        "wake_specificity": {
+          "point": 0.9904214559386973,
+          "lo": 0.97986483824738,
+          "hi": 0.9985041695456985
+        },
+        "sleep_sensitivity": {
+          "point": 0.9904214559386973,
+          "lo": 0.97986483824738,
+          "hi": 0.9985041695456985
+        },
+        "sleep_specificity": {
+          "point": 0.16568047337278108,
+          "lo": 0.00817837044286763,
+          "hi": 0.38277929568913166
+        },
+        "n_subjects": 31,
+        "n_bootstrap": 1000
+      },
+      "output_contract": {
+        "stage_estimates_available": false,
+        "fallback_used": true,
+        "emitted_stages": [
+          3,
+          5
+        ],
+        "never_emits_deep_or_rem": true
+      }
+    },
+    "75": {
+      "threshold": "<90 min (75-min simulated sessions)",
+      "n_sessions_unique_nights": 31,
+      "n_epochs": 4623,
+      "n_subjects": 31,
+      "sleep_epochs": 4286,
+      "wake_epochs": 337,
+      "metrics": {
+        "n_epochs": 4623,
+        "accuracy": 0.9342418343067272,
+        "kappa": 0.4684450321226844,
+        "macro_f1": 0.7340291687673448,
+        "weighted_f1": 0.9311470486514187,
+        "sleep_sensitivity": 0.9717685487634158,
+        "wake_sensitivity": 0.456973293768546,
+        "sleep_specificity": 0.456973293768546,
+        "wake_specificity": 0.9717685487634158,
+        "sleep_precision": 0.9579116835326587,
+        "wake_precision": 0.56,
+        "sleep_f1": 0.9647903636784804,
+        "wake_f1": 0.5032679738562092,
+        "confusion_matrix_2x2": [
+          [
+            4165,
+            121
+          ],
+          [
+            183,
+            154
+          ]
+        ],
+        "classes": [
+          "Sleep(Light)",
+          "Wake"
+        ]
+      },
+      "ci": {
+        "accuracy": {
+          "point": 0.9342418343067272,
+          "lo": 0.9130615790389375,
+          "hi": 0.9545279718993108
+        },
+        "kappa": {
+          "point": 0.4684450321226844,
+          "lo": 0.2759257486361433,
+          "hi": 0.5931261321409788
+        },
+        "macro_f1": {
+          "point": 0.7340291687673448,
+          "lo": 0.636884528497889,
+          "hi": 0.7964832925550714
+        },
+        "wake_sensitivity": {
+          "point": 0.456973293768546,
+          "lo": 0.2474462163381977,
+          "hi": 0.6228311189481758
+        },
+        "wake_specificity": {
+          "point": 0.9717685487634158,
+          "lo": 0.9539891077791972,
+          "hi": 0.9864536199642114
+        },
+        "sleep_sensitivity": {
+          "point": 0.9717685487634158,
+          "lo": 0.9539891077791972,
+          "hi": 0.9864536199642114
+        },
+        "sleep_specificity": {
+          "point": 0.456973293768546,
+          "lo": 0.2474462163381977,
+          "hi": 0.6228311189481758
+        },
+        "n_subjects": 31,
+        "n_bootstrap": 1000
+      },
+      "output_contract": {
+        "stage_estimates_available": false,
+        "fallback_used": true,
+        "emitted_stages": [
+          3,
+          5
+        ],
+        "never_emits_deep_or_rem": true
+      }
+    }
+  },
+  "fallback_training": {
+    "n_training_epoch_rows": 44066,
+    "n_training_slices_epochs_note": "windows sampled per BIDSleep night",
+    "fold_times_sec": [
+      0.7,
+      0.7,
+      0.8,
+      0.7,
+      0.6
+    ],
+    "final_model": "models/fallback_sleep_wake_lgbm.joblib"
+  },
+  "real_redmi_nap_unvalidated": {
+    "file": "redmi_dec17_nap_tablet",
+    "success_required": false,
+    "window_min": 28,
+    "unvalidated_sanity_only": true,
+    "stages": [
+      5,
+      5,
+      5,
+      5,
+      3,
+      3,
+      3,
+      5,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "stage_estimates_available": false,
+    "light_min": 23,
+    "awake_min": 5,
+    "note": "No PSG/labels on Redmi; unvalidated sanity only."
+  },
+  "walch_output_contract": {
+    "stage_estimates_available": false,
+    "fallback_used": true,
+    "emitted_stage_values": [
+      3,
+      5
+    ],
+    "never_emits_deep_or_rem": true
+  }
+}

@@ -1,0 +1,25 @@
+# Local Python environment and caches
+.venv/
+__pycache__/
+*.pyc
+cache/
+
+# Local raw/derived datasets (not redistributed)
+data/
+
+# Heavy local benchmark scratch / Android build clone
+xiaomi_bench/
+xiaomi_bench_android/
+
+# Quarantined test-only artifacts derived from third-party companion engine
+quarantine/
+
+# Compiled parity output
+**/kotlin_classes/
+
+# Serialized model duplicates (plain-text/JSON/compact exports are tracked)
+*.joblib
+
+# Run logs
+*.log
+*.err

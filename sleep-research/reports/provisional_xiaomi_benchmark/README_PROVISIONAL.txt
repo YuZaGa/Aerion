@@ -1,0 +1,1 @@
+Snapshot of Xiaomi synthetic-RR benchmark results BEFORE the focused methodology audit (2026-12-17). Retained separately as provisional until audit checks are complete. See sleep-research/SLEEP_MODEL_REPORT.md audit section.

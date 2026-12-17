@@ -1,0 +1,366 @@
+{
+  "generated_at": "2026-12-17 17:02:10",
+  "pipeline_version": "aerion-sleep-v1",
+  "primary_model": {
+    "scheme": "fixed_enmo",
+    "config_name": "balanced",
+    "config": {
+      "n_estimators": 300,
+      "learning_rate": 0.05,
+      "num_leaves": 31,
+      "min_child_samples": 50,
+      "subsample": 0.8,
+      "colsample": 0.8,
+      "reg_lambda": 1.0
+    },
+    "balanced": 1,
+    "lambda": 0.5,
+    "n_features": 127,
+    "epoch_seconds": 60,
+    "classes": [
+      "Wake",
+      "Light",
+      "Deep",
+      "REM"
+    ]
+  },
+  "feature_groups": {
+    "motion": 72,
+    "hr": 49,
+    "context": 6,
+    "total": 127,
+    "identical_feature_names_bidsleep_walch": true
+  },
+  "bidsleep_splits": {
+    "method": "sklearn GroupKFold(n_splits=5), groups=subject (BidslabXX), no shuffle",
+    "n_subjects": 47,
+    "n_nights": 253,
+    "n_valid_epochs": 107805,
+    "subject_in_multiple_val_folds": 0,
+    "all_subjects_in_exactly_one_val_fold": true,
+    "saved_oof_arrays_match_reconstructed": true,
+    "fold_subjects_match_experiment_results_json": true,
+    "folds": [
+      {
+        "fold": 0,
+        "n_subjects": 10,
+        "n_nights": 52,
+        "n_epochs": 21965,
+        "subjects": [
+          "Bidslab02",
+          "Bidslab18",
+          "Bidslab20",
+          "Bidslab30",
+          "Bidslab32",
+          "Bidslab49",
+          "Bidslab50",
+          "Bidslab52",
+          "Bidslab63",
+          "Bidslab64"
+        ],
+        "train_subjects": 37,
+        "subject_overlap": 0
+      },
+      {
+        "fold": 1,
+        "n_subjects": 9,
+        "n_nights": 51,
+        "n_epochs": 21160,
+        "subjects": [
+          "Bidslab06",
+          "Bidslab07",
+          "Bidslab10",
+          "Bidslab17",
+          "Bidslab31",
+          "Bidslab35",
+          "Bidslab41",
+          "Bidslab42",
+          "Bidslab65"
+        ],
+        "train_subjects": 38,
+        "subject_overlap": 0
+      },
+      {
+        "fold": 2,
+        "n_subjects": 10,
+        "n_nights": 52,
+        "n_epochs": 22011,
+        "subjects": [
+          "Bidslab00",
+          "Bidslab13",
+          "Bidslab15",
+          "Bidslab19",
+          "Bidslab22",
+          "Bidslab34",
+          "Bidslab36",
+          "Bidslab38",
+          "Bidslab51",
+          "Bidslab56"
+        ],
+        "train_subjects": 37,
+        "subject_overlap": 0
+      },
+      {
+        "fold": 3,
+        "n_subjects": 9,
+        "n_nights": 49,
+        "n_epochs": 21332,
+        "subjects": [
+          "Bidslab08",
+          "Bidslab14",
+          "Bidslab40",
+          "Bidslab43",
+          "Bidslab47",
+          "Bidslab53",
+          "Bidslab55",
+          "Bidslab62",
+          "Bidslab66"
+        ],
+        "train_subjects": 38,
+        "subject_overlap": 0
+      },
+      {
+        "fold": 4,
+        "n_subjects": 9,
+        "n_nights": 49,
+        "n_epochs": 21337,
+        "subjects": [
+          "Bidslab01",
+          "Bidslab09",
+          "Bidslab11",
+          "Bidslab16",
+          "Bidslab39",
+          "Bidslab44",
+          "Bidslab45",
+          "Bidslab60",
+          "Bidslab68"
+        ],
+        "train_subjects": 38,
+        "subject_overlap": 0
+      }
+    ]
+  },
+  "walch_holdout": {
+    "frozen_model_reproduces_saved_walch_predictions_exactly": true,
+    "max_abs_prob_diff_vs_saved_float32": 0.0,
+    "probabilities_and_viterbi_path_identical": true,
+    "saved_walch_y_subject_night_epoch_match_fresh_assembly": true,
+    "metrics_match_experiment_results_json": true,
+    "final_training_rows": 323415,
+    "expected_3x_bidsleep_valid_rows": 323415,
+    "all_final_training_rows_from_bidsleep": true,
+    "bidsleep_subjects": 47,
+    "walch_subjects": 31,
+    "subject_id_overlap": 0,
+    "selection_uses_only_bidsleep_csv": "train.py: schemes/logreg/tune/final call assemble_bidsleep only; assemble_walch is called only in stage walch after final model exists",
+    "frozen_artifact_timestamps": {
+      "bidsleep_cache_meta": "2026-12-17 16:05:48",
+      "walch_cache_meta": "2026-12-17 15:43:59",
+      "balanced_tune_oof": "2026-12-17 16:14:20",
+      "model_meta": "2026-12-17 16:17:53",
+      "final_model": "2026-12-17 16:17:53",
+      "walch_unsmoothed_npz": "2026-12-17 16:18:01",
+      "walch_viterbi_npz": "2026-12-17 16:18:01"
+    },
+    "note": "Artifacts, code path and exact reproduction confirm the frozen model was evaluated zero-shot on Walch. Historical absence of manual inspection cannot be proven cryptographically; the ablation models in this script are diagnostic and do not alter the primary frozen model."
+  },
+  "epoch_label_audit": {
+    "bidsleep": {
+      "nights": 253,
+      "subjects": 47,
+      "n_30s_epochs_total": 218277,
+      "n_60s_epoch_slots": 109078,
+      "trailing_30s_epochs_dropped": 121,
+      "nights_with_odd_30s_count": 121,
+      "n_60s_epochs_excluded_unknown_half": 1273,
+      "n_60s_valid": 107805,
+      "valid_class_counts": {
+        "Wake": 11901,
+        "Light": 48087,
+        "Deep": 19946,
+        "REM": 27871
+      },
+      "valid_60s_halves_disagree": 5611,
+      "valid_60s_halves_disagree_pct": 5.2048,
+      "pairing_rule": "60-s epoch uses two consecutive 30-s labels; excluded if either half unknown/unscored; on disagreement the FIRST (earlier) half label is kept (not majority/tie-break)",
+      "raw_30s_class_counts_all": {
+        "N1": 15414,
+        "N2": 80881,
+        "N3": 39908,
+        "REM": 55861,
+        "Wake": 23850
+      },
+      "first_half_raw_counts_on_valid_60s": {
+        "N1": 7685,
+        "N2": 40402,
+        "N3": 19946,
+        "REM": 27871,
+        "Wake": 11901
+      },
+      "disagreement_directions_top15": {
+        "N1->REM": 620,
+        "REM->N1": 578,
+        "N1->N2": 528,
+        "N2->N3": 476,
+        "N2->N1": 433,
+        "REM->N2": 427,
+        "N2->REM": 425,
+        "Wake->N1": 415,
+        "Wake->N2": 344,
+        "N3->N2": 324,
+        "N1->Wake": 305,
+        "N2->Wake": 302,
+        "N3->Wake": 117,
+        "N3->N1": 94,
+        "N1->N3": 73
+      }
+    },
+    "walch": {
+      "nights": 31,
+      "subjects": 31,
+      "n_30s_epochs_total": 27211,
+      "n_60s_epoch_slots": 13597,
+      "trailing_30s_epochs_dropped": 17,
+      "nights_with_odd_30s_count": 17,
+      "n_60s_epochs_excluded_unknown_half": 228,
+      "n_60s_valid": 13369,
+      "valid_class_counts": {
+        "Wake": 1229,
+        "Light": 7364,
+        "Deep": 1843,
+        "REM": 2933
+      },
+      "valid_60s_halves_disagree": 1412,
+      "valid_60s_halves_disagree_pct": 10.5617,
+      "pairing_rule": "60-s epoch uses two consecutive 30-s labels; excluded if either half unknown/unscored; on disagreement the FIRST (earlier) half label is kept (not majority/tie-break)",
+      "raw_30s_class_counts_all": {
+        "N1": 1821,
+        "N2": 12954,
+        "N3": 3329,
+        "N4": 356,
+        "REM": 5884,
+        "Unscored": 438,
+        "Wake": 2429
+      },
+      "first_half_raw_counts_on_valid_60s": {
+        "N1": 891,
+        "N2": 6473,
+        "N3": 1665,
+        "N4": 178,
+        "REM": 2933,
+        "Wake": 1229
+      },
+      "disagreement_directions_top15": {
+        "N1->N2": 351,
+        "N2->N1": 211,
+        "Wake->N1": 206,
+        "N2->Wake": 97,
+        "N2->N3": 88,
+        "N2->REM": 78,
+        "N3->N2": 59,
+        "N1->Wake": 55,
+        "REM->N1": 55,
+        "REM->Wake": 41,
+        "N1->REM": 40,
+        "Wake->N2": 37,
+        "REM->N2": 31,
+        "N3->Wake": 22,
+        "Wake->REM": 17
+      }
+    },
+    "label_mapping": {
+      "bidsleep": {
+        "source": "expert_label (Dreem 2 EEG-derived, expert-reviewed)",
+        "raw_to_4class": {
+          "0": "Wake",
+          "1": "Light (N1)",
+          "2": "Light (N2)",
+          "3": "Deep (N3)",
+          "4": "REM",
+          "5": "excluded Unknown"
+        }
+      },
+      "walch": {
+        "source": "PSG labels (R&K; laboratory)",
+        "raw_to_4class": {
+          "-1": "excluded Unscored",
+          "0": "Wake",
+          "1": "Light (N1)",
+          "2": "Light (N2)",
+          "3": "Deep (N3)",
+          "4": "Deep (N4 equivalent)",
+          "5": "REM"
+        }
+      },
+      "shared_target_order": [
+        "Wake",
+        "Light",
+        "Deep",
+        "REM"
+      ],
+      "semantic_note": "Both datasets use identical 4-class mapping code semantics: Wake, Light=N1+N2, Deep=N3 (Walch also N4), REM. BIDSleep labels are EEG-derived expert-reviewed, Walch are PSG R&K; not identical label sources."
+    },
+    "feature_pipeline": {
+      "identical_code_path": "features.build_features called by both dataset.assemble_bidsleep and assemble_walch",
+      "identical_feature_names": true,
+      "n_features": 127,
+      "quantization": "fixed_enmo thresholds [0.02, 0.06, 0.15] g; per-second ENMO = max(0, |acc|-1g) mean per integer second; jitter=0 at evaluation",
+      "epoch_filter": "all valid labeled 60-s epochs kept (y>=0); missing motion/HR are NOT excluded, carried as NaN/missing features",
+      "clock_features": "session-relative only; no absolute clock in either dataset"
+    }
+  },
+  "metric_reproduction": {
+    "bidsleep_balanced_oof_unsmoothed": {
+      "n_epochs": 107805,
+      "accuracy": 0.5990260192013357,
+      "kappa": 0.4351113605706655,
+      "macro_f1": 0.6054268014557721,
+      "wake_sensitivity": 0.6496092765313839,
+      "sleep_wake_accuracy": 0.9089467093363016
+    },
+    "bidsleep_balanced_oof_viterbi_lam0.5": {
+      "n_epochs": 107805,
+      "accuracy": 0.610008812207226,
+      "kappa": 0.44718995857093785,
+      "macro_f1": 0.6164803801138761,
+      "wake_sensitivity": 0.6326359129484918,
+      "sleep_wake_accuracy": 0.9169333518853485
+    },
+    "walch_zero_shot_unsmoothed": {
+      "n_epochs": 13369,
+      "accuracy": 0.5914428902685317,
+      "kappa": 0.4091163427181431,
+      "macro_f1": 0.5826659019019046,
+      "wake_sensitivity": 0.5052888527257934,
+      "sleep_wake_accuracy": 0.9344752786296656
+    },
+    "walch_zero_shot_viterbi_lam0.5": {
+      "n_epochs": 13369,
+      "accuracy": 0.5963048844341386,
+      "kappa": 0.41460546623582895,
+      "macro_f1": 0.5841522228917305,
+      "wake_sensitivity": 0.4808787632221318,
+      "sleep_wake_accuracy": 0.935447677462787
+    },
+    "confusion_matrices_exact_match_saved_results": true,
+    "independent_manual_formula_check_passed": true,
+    "sleep_specificity_equals_wake_sensitivity_by_definition": true,
+    "all_saved_metric_fields_verified": true
+  },
+  "metric_definitions": {
+    "accuracy": "trace(cm) / N (pooled 60-s epochs)",
+    "kappa": "Cohen's unweighted kappa = (po - pe)/(1 - pe), pe = sum_c row_c*col_c / N^2",
+    "macro_f1": "unweighted mean over 4 classes of F1_c = 2*TP_c/(2*TP_c+FP_c+FN_c)",
+    "weighted_f1": "support-weighted mean of per-class F1",
+    "wake_sensitivity": "recall of Wake = TP_Wake / true Wake",
+    "sleep_sensitivity": "P(pred any sleep class | true sleep) = sum(cm[1:,1:]) / sum(cm[1:,:])",
+    "sleep_specificity": "P(pred Wake | true Wake) = cm[0,0] / sum(cm[0,:]) (identical to wake_sensitivity)",
+    "sleep_wake_accuracy": "(correct sleep-vs-wake epochs)/N = (cm[0,0] + sum(cm[1:,1:]))/N; any sleep class counts as sleep",
+    "class_precision": "TP_c / predicted_c",
+    "class_recall": "TP_c / true_c",
+    "class_specificity": "TN_c / (TN_c + FP_c)",
+    "bootstrap_ci": "subject-cluster bootstrap: resample subjects with replacement, sum their CMs, recompute metric",
+    "duration_bias": "per-night pred minutes - reference minutes; mean across nights",
+    "waso": "predicted Wake epochs between first and last predicted sleep epoch of that night (valid rows; gaps collapsed)"
+  }
+}

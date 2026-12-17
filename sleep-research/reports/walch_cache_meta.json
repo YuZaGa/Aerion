@@ -1,0 +1,880 @@
+[
+  {
+    "dataset": "walch",
+    "subject": "1066528",
+    "night": "1",
+    "n_epochs30": 952,
+    "n_sec": 28560,
+    "label_counts_raw": {
+      "0": 185,
+      "1": 97,
+      "2": 299,
+      "3": 62,
+      "5": 309
+    },
+    "label_counts_class": {
+      "0": 185,
+      "1": 396,
+      "2": 62,
+      "3": 309
+    },
+    "motion_samples": 1281000,
+    "motion_sample_hz": 50.26,
+    "motion_missing_sec": 4787,
+    "hr_samples_in_window": 14892,
+    "hr_mean": 59.98,
+    "hr_median": 59.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "1360686",
+    "night": "1",
+    "n_epochs30": 968,
+    "n_sec": 29040,
+    "label_counts_raw": {
+      "-1": 20,
+      "0": 117,
+      "1": 33,
+      "2": 427,
+      "3": 163,
+      "5": 208
+    },
+    "label_counts_class": {
+      "-1": 20,
+      "0": 117,
+      "1": 460,
+      "2": 163,
+      "3": 208
+    },
+    "motion_samples": 1557641,
+    "motion_sample_hz": 51.2,
+    "motion_missing_sec": 1319,
+    "hr_samples_in_window": 5579,
+    "hr_mean": 69.4,
+    "hr_median": 70.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "1449548",
+    "night": "1",
+    "n_epochs30": 965,
+    "n_sec": 28950,
+    "label_counts_raw": {
+      "-1": 12,
+      "0": 105,
+      "1": 35,
+      "2": 517,
+      "3": 72,
+      "5": 224
+    },
+    "label_counts_class": {
+      "-1": 12,
+      "0": 105,
+      "1": 552,
+      "2": 72,
+      "3": 224
+    },
+    "motion_samples": 1811617,
+    "motion_sample_hz": 51.2,
+    "motion_missing_sec": 2563,
+    "hr_samples_in_window": 5555,
+    "hr_mean": 68.96,
+    "hr_median": 68.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "1455390",
+    "night": "1",
+    "n_epochs30": 990,
+    "n_sec": 29700,
+    "label_counts_raw": {
+      "-1": 35,
+      "0": 84,
+      "1": 57,
+      "2": 634,
+      "5": 180
+    },
+    "label_counts_class": {
+      "-1": 35,
+      "0": 84,
+      "1": 691,
+      "3": 180
+    },
+    "motion_samples": 1600000,
+    "motion_sample_hz": 51.2,
+    "motion_missing_sec": 0,
+    "hr_samples_in_window": 5722,
+    "hr_mean": 54.25,
+    "hr_median": 52.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "1818471",
+    "night": "1",
+    "n_epochs30": 988,
+    "n_sec": 29640,
+    "label_counts_raw": {
+      "-1": 30,
+      "0": 10,
+      "1": 51,
+      "2": 535,
+      "3": 142,
+      "5": 220
+    },
+    "label_counts_class": {
+      "-1": 30,
+      "0": 10,
+      "1": 586,
+      "2": 142,
+      "3": 220
+    },
+    "motion_samples": 1637000,
+    "motion_sample_hz": 49.95,
+    "motion_missing_sec": 0,
+    "hr_samples_in_window": 5706,
+    "hr_mean": 76.4,
+    "hr_median": 76.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "2598705",
+    "night": "1",
+    "n_epochs30": 983,
+    "n_sec": 29490,
+    "label_counts_raw": {
+      "-1": 29,
+      "0": 20,
+      "1": 49,
+      "2": 482,
+      "3": 152,
+      "5": 251
+    },
+    "label_counts_class": {
+      "-1": 29,
+      "0": 20,
+      "1": 531,
+      "2": 152,
+      "3": 251
+    },
+    "motion_samples": 1593022,
+    "motion_sample_hz": 50.88,
+    "motion_missing_sec": 4143,
+    "hr_samples_in_window": 5340,
+    "hr_mean": 52.42,
+    "hr_median": 48.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "2638030",
+    "night": "1",
+    "n_epochs30": 969,
+    "n_sec": 29070,
+    "label_counts_raw": {
+      "-1": 21,
+      "0": 123,
+      "1": 42,
+      "2": 491,
+      "3": 126,
+      "5": 166
+    },
+    "label_counts_class": {
+      "-1": 21,
+      "0": 123,
+      "1": 533,
+      "2": 126,
+      "3": 166
+    },
+    "motion_samples": 1981989,
+    "motion_sample_hz": 50.26,
+    "motion_missing_sec": 0,
+    "hr_samples_in_window": 5543,
+    "hr_mean": 58.69,
+    "hr_median": 57.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "3509524",
+    "night": "1",
+    "n_epochs30": 417,
+    "n_sec": 12510,
+    "label_counts_raw": {
+      "0": 53,
+      "1": 23,
+      "2": 248,
+      "3": 45,
+      "5": 48
+    },
+    "label_counts_class": {
+      "0": 53,
+      "1": 271,
+      "2": 45,
+      "3": 48
+    },
+    "motion_samples": 1096000,
+    "motion_sample_hz": 50.88,
+    "motion_missing_sec": 0,
+    "hr_samples_in_window": 2501,
+    "hr_mean": 88.85,
+    "hr_median": 90.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "3997827",
+    "night": "1",
+    "n_epochs30": 977,
+    "n_sec": 29310,
+    "label_counts_raw": {
+      "-1": 19,
+      "0": 25,
+      "1": 35,
+      "2": 518,
+      "3": 87,
+      "5": 293
+    },
+    "label_counts_class": {
+      "-1": 19,
+      "0": 25,
+      "1": 553,
+      "2": 87,
+      "3": 293
+    },
+    "motion_samples": 1796000,
+    "motion_sample_hz": 50.88,
+    "motion_missing_sec": 0,
+    "hr_samples_in_window": 5680,
+    "hr_mean": 54.34,
+    "hr_median": 53.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "4018081",
+    "night": "1",
+    "n_epochs30": 510,
+    "n_sec": 15300,
+    "label_counts_raw": {
+      "0": 91,
+      "1": 14,
+      "2": 193,
+      "3": 177,
+      "5": 35
+    },
+    "label_counts_class": {
+      "0": 91,
+      "1": 207,
+      "2": 177,
+      "3": 35
+    },
+    "motion_samples": 1087256,
+    "motion_sample_hz": 51.2,
+    "motion_missing_sec": 494,
+    "hr_samples_in_window": 3060,
+    "hr_mean": 63.41,
+    "hr_median": 63.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "4314139",
+    "night": "1",
+    "n_epochs30": 970,
+    "n_sec": 29100,
+    "label_counts_raw": {
+      "-1": 9,
+      "0": 104,
+      "1": 74,
+      "2": 524,
+      "3": 96,
+      "5": 163
+    },
+    "label_counts_class": {
+      "-1": 9,
+      "0": 104,
+      "1": 598,
+      "2": 96,
+      "3": 163
+    },
+    "motion_samples": 1532000,
+    "motion_sample_hz": 49.95,
+    "motion_missing_sec": 0,
+    "hr_samples_in_window": 5581,
+    "hr_mean": 61.37,
+    "hr_median": 60.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "4426783",
+    "night": "1",
+    "n_epochs30": 980,
+    "n_sec": 29400,
+    "label_counts_raw": {
+      "0": 70,
+      "1": 61,
+      "2": 491,
+      "3": 55,
+      "5": 303
+    },
+    "label_counts_class": {
+      "0": 70,
+      "1": 552,
+      "2": 55,
+      "3": 303
+    },
+    "motion_samples": 1750000,
+    "motion_sample_hz": 51.2,
+    "motion_missing_sec": 0,
+    "hr_samples_in_window": 5642,
+    "hr_mean": 56.88,
+    "hr_median": 56.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "46343",
+    "night": "1",
+    "n_epochs30": 567,
+    "n_sec": 17010,
+    "label_counts_raw": {
+      "-1": 13,
+      "0": 85,
+      "1": 29,
+      "2": 170,
+      "3": 156,
+      "5": 114
+    },
+    "label_counts_class": {
+      "-1": 13,
+      "0": 85,
+      "1": 199,
+      "2": 156,
+      "3": 114
+    },
+    "motion_samples": 982000,
+    "motion_sample_hz": 64.0,
+    "motion_missing_sec": 0,
+    "hr_samples_in_window": 3302,
+    "hr_mean": 80.84,
+    "hr_median": 82.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "5132496",
+    "night": "1",
+    "n_epochs30": 465,
+    "n_sec": 13950,
+    "label_counts_raw": {
+      "0": 33,
+      "1": 59,
+      "2": 221,
+      "3": 152
+    },
+    "label_counts_class": {
+      "0": 33,
+      "1": 280,
+      "2": 152
+    },
+    "motion_samples": 1222000,
+    "motion_sample_hz": 51.2,
+    "motion_missing_sec": 14,
+    "hr_samples_in_window": 2790,
+    "hr_mean": 82.76,
+    "hr_median": 82.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "5383425",
+    "night": "1",
+    "n_epochs30": 978,
+    "n_sec": 29340,
+    "label_counts_raw": {
+      "-1": 2,
+      "0": 40,
+      "1": 52,
+      "2": 391,
+      "3": 34,
+      "4": 190,
+      "5": 269
+    },
+    "label_counts_class": {
+      "-1": 2,
+      "0": 40,
+      "1": 443,
+      "2": 224,
+      "3": 269
+    },
+    "motion_samples": 298000,
+    "motion_sample_hz": 10.02,
+    "motion_missing_sec": 9,
+    "hr_samples_in_window": 5616,
+    "hr_mean": 72.91,
+    "hr_median": 72.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "5498603",
+    "night": "1",
+    "n_epochs30": 759,
+    "n_sec": 22770,
+    "label_counts_raw": {
+      "-1": 15,
+      "0": 107,
+      "1": 43,
+      "2": 339,
+      "3": 157,
+      "5": 98
+    },
+    "label_counts_class": {
+      "-1": 15,
+      "0": 107,
+      "1": 382,
+      "2": 157,
+      "3": 98
+    },
+    "motion_samples": 1353000,
+    "motion_sample_hz": 51.2,
+    "motion_missing_sec": 79,
+    "hr_samples_in_window": 4388,
+    "hr_mean": 67.81,
+    "hr_median": 68.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "5797046",
+    "night": "1",
+    "n_epochs30": 962,
+    "n_sec": 28860,
+    "label_counts_raw": {
+      "-1": 23,
+      "0": 79,
+      "1": 52,
+      "2": 531,
+      "3": 129,
+      "5": 148
+    },
+    "label_counts_class": {
+      "-1": 23,
+      "0": 79,
+      "1": 583,
+      "2": 129,
+      "3": 148
+    },
+    "motion_samples": 1868000,
+    "motion_sample_hz": 51.2,
+    "motion_missing_sec": 0,
+    "hr_samples_in_window": 5588,
+    "hr_mean": 58.93,
+    "hr_median": 58.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "6220552",
+    "night": "1",
+    "n_epochs30": 982,
+    "n_sec": 29460,
+    "label_counts_raw": {
+      "-1": 27,
+      "0": 53,
+      "1": 49,
+      "2": 531,
+      "3": 181,
+      "5": 141
+    },
+    "label_counts_class": {
+      "-1": 27,
+      "0": 53,
+      "1": 580,
+      "2": 181,
+      "3": 141
+    },
+    "motion_samples": 1826000,
+    "motion_sample_hz": 51.2,
+    "motion_missing_sec": 0,
+    "hr_samples_in_window": 5696,
+    "hr_mean": 63.91,
+    "hr_median": 63.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "759667",
+    "night": "1",
+    "n_epochs30": 475,
+    "n_sec": 14250,
+    "label_counts_raw": {
+      "0": 18,
+      "1": 19,
+      "2": 138,
+      "3": 139,
+      "5": 161
+    },
+    "label_counts_class": {
+      "0": 18,
+      "1": 157,
+      "2": 139,
+      "3": 161
+    },
+    "motion_samples": 1188000,
+    "motion_sample_hz": 51.2,
+    "motion_missing_sec": 635,
+    "hr_samples_in_window": 2849,
+    "hr_mean": 65.02,
+    "hr_median": 65.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "7749105",
+    "night": "1",
+    "n_epochs30": 960,
+    "n_sec": 28800,
+    "label_counts_raw": {
+      "-1": 15,
+      "0": 205,
+      "1": 25,
+      "2": 364,
+      "3": 133,
+      "5": 218
+    },
+    "label_counts_class": {
+      "-1": 15,
+      "0": 205,
+      "1": 389,
+      "2": 133,
+      "3": 218
+    },
+    "motion_samples": 422000,
+    "motion_sample_hz": 64.0,
+    "motion_missing_sec": 24899,
+    "hr_samples_in_window": 836,
+    "hr_mean": 71.05,
+    "hr_median": 71.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "781756",
+    "night": "1",
+    "n_epochs30": 981,
+    "n_sec": 29430,
+    "label_counts_raw": {
+      "0": 83,
+      "1": 179,
+      "2": 461,
+      "3": 23,
+      "5": 235
+    },
+    "label_counts_class": {
+      "0": 83,
+      "1": 640,
+      "2": 23,
+      "3": 235
+    },
+    "motion_samples": 1567000,
+    "motion_sample_hz": 50.1,
+    "motion_missing_sec": 99,
+    "hr_samples_in_window": 16971,
+    "hr_mean": 49.62,
+    "hr_median": 49.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "8000685",
+    "night": "1",
+    "n_epochs30": 965,
+    "n_sec": 28950,
+    "label_counts_raw": {
+      "-1": 8,
+      "0": 33,
+      "1": 70,
+      "2": 531,
+      "3": 66,
+      "5": 257
+    },
+    "label_counts_class": {
+      "-1": 8,
+      "0": 33,
+      "1": 601,
+      "2": 66,
+      "3": 257
+    },
+    "motion_samples": 1654292,
+    "motion_sample_hz": 819.2,
+    "motion_missing_sec": 415,
+    "hr_samples_in_window": 5586,
+    "hr_mean": 67.89,
+    "hr_median": 68.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "8173033",
+    "night": "1",
+    "n_epochs30": 985,
+    "n_sec": 29550,
+    "label_counts_raw": {
+      "-1": 30,
+      "0": 29,
+      "1": 86,
+      "2": 441,
+      "3": 193,
+      "5": 206
+    },
+    "label_counts_class": {
+      "-1": 30,
+      "0": 29,
+      "1": 527,
+      "2": 193,
+      "3": 206
+    },
+    "motion_samples": 1590000,
+    "motion_sample_hz": 51.2,
+    "motion_missing_sec": 0,
+    "hr_samples_in_window": 5657,
+    "hr_mean": 66.4,
+    "hr_median": 66.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "8258170",
+    "night": "1",
+    "n_epochs30": 972,
+    "n_sec": 29160,
+    "label_counts_raw": {
+      "0": 95,
+      "1": 48,
+      "2": 400,
+      "3": 49,
+      "4": 83,
+      "5": 297
+    },
+    "label_counts_class": {
+      "0": 95,
+      "1": 448,
+      "2": 132,
+      "3": 297
+    },
+    "motion_samples": 295000,
+    "motion_sample_hz": 10.02,
+    "motion_missing_sec": 0,
+    "hr_samples_in_window": 5630,
+    "hr_mean": 55.22,
+    "hr_median": 54.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "844359",
+    "night": "1",
+    "n_epochs30": 949,
+    "n_sec": 28470,
+    "label_counts_raw": {
+      "-1": 52,
+      "0": 93,
+      "1": 75,
+      "2": 416,
+      "3": 114,
+      "5": 199
+    },
+    "label_counts_class": {
+      "-1": 52,
+      "0": 93,
+      "1": 491,
+      "2": 114,
+      "3": 199
+    },
+    "motion_samples": 1456000,
+    "motion_sample_hz": 49.95,
+    "motion_missing_sec": 79,
+    "hr_samples_in_window": 5473,
+    "hr_mean": 68.17,
+    "hr_median": 67.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "8530312",
+    "night": "1",
+    "n_epochs30": 966,
+    "n_sec": 28980,
+    "label_counts_raw": {
+      "-1": 19,
+      "0": 78,
+      "1": 72,
+      "2": 431,
+      "3": 103,
+      "5": 263
+    },
+    "label_counts_class": {
+      "-1": 19,
+      "0": 78,
+      "1": 503,
+      "2": 103,
+      "3": 263
+    },
+    "motion_samples": 1685000,
+    "motion_sample_hz": 51.2,
+    "motion_missing_sec": 2087,
+    "hr_samples_in_window": 5532,
+    "hr_mean": 62.43,
+    "hr_median": 61.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "8686948",
+    "night": "1",
+    "n_epochs30": 971,
+    "n_sec": 29130,
+    "label_counts_raw": {
+      "-1": 16,
+      "0": 49,
+      "1": 68,
+      "2": 508,
+      "3": 171,
+      "5": 159
+    },
+    "label_counts_class": {
+      "-1": 16,
+      "0": 49,
+      "1": 576,
+      "2": 171,
+      "3": 159
+    },
+    "motion_samples": 1535000,
+    "motion_sample_hz": 49.95,
+    "motion_missing_sec": 0,
+    "hr_samples_in_window": 5623,
+    "hr_mean": 71.61,
+    "hr_median": 71.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "8692923",
+    "night": "1",
+    "n_epochs30": 965,
+    "n_sec": 28950,
+    "label_counts_raw": {
+      "-1": 29,
+      "0": 110,
+      "1": 38,
+      "2": 439,
+      "3": 142,
+      "5": 207
+    },
+    "label_counts_class": {
+      "-1": 29,
+      "0": 110,
+      "1": 477,
+      "2": 142,
+      "3": 207
+    },
+    "motion_samples": 1825000,
+    "motion_sample_hz": 51.2,
+    "motion_missing_sec": 0,
+    "hr_samples_in_window": 5542,
+    "hr_mean": 65.76,
+    "hr_median": 65.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "9106476",
+    "night": "1",
+    "n_epochs30": 975,
+    "n_sec": 29250,
+    "label_counts_raw": {
+      "-1": 14,
+      "0": 87,
+      "1": 61,
+      "2": 566,
+      "3": 159,
+      "5": 88
+    },
+    "label_counts_class": {
+      "-1": 14,
+      "0": 87,
+      "1": 627,
+      "2": 159,
+      "3": 88
+    },
+    "motion_samples": 1639000,
+    "motion_sample_hz": 49.95,
+    "motion_missing_sec": 19,
+    "hr_samples_in_window": 5624,
+    "hr_mean": 73.84,
+    "hr_median": 74.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "9618981",
+    "night": "1",
+    "n_epochs30": 945,
+    "n_sec": 28350,
+    "label_counts_raw": {
+      "0": 94,
+      "1": 165,
+      "2": 348,
+      "3": 25,
+      "4": 83,
+      "5": 230
+    },
+    "label_counts_class": {
+      "0": 94,
+      "1": 513,
+      "2": 108,
+      "3": 230
+    },
+    "motion_samples": 8980334,
+    "motion_sample_hz": 50.26,
+    "motion_missing_sec": 0,
+    "hr_samples_in_window": 5426,
+    "hr_mean": 61.44,
+    "hr_median": 61.0,
+    "t0": 0.0
+  },
+  {
+    "dataset": "walch",
+    "subject": "9961348",
+    "night": "1",
+    "n_epochs30": 720,
+    "n_sec": 21600,
+    "label_counts_raw": {
+      "0": 71,
+      "1": 60,
+      "2": 369,
+      "3": 26,
+      "5": 194
+    },
+    "label_counts_class": {
+      "0": 71,
+      "1": 429,
+      "2": 26,
+      "3": 194
+    },
+    "motion_samples": 1710000,
+    "motion_sample_hz": 50.96,
+    "motion_missing_sec": 0,
+    "hr_samples_in_window": 12030,
+    "hr_mean": 56.92,
+    "hr_median": 53.0,
+    "t0": 0.0
+  }
+]

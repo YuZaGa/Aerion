@@ -1,0 +1,489 @@
+[
+  {
+    "file": "redmi_dec14_night.bin",
+    "size_bytes": 41549,
+    "bed_local": "2026-12-14 02:38:00",
+    "wake_local": "2026-12-14 09:59:00",
+    "window_min": 441,
+    "is_awake_flag": 1,
+    "packet_types": {
+      "101": 1,
+      "0": 50,
+      "10": 33,
+      "9": 10,
+      "1": 48,
+      "2": 3,
+      "3": 3
+    },
+    "motion_unique": [
+      0,
+      1,
+      2
+    ],
+    "motion_valid_sec": 26460,
+    "motion_missing_sec": 0,
+    "motion_valid_frac": 1.0,
+    "motion_missing_runs_sec": {
+      "n": 0,
+      "median": 0,
+      "max": 0
+    },
+    "bucket_counts": {
+      "0": 597,
+      "1": 149,
+      "2": 25714,
+      "3": 0
+    },
+    "bucket_frac": {
+      "0": 0.0226,
+      "1": 0.0056,
+      "2": 0.9718,
+      "3": 0.0
+    },
+    "runs": {
+      "0": {
+        "count": 120,
+        "mean": 4.97,
+        "median": 3.0,
+        "p95": 14.099999999999994,
+        "max": 27
+      },
+      "1": {
+        "count": 120,
+        "mean": 1.24,
+        "median": 1.0,
+        "p95": 2.049999999999997,
+        "max": 6
+      },
+      "2": {
+        "count": 146,
+        "mean": 176.12,
+        "median": 3.5,
+        "p95": 885.75,
+        "max": 3312
+      }
+    },
+    "transitions": {
+      "0->0": 477,
+      "0->1": 54,
+      "0->2": 66,
+      "1->0": 41,
+      "1->1": 29,
+      "1->2": 79,
+      "2->0": 79,
+      "2->1": 66,
+      "2->2": 25568
+    },
+    "hr_count": 436,
+    "hr_unit_sec": 60,
+    "hr_in_window": 430,
+    "hr_first_last": [
+      1797196440,
+      1797222540
+    ],
+    "hr_stats": {
+      "mean": 66.26,
+      "min": 56.0,
+      "max": 85.0,
+      "missing_frac": 0.0249
+    },
+    "epochs_30s": {
+      "total": 882,
+      "motion_any": 882,
+      "motion_full": 882,
+      "hr_present": 435,
+      "hr_present_frac": 0.4932
+    },
+    "rr_events": 30435
+  },
+  {
+    "file": "redmi_dec15_night.bin",
+    "size_bytes": 32771,
+    "bed_local": "2026-12-15 03:12:00",
+    "wake_local": "2026-12-15 08:56:00",
+    "window_min": 344,
+    "is_awake_flag": 1,
+    "packet_types": {
+      "101": 1,
+      "0": 40,
+      "10": 32,
+      "9": 4,
+      "1": 36,
+      "2": 1,
+      "3": 1
+    },
+    "motion_unique": [
+      -1,
+      0,
+      1,
+      2
+    ],
+    "motion_valid_sec": 20639,
+    "motion_missing_sec": 1,
+    "motion_valid_frac": 1.0,
+    "motion_missing_runs_sec": {
+      "n": 1,
+      "median": 1.0,
+      "max": 1
+    },
+    "bucket_counts": {
+      "0": 419,
+      "1": 231,
+      "2": 19989,
+      "3": 0
+    },
+    "bucket_frac": {
+      "0": 0.0203,
+      "1": 0.0112,
+      "2": 0.9685,
+      "3": 0.0
+    },
+    "runs": {
+      "0": {
+        "count": 136,
+        "mean": 3.08,
+        "median": 2.0,
+        "p95": 11.0,
+        "max": 31
+      },
+      "1": {
+        "count": 177,
+        "mean": 1.31,
+        "median": 1.0,
+        "p95": 3.0,
+        "max": 4
+      },
+      "2": {
+        "count": 216,
+        "mean": 92.54,
+        "median": 4.0,
+        "p95": 591.25,
+        "max": 2327
+      }
+    },
+    "transitions": {
+      "0->0": 283,
+      "0->1": 48,
+      "0->2": 88,
+      "1->0": 49,
+      "1->1": 54,
+      "1->2": 127,
+      "2->0": 87,
+      "2->1": 129,
+      "2->2": 19773
+    },
+    "hr_count": 328,
+    "hr_unit_sec": 60,
+    "hr_in_window": 327,
+    "hr_first_last": [
+      1797285540,
+      1797305160
+    ],
+    "hr_stats": {
+      "mean": 65.36,
+      "min": 54.0,
+      "max": 84.0,
+      "missing_frac": 0.0494
+    },
+    "epochs_30s": {
+      "total": 688,
+      "motion_any": 688,
+      "motion_full": 687,
+      "hr_present": 327,
+      "hr_present_frac": 0.4753
+    },
+    "rr_events": 23750
+  },
+  {
+    "file": "redmi_dec17_nap.bin",
+    "size_bytes": 1837,
+    "bed_local": "2026-12-17 10:04:00",
+    "wake_local": "2026-12-17 10:32:00",
+    "window_min": 28,
+    "is_awake_flag": 0,
+    "packet_types": {
+      "101": 1,
+      "0": 5,
+      "10": 3,
+      "9": 3,
+      "1": 1,
+      "2": 1,
+      "3": 1
+    },
+    "motion_unique": [
+      -1,
+      0,
+      1,
+      2
+    ],
+    "motion_valid_sec": 1617,
+    "motion_missing_sec": 63,
+    "motion_valid_frac": 0.9625,
+    "motion_missing_runs_sec": {
+      "n": 1,
+      "median": 63.0,
+      "max": 63
+    },
+    "bucket_counts": {
+      "0": 22,
+      "1": 6,
+      "2": 1589,
+      "3": 0
+    },
+    "bucket_frac": {
+      "0": 0.0136,
+      "1": 0.0037,
+      "2": 0.9827,
+      "3": 0.0
+    },
+    "runs": {
+      "0": {
+        "count": 3,
+        "mean": 7.33,
+        "median": 6.0,
+        "p95": 11.399999999999999,
+        "max": 12
+      },
+      "1": {
+        "count": 5,
+        "mean": 1.2,
+        "median": 1.0,
+        "p95": 1.7999999999999998,
+        "max": 2
+      },
+      "2": {
+        "count": 6,
+        "mean": 264.83,
+        "median": 1.0,
+        "p95": 1175.75,
+        "max": 1559
+      }
+    },
+    "transitions": {
+      "0->0": 19,
+      "0->1": 1,
+      "0->2": 2,
+      "1->0": 2,
+      "1->1": 1,
+      "1->2": 3,
+      "2->0": 1,
+      "2->1": 4,
+      "2->2": 1583
+    },
+    "hr_count": 13,
+    "hr_unit_sec": 60,
+    "hr_in_window": 12,
+    "hr_first_last": [
+      1797483000,
+      1797483720
+    ],
+    "hr_stats": {
+      "mean": 64.75,
+      "min": 61.0,
+      "max": 73.0,
+      "missing_frac": 0.5714
+    },
+    "epochs_30s": {
+      "total": 56,
+      "motion_any": 54,
+      "motion_full": 53,
+      "hr_present": 12,
+      "hr_present_frac": 0.2143
+    },
+    "rr_events": 637
+  },
+  {
+    "file": "redmi_dec17_night_snapshot.bin",
+    "size_bytes": 23523,
+    "bed_local": "2026-12-17 02:40:00",
+    "wake_local": "2026-12-17 07:03:00",
+    "window_min": 263,
+    "is_awake_flag": 0,
+    "packet_types": {
+      "101": 1,
+      "0": 30,
+      "10": 23,
+      "9": 3,
+      "1": 27,
+      "2": 1,
+      "3": 1
+    },
+    "motion_unique": [
+      0,
+      1,
+      2
+    ],
+    "motion_valid_sec": 15780,
+    "motion_missing_sec": 0,
+    "motion_valid_frac": 1.0,
+    "motion_missing_runs_sec": {
+      "n": 0,
+      "median": 0,
+      "max": 0
+    },
+    "bucket_counts": {
+      "0": 276,
+      "1": 119,
+      "2": 15385,
+      "3": 0
+    },
+    "bucket_frac": {
+      "0": 0.0175,
+      "1": 0.0075,
+      "2": 0.975,
+      "3": 0.0
+    },
+    "runs": {
+      "0": {
+        "count": 80,
+        "mean": 3.45,
+        "median": 2.0,
+        "p95": 10.0,
+        "max": 14
+      },
+      "1": {
+        "count": 87,
+        "mean": 1.37,
+        "median": 1.0,
+        "p95": 3.0,
+        "max": 4
+      },
+      "2": {
+        "count": 106,
+        "mean": 145.14,
+        "median": 8.0,
+        "p95": 766.75,
+        "max": 2580
+      }
+    },
+    "transitions": {
+      "0->0": 196,
+      "0->1": 35,
+      "0->2": 44,
+      "1->0": 25,
+      "1->1": 32,
+      "1->2": 62,
+      "2->0": 54,
+      "2->1": 52,
+      "2->2": 15279
+    },
+    "hr_count": 248,
+    "hr_unit_sec": 60,
+    "hr_in_window": 248,
+    "hr_first_last": [
+      1797456300,
+      1797471120
+    ],
+    "hr_stats": {
+      "mean": 62.76,
+      "min": 56.0,
+      "max": 77.0,
+      "missing_frac": 0.057
+    },
+    "epochs_30s": {
+      "total": 526,
+      "motion_any": 526,
+      "motion_full": 526,
+      "hr_present": 248,
+      "hr_present_frac": 0.4715
+    },
+    "rr_events": 16875
+  },
+  {
+    "file": "tablet_1797483720_22_t0_s8_d0_v2.bin",
+    "size_bytes": 5375,
+    "bed_local": "2026-12-17 10:04:00",
+    "wake_local": "2026-12-17 10:32:00",
+    "window_min": 28,
+    "is_awake_flag": 1,
+    "packet_types": {
+      "101": 1,
+      "0": 9,
+      "10": 7,
+      "9": 4,
+      "1": 5,
+      "2": 1,
+      "3": 1
+    },
+    "motion_unique": [
+      0,
+      1,
+      2
+    ],
+    "motion_valid_sec": 1680,
+    "motion_missing_sec": 0,
+    "motion_valid_frac": 1.0,
+    "motion_missing_runs_sec": {
+      "n": 0,
+      "median": 0,
+      "max": 0
+    },
+    "bucket_counts": {
+      "0": 22,
+      "1": 6,
+      "2": 1652,
+      "3": 0
+    },
+    "bucket_frac": {
+      "0": 0.0131,
+      "1": 0.0036,
+      "2": 0.9833,
+      "3": 0.0
+    },
+    "runs": {
+      "0": {
+        "count": 3,
+        "mean": 7.33,
+        "median": 6.0,
+        "p95": 11.399999999999999,
+        "max": 12
+      },
+      "1": {
+        "count": 5,
+        "mean": 1.2,
+        "median": 1.0,
+        "p95": 1.7999999999999998,
+        "max": 2
+      },
+      "2": {
+        "count": 6,
+        "mean": 275.33,
+        "median": 1.0,
+        "p95": 1223.0,
+        "max": 1622
+      }
+    },
+    "transitions": {
+      "0->0": 19,
+      "0->1": 1,
+      "0->2": 2,
+      "1->0": 2,
+      "1->1": 1,
+      "1->2": 3,
+      "2->0": 1,
+      "2->1": 4,
+      "2->2": 1646
+    },
+    "hr_count": 13,
+    "hr_unit_sec": 60,
+    "hr_in_window": 12,
+    "hr_first_last": [
+      1797483000,
+      1797483720
+    ],
+    "hr_stats": {
+      "mean": 64.75,
+      "min": 61.0,
+      "max": 73.0,
+      "missing_frac": 0.5714
+    },
+    "epochs_30s": {
+      "total": 56,
+      "motion_any": 56,
+      "motion_full": 56,
+      "hr_present": 12,
+      "hr_present_frac": 0.2143
+    },
+    "rr_events": 3210
+  }
+]

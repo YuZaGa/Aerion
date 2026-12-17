@@ -1,0 +1,637 @@
+[
+  {
+    "feature": "ctx_epoch",
+    "gain": 515535.34121227264,
+    "split_count": 1683
+  },
+  {
+    "feature": "hr_5m_std",
+    "gain": 376482.0144891739,
+    "split_count": 696
+  },
+  {
+    "feature": "mot_30m_transpm",
+    "gain": 325920.92719459534,
+    "split_count": 215
+  },
+  {
+    "feature": "ctx_phase_sin",
+    "gain": 319517.71373558044,
+    "split_count": 1046
+  },
+  {
+    "feature": "ctx_frac_elapsed",
+    "gain": 308503.0231142044,
+    "split_count": 976
+  },
+  {
+    "feature": "ctx_night_minutes",
+    "gain": 174634.4727458954,
+    "split_count": 2243
+  },
+  {
+    "feature": "mot_15m_transpm",
+    "gain": 137489.16581726074,
+    "split_count": 199
+  },
+  {
+    "feature": "mot_30m_nz",
+    "gain": 132679.5446844101,
+    "split_count": 160
+  },
+  {
+    "feature": "hr_2m_std",
+    "gain": 125158.85864067078,
+    "split_count": 377
+  },
+  {
+    "feature": "ctx_phase_cos",
+    "gain": 112474.76243972778,
+    "split_count": 1029
+  },
+  {
+    "feature": "ctx_min_since_start",
+    "gain": 101300.15472888947,
+    "split_count": 346
+  },
+  {
+    "feature": "hr_15m_std",
+    "gain": 95920.46894073486,
+    "split_count": 790
+  },
+  {
+    "feature": "hr_60m_max",
+    "gain": 78357.25898170471,
+    "split_count": 1141
+  },
+  {
+    "feature": "hr_night_median",
+    "gain": 77541.46739768982,
+    "split_count": 945
+  },
+  {
+    "feature": "hr_60m_slope",
+    "gain": 74739.83217144012,
+    "split_count": 1024
+  },
+  {
+    "feature": "hr_15m_slope",
+    "gain": 66993.11101531982,
+    "split_count": 644
+  },
+  {
+    "feature": "hr_60m_devnight",
+    "gain": 64528.393218040466,
+    "split_count": 975
+  },
+  {
+    "feature": "hr_60m_std",
+    "gain": 64021.748410224915,
+    "split_count": 1050
+  },
+  {
+    "feature": "mot_30m_ent",
+    "gain": 62243.60485839844,
+    "split_count": 162
+  },
+  {
+    "feature": "hr_30m_max",
+    "gain": 61416.19795417786,
+    "split_count": 867
+  },
+  {
+    "feature": "hr_30m_slope",
+    "gain": 60643.87235069275,
+    "split_count": 755
+  },
+  {
+    "feature": "hr_night_mad",
+    "gain": 56876.924429893494,
+    "split_count": 652
+  },
+  {
+    "feature": "hr_30m_std",
+    "gain": 56161.167390823364,
+    "split_count": 782
+  },
+  {
+    "feature": "hr_15m_devnight",
+    "gain": 52861.71441555023,
+    "split_count": 658
+  },
+  {
+    "feature": "hr_5m_slope",
+    "gain": 52295.59068584442,
+    "split_count": 354
+  },
+  {
+    "feature": "mot_60m_burstpm",
+    "gain": 52209.61556625366,
+    "split_count": 577
+  },
+  {
+    "feature": "mot_15m_burstpm",
+    "gain": 51837.87047767639,
+    "split_count": 205
+  },
+  {
+    "feature": "hr_5m_devnight",
+    "gain": 51537.85443019867,
+    "split_count": 375
+  },
+  {
+    "feature": "hr_60m_n",
+    "gain": 51291.93174648285,
+    "split_count": 659
+  },
+  {
+    "feature": "hr_60m_mean",
+    "gain": 49550.40960407257,
+    "split_count": 761
+  },
+  {
+    "feature": "mot_30m_mean",
+    "gain": 47756.59555244446,
+    "split_count": 192
+  },
+  {
+    "feature": "hr_30m_min",
+    "gain": 45417.264852523804,
+    "split_count": 555
+  },
+  {
+    "feature": "hr_60m_min",
+    "gain": 44929.10685920715,
+    "split_count": 676
+  },
+  {
+    "feature": "hr_15m_max",
+    "gain": 44439.54052257538,
+    "split_count": 633
+  },
+  {
+    "feature": "hr_delta_5m_30m",
+    "gain": 42994.72338676453,
+    "split_count": 479
+  },
+  {
+    "feature": "hr_30m_devnight",
+    "gain": 41997.29788303375,
+    "split_count": 676
+  },
+  {
+    "feature": "mot_30m_burstpm",
+    "gain": 41072.54934215546,
+    "split_count": 303
+  },
+  {
+    "feature": "mot_30m_adiff",
+    "gain": 40608.46096611023,
+    "split_count": 164
+  },
+  {
+    "feature": "hr_30m_mean",
+    "gain": 37835.75644874573,
+    "split_count": 585
+  },
+  {
+    "feature": "hr_15m_mean",
+    "gain": 33629.22637653351,
+    "split_count": 504
+  },
+  {
+    "feature": "mot_60m_b1",
+    "gain": 31388.998028755188,
+    "split_count": 371
+  },
+  {
+    "feature": "hr_15m_min",
+    "gain": 30921.88549900055,
+    "split_count": 382
+  },
+  {
+    "feature": "hr_30m_n",
+    "gain": 27410.2029504776,
+    "split_count": 371
+  },
+  {
+    "feature": "mot_60m_b3",
+    "gain": 25816.749890327454,
+    "split_count": 380
+  },
+  {
+    "feature": "mot_30m_b1",
+    "gain": 24386.245453834534,
+    "split_count": 243
+  },
+  {
+    "feature": "mot_60m_std",
+    "gain": 23255.124885559082,
+    "split_count": 307
+  },
+  {
+    "feature": "mot_30m_std",
+    "gain": 22919.04487133026,
+    "split_count": 243
+  },
+  {
+    "feature": "hr_epoch_dev_scaled",
+    "gain": 22623.526294708252,
+    "split_count": 211
+  },
+  {
+    "feature": "mot_15m_nz",
+    "gain": 22352.406388282776,
+    "split_count": 87
+  },
+  {
+    "feature": "hr_5m_max",
+    "gain": 21093.759587287903,
+    "split_count": 265
+  },
+  {
+    "feature": "mot_60m_ent",
+    "gain": 21009.850163459778,
+    "split_count": 225
+  },
+  {
+    "feature": "mot_60m_nz",
+    "gain": 20987.8502035141,
+    "split_count": 230
+  },
+  {
+    "feature": "mot_15m_b1",
+    "gain": 20103.065064430237,
+    "split_count": 130
+  },
+  {
+    "feature": "mot_60m_valid",
+    "gain": 18363.006752967834,
+    "split_count": 316
+  },
+  {
+    "feature": "hr_5m_mean",
+    "gain": 17964.037338256836,
+    "split_count": 274
+  },
+  {
+    "feature": "mot_60m_mean",
+    "gain": 17637.2452583313,
+    "split_count": 227
+  },
+  {
+    "feature": "mot_60m_transpm",
+    "gain": 17627.708017349243,
+    "split_count": 207
+  },
+  {
+    "feature": "mot_60m_adiff",
+    "gain": 17399.01812171936,
+    "split_count": 239
+  },
+  {
+    "feature": "hr_2m_devnight",
+    "gain": 15671.629323005676,
+    "split_count": 178
+  },
+  {
+    "feature": "hr_1m_std",
+    "gain": 15540.235725402832,
+    "split_count": 174
+  },
+  {
+    "feature": "mot_60m_b2",
+    "gain": 14469.26513004303,
+    "split_count": 236
+  },
+  {
+    "feature": "hr_2m_max",
+    "gain": 13015.684098243713,
+    "split_count": 94
+  },
+  {
+    "feature": "mot_30m_b3",
+    "gain": 12913.003804206848,
+    "split_count": 200
+  },
+  {
+    "feature": "mot_15m_ent",
+    "gain": 12647.661057472229,
+    "split_count": 124
+  },
+  {
+    "feature": "hr_2m_slope",
+    "gain": 12164.503089904785,
+    "split_count": 148
+  },
+  {
+    "feature": "mot_5m_burstpm",
+    "gain": 12000.795063972473,
+    "split_count": 84
+  },
+  {
+    "feature": "mot_30m_b2",
+    "gain": 11679.27091217041,
+    "split_count": 186
+  },
+  {
+    "feature": "hr_5m_min",
+    "gain": 11434.83136844635,
+    "split_count": 186
+  },
+  {
+    "feature": "mot_15m_mean",
+    "gain": 10978.16178226471,
+    "split_count": 106
+  },
+  {
+    "feature": "hr_delta_1m_5m",
+    "gain": 10240.067375183105,
+    "split_count": 169
+  },
+  {
+    "feature": "mot_5m_nz",
+    "gain": 9956.25517654419,
+    "split_count": 53
+  },
+  {
+    "feature": "hr_15m_n",
+    "gain": 9783.87270450592,
+    "split_count": 179
+  },
+  {
+    "feature": "hr_2m_mean",
+    "gain": 9578.95491886139,
+    "split_count": 157
+  },
+  {
+    "feature": "mot_15m_std",
+    "gain": 9438.098858833313,
+    "split_count": 145
+  },
+  {
+    "feature": "mot_15m_adiff",
+    "gain": 9265.253149986267,
+    "split_count": 93
+  },
+  {
+    "feature": "mot_30m_valid",
+    "gain": 8132.671211242676,
+    "split_count": 138
+  },
+  {
+    "feature": "mot_5m_b1",
+    "gain": 7782.974884033203,
+    "split_count": 54
+  },
+  {
+    "feature": "hr_2m_min",
+    "gain": 7022.219776153564,
+    "split_count": 115
+  },
+  {
+    "feature": "mot_15m_b3",
+    "gain": 6581.540789604187,
+    "split_count": 103
+  },
+  {
+    "feature": "mot_5m_transpm",
+    "gain": 6470.011590003967,
+    "split_count": 42
+  },
+  {
+    "feature": "hr_1m_devnight",
+    "gain": 6163.227288246155,
+    "split_count": 95
+  },
+  {
+    "feature": "mot_5m_adiff",
+    "gain": 5387.0854749679565,
+    "split_count": 31
+  },
+  {
+    "feature": "mot_15m_b2",
+    "gain": 5051.52919960022,
+    "split_count": 107
+  },
+  {
+    "feature": "hr_1m_max",
+    "gain": 4216.79890537262,
+    "split_count": 53
+  },
+  {
+    "feature": "hr_1m_mean",
+    "gain": 4071.784203529358,
+    "split_count": 88
+  },
+  {
+    "feature": "hr_1m_min",
+    "gain": 3742.200406074524,
+    "split_count": 59
+  },
+  {
+    "feature": "mot_2m_b1",
+    "gain": 3621.256739616394,
+    "split_count": 19
+  },
+  {
+    "feature": "hr_5m_n",
+    "gain": 3480.318801879883,
+    "split_count": 72
+  },
+  {
+    "feature": "hr_epoch_gap_sec",
+    "gain": 3390.208402633667,
+    "split_count": 97
+  },
+  {
+    "feature": "mot_15m_valid",
+    "gain": 3286.854594230652,
+    "split_count": 48
+  },
+  {
+    "feature": "hr_1m_slope",
+    "gain": 2689.3965616226196,
+    "split_count": 79
+  },
+  {
+    "feature": "mot_5m_std",
+    "gain": 2677.8677015304565,
+    "split_count": 65
+  },
+  {
+    "feature": "mot_5m_ent",
+    "gain": 2568.2783193588257,
+    "split_count": 32
+  },
+  {
+    "feature": "mot_5m_mean",
+    "gain": 2095.19881439209,
+    "split_count": 26
+  },
+  {
+    "feature": "hr_2m_n",
+    "gain": 1996.4278964996338,
+    "split_count": 41
+  },
+  {
+    "feature": "mot_2m_std",
+    "gain": 1516.4062967300415,
+    "split_count": 35
+  },
+  {
+    "feature": "mot_2m_mean",
+    "gain": 1383.6641063690186,
+    "split_count": 20
+  },
+  {
+    "feature": "mot_2m_transpm",
+    "gain": 1211.456407546997,
+    "split_count": 14
+  },
+  {
+    "feature": "mot_1m_std",
+    "gain": 1125.1958045959473,
+    "split_count": 21
+  },
+  {
+    "feature": "mot_5m_b3",
+    "gain": 875.6027021408081,
+    "split_count": 22
+  },
+  {
+    "feature": "mot_5m_b2",
+    "gain": 816.7269039154053,
+    "split_count": 22
+  },
+  {
+    "feature": "mot_5m_valid",
+    "gain": 723.5082950592041,
+    "split_count": 12
+  },
+  {
+    "feature": "mot_2m_nz",
+    "gain": 653.3848991394043,
+    "split_count": 16
+  },
+  {
+    "feature": "mot_2m_ent",
+    "gain": 641.7391457557678,
+    "split_count": 13
+  },
+  {
+    "feature": "mot_1m_mean",
+    "gain": 492.3365993499756,
+    "split_count": 8
+  },
+  {
+    "feature": "mot_1m_ent",
+    "gain": 457.3625011444092,
+    "split_count": 9
+  },
+  {
+    "feature": "mot_1m_adiff",
+    "gain": 443.797399520874,
+    "split_count": 6
+  },
+  {
+    "feature": "mot_1m_stillsec",
+    "gain": 386.8451042175293,
+    "split_count": 12
+  },
+  {
+    "feature": "mot_1m_transpm",
+    "gain": 369.5889005661011,
+    "split_count": 9
+  },
+  {
+    "feature": "mot_5m_stillsec",
+    "gain": 350.8404016494751,
+    "split_count": 14
+  },
+  {
+    "feature": "mot_2m_stillsec",
+    "gain": 322.9678010940552,
+    "split_count": 14
+  },
+  {
+    "feature": "mot_1m_nz",
+    "gain": 317.6363983154297,
+    "split_count": 7
+  },
+  {
+    "feature": "hr_1m_n",
+    "gain": 310.233606338501,
+    "split_count": 10
+  },
+  {
+    "feature": "mot_2m_burstpm",
+    "gain": 216.83250045776367,
+    "split_count": 8
+  },
+  {
+    "feature": "mot_1m_b2",
+    "gain": 216.77379989624023,
+    "split_count": 5
+  },
+  {
+    "feature": "mot_2m_b2",
+    "gain": 170.80150032043457,
+    "split_count": 6
+  },
+  {
+    "feature": "mot_2m_adiff",
+    "gain": 157.2598991394043,
+    "split_count": 3
+  },
+  {
+    "feature": "mot_2m_b3",
+    "gain": 146.33390045166016,
+    "split_count": 5
+  },
+  {
+    "feature": "mot_1m_burstpm",
+    "gain": 118.03609848022461,
+    "split_count": 5
+  },
+  {
+    "feature": "mot_2m_valid",
+    "gain": 82.73040103912354,
+    "split_count": 3
+  },
+  {
+    "feature": "hr_epoch_missing",
+    "gain": 39.91059875488281,
+    "split_count": 1
+  },
+  {
+    "feature": "mot_1m_valid",
+    "gain": 30.40559959411621,
+    "split_count": 1
+  },
+  {
+    "feature": "mot_1m_b1",
+    "gain": 29.392199516296387,
+    "split_count": 2
+  },
+  {
+    "feature": "mot_60m_stillsec",
+    "gain": 0.0,
+    "split_count": 0
+  },
+  {
+    "feature": "mot_30m_stillsec",
+    "gain": 0.0,
+    "split_count": 0
+  },
+  {
+    "feature": "mot_15m_stillsec",
+    "gain": 0.0,
+    "split_count": 0
+  },
+  {
+    "feature": "mot_1m_b3",
+    "gain": 0.0,
+    "split_count": 0
+  }
+]
