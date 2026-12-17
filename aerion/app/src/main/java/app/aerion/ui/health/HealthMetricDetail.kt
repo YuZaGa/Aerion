@@ -485,9 +485,14 @@ private fun SleepDetail(
                     LegendDot(AerionColors.TargetGreen, "REM")
                     LegendDot(AerionColors.LoadAmber, "Awake")
                 }
+                Text(
+                    "Derived on-device from watch movement, heart rate and RR intervals.",
+                    color = AerionColors.TextMuted,
+                    fontSize = 10.sp
+                )
             } else {
                 Text(
-                    "No stage timeline stored for this night yet. The watch sends stages with sleep detail files.",
+                    "No stage timeline stored for this night yet.",
                     color = AerionColors.TextMuted,
                     fontSize = 13.sp
                 )
@@ -592,14 +597,16 @@ private fun SleepDetail(
                     accent = AerionColors.BelowSky
                 )
             )
-            add(
-                StatItem(
-                    label = "Average breathing rate",
-                    value = rr?.let { "$it /min" } ?: "--",
-                    sub = HealthInsights.breathingStatus(rr) ?: "no breathing field",
-                    accent = AerionColors.SleepIndigo
+            if (rr != null) {
+                add(
+                    StatItem(
+                        label = "Average breathing rate",
+                        value = "$rr /min",
+                        sub = HealthInsights.breathingStatus(rr) ?: "watch estimate",
+                        accent = AerionColors.SleepIndigo
+                    )
                 )
-            )
+            }
             if (hrv != null) {
                 add(
                     StatItem(

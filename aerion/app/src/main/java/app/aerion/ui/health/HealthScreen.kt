@@ -464,14 +464,16 @@ fun HealthScreen(
                             accent = AerionColors.BelowSky
                         )
                     )
-                    add(
-                        StatItem(
-                            label = "Average breathing rate",
-                            value = night?.avgRespiratoryRate?.let { "$it /min" } ?: "--",
-                            sub = HealthInsights.breathingStatus(night?.avgRespiratoryRate) ?: "no breathing field",
-                            accent = AerionColors.SleepIndigo
+                    night?.avgRespiratoryRate?.let { rate ->
+                        add(
+                            StatItem(
+                                label = "Average breathing rate",
+                                value = "$rate /min",
+                                sub = HealthInsights.breathingStatus(rate) ?: "watch estimate",
+                                accent = AerionColors.SleepIndigo
+                            )
                         )
-                    )
+                    }
                     val extraSub = buildList {
                         night?.hrvRmssdMs?.let { add("HRV ${"%.0f".format(it)} ms") }
                         night?.snoreAvg?.let { if (it > 0f) add("Snore ${"%.2f".format(it)}") }

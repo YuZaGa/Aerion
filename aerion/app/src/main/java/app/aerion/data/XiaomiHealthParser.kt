@@ -577,20 +577,35 @@ object XiaomiHealthParser {
         }
 
         val sleepHrSamples = ArrayList<Int>()
+        val sleepHrTimesSec = ArrayList<Long>()
         val sleepSpo2Samples = ArrayList<Int>()
         val snoreSamples = ArrayList<Float>()
+
+        val sessionStartMs = bedTime.toLong() * 1000L
+        val sessionEndMs = wakeupTime.toLong() * 1000L
+        val epochCount = ((sessionEndMs - sessionStartMs) / 60_000L).toInt().coerceAtLeast(0)
+        val motionPerMinute = IntArray(epochCount)
+        val hrPerMinute = IntArray(epochCount) { -1 }
+        val rrByMinute = arrayOfNulls<MutableList<Int>>(epochCount)
 
         try {
             // Heart-rate samples section
             if (valid(headerIdx)) {
-                buf.short // unit
+                val hrUnit = buf.short.toInt() and 0xFFFF
                 val count = buf.short.toInt() and 0xFFFF
                 if (count > 0) {
-                    if (version >= 2) buf.int // firstRecordTime
+                    val firstRecordTime: Long = if (version >= 2) {
+                        (buf.int.toLong() and 0xFFFFFFFFL)
+                    } else {
+                        bedTime.toLong() and 0xFFFFFFFFL
+                    }
                     if (buf.remaining() < count) return null
-                    repeat(count) {
+                    for (i in 0 until count) {
                         val v = buf.get().toInt() and 0xFF
-                        if (v in 20..250) sleepHrSamples.add(v)
+                        if (v in 20..250) {
+                            sleepHrSamples.add(v)
+                            sleepHrTimesSec.add(firstRecordTime + i.toLong() * hrUnit.coerceAtLeast(1).toLong())
+                        }
                     }
                 }
             }
@@ -660,11 +675,37 @@ object XiaomiHealthParser {
                 buf.get(payload)
                 val db = ByteBuffer.wrap(payload).order(ByteOrder.BIG_ENDIAN)
                 when (type) {
+                    0 -> {
+                        // 1 Hz motion stream, 2 bits per sample, 600 samples (10 min) per packet.
+                        // Packet timestamp is the end of the 10-minute window.
+                        if (payload.isNotEmpty() && epochCount > 0) {
+                            val sampleCount = payload.size * 4
+                            val blockEndMs = normalizePacketTimestampMs(ts)
+                            val blockStartMs = blockEndMs - sampleCount * 1000L
+                            for (i in 0 until sampleCount) {
+                                val b = payload[i / 4].toInt() and 0xFF
+                                val value = (b shr (6 - 2 * (i % 4))) and 3
+                                if (value != 2) {
+                                    val sampleTs = blockStartMs + i * 1000L
+                                    val minute = ((sampleTs - sessionStartMs) / 60_000L).toInt()
+                                    if (minute in 0 until epochCount) motionPerMinute[minute]++
+                                }
+                            }
+                        }
+                    }
                     1 -> {
-                        // RR intervals: 1 byte = 10 ms units
+                        // Beat intervals: 1 byte = 10 ms units; packet timestamp = first beat.
+                        val packetStartMs = normalizePacketTimestampMs(ts)
+                        var cursorMs = packetStartMs
                         while (db.remaining() >= 1) {
                             val ms = (db.get().toInt() and 0xFF) * 10
                             if (ms in 250..3000) rrIntervalsMs.add(ms)
+                            cursorMs += ms
+                            val minute = ((cursorMs - sessionStartMs) / 60_000L).toInt()
+                            if (minute in 0 until epochCount) {
+                                val list = rrByMinute[minute] ?: ArrayList<Int>().also { rrByMinute[minute] = it }
+                                list.add(ms)
+                            }
                         }
                     }
                     16 -> {
@@ -679,11 +720,7 @@ object XiaomiHealthParser {
                         }
                     }
                     17 -> {
-                        val baseTime = when {
-                            ts > 100_000_000_000_000L -> ts / 1_000_000L
-                            ts > 10_000_000_000L -> ts
-                            else -> ts * 1000L
-                        }
+                        val baseTime = normalizePacketTimestampMs(ts)
                         var currentTime = baseTime
                         while (db.remaining() >= 2) {
                             val v = db.short.toInt() and 0xFFFF
@@ -710,9 +747,35 @@ object XiaomiHealthParser {
         }
 
         if (bedTime <= 0 || wakeupTime <= bedTime) return null
-        val startMs = bedTime.toLong() * 1000L
-        val endMs = wakeupTime.toLong() * 1000L
+        val startMs = sessionStartMs
+        val endMs = sessionEndMs
         val windowMin = ((endMs - startMs) / 60_000L).toInt().coerceAtLeast(0)
+
+        // Redmi Watch 2 Lite v2 sleep files contain no explicit stage packets (no summary
+        // type 16, no stage timeline type 17), only 1 Hz motion + HR + RR data. Derive a
+        // 1-minute stage timeline locally from those measured signals when stages are absent.
+        if (stages.isEmpty() && deepMin == null && lightMin == null && remMin == null && epochCount > 0) {
+            for (i in sleepHrSamples.indices) {
+                val minute = ((sleepHrTimesSec[i] * 1000L - sessionStartMs) / 60_000L).toInt()
+                if (minute in 0 until epochCount) hrPerMinute[minute] = sleepHrSamples[i]
+            }
+            val estimate = SleepStageEstimator.estimate(
+                startMs = sessionStartMs,
+                endMs = sessionEndMs,
+                motionPerMinute = motionPerMinute,
+                watchHrPerMinute = hrPerMinute,
+                rrIntervalsByMinute = rrByMinute
+            )
+            if (estimate != null) {
+                stages.addAll(estimate.stages)
+                deepMin = estimate.deepMinutes
+                lightMin = estimate.lightMinutes
+                remMin = estimate.remMinutes
+                awakeMin = estimate.awakeMinutes
+                total = estimate.totalSleepMinutes
+            }
+        }
+
         val sleepTotal = total?.takeIf { it > 0 } ?: windowMin
         val inBed = maxOf(
             sleepTotal,
@@ -721,16 +784,11 @@ object XiaomiHealthParser {
 
         val avgSleepHr = sleepHrSamples.takeIf { it.isNotEmpty() }?.average()?.toInt()
             ?: rrIntervalsMs.takeIf { it.isNotEmpty() }?.let { 60_000.0 / it.average() }?.toInt()
-        val hrvRmssd = if (rrIntervalsMs.size >= 2) {
-            var sumSq = 0.0
-            for (i in 1 until rrIntervalsMs.size) {
-                val diff = (rrIntervalsMs[i] - rrIntervalsMs[i - 1]).toDouble()
-                sumSq += diff * diff
-            }
-            kotlin.math.sqrt(sumSq / (rrIntervalsMs.size - 1)).toFloat()
-        } else {
-            null
-        }
+        // Whole-night raw RMSSD from these beat intervals is artifact-prone on this watch
+        // (e.g. 266 ms on a normal night) and is not a validated HRV measurement; leave unset.
+        val hrvRmssd: Float? = null
+        val rawRespRate = respiratoryRates.takeIf { it.isNotEmpty() }?.average()?.toInt()
+        val avgRespRate = rawRespRate?.takeIf { it in 8..30 }
 
         val session = SleepSession(
             startMs = startMs,
@@ -748,13 +806,20 @@ object XiaomiHealthParser {
             spo2Avg = sleepSpo2Samples.takeIf { it.isNotEmpty() }?.average()?.toInt(),
             spo2Min = sleepSpo2Samples.minOrNull(),
             spo2Max = sleepSpo2Samples.maxOrNull(),
-            avgRespiratoryRate = respiratoryRates.takeIf { it.isNotEmpty() }?.average()?.toInt(),
+            avgRespiratoryRate = avgRespRate,
             hrvRmssdMs = hrvRmssd,
             snoreAvg = snoreSamples.takeIf { it.isNotEmpty() }?.average()?.toFloat(),
             sleepQuality = sleepQuality,
             wakeUps = wakeCount
         )
         return ParsedHealthFile.Sleep(session, stages)
+    }
+
+    /** Xiaomi packet timestamps are seen in ns, ms or seconds depending on packet type. */
+    private fun normalizePacketTimestampMs(ts: Long): Long = when {
+        ts > 100_000_000_000_000L -> ts / 1_000_000L // nanoseconds -> ms
+        ts > 10_000_000_000L -> ts // milliseconds
+        else -> ts * 1000L // seconds -> ms
     }
 
     private fun decodeSleepStage(rawStage: Int): Int = when (rawStage) {
