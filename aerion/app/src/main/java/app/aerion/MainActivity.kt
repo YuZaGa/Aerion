@@ -1528,7 +1528,8 @@ class MainActivity : ComponentActivity() {
         targetHigh = prefs.getInt(KEY_TARGET_HIGH, 140),
         soundAlerts = prefs.getBoolean(KEY_SOUND, false),
         hapticAlerts = prefs.getBoolean(KEY_HAPTIC, true),
-        weeklyGoalMinutes = prefs.getInt(KEY_WEEKLY_GOAL, 150)
+        weeklyGoalMinutes = prefs.getInt(KEY_WEEKLY_GOAL, 150),
+        keepSleepOnWatch = prefs.getBoolean(KEY_KEEP_SLEEP_ON_WATCH, false)
     )
 
     private fun saveSettings(s: AerionSettings) {
@@ -1540,6 +1541,7 @@ class MainActivity : ComponentActivity() {
             .putBoolean(KEY_SOUND, s.soundAlerts)
             .putBoolean(KEY_HAPTIC, s.hapticAlerts)
             .putInt(KEY_WEEKLY_GOAL, s.weeklyGoalMinutes)
+            .putBoolean(KEY_KEEP_SLEEP_ON_WATCH, s.keepSleepOnWatch)
             .apply()
     }
 
@@ -1598,6 +1600,7 @@ class MainActivity : ComponentActivity() {
         private const val KEY_SOUND = "sound_alerts"
         private const val KEY_HAPTIC = "haptic_alerts"
         private const val KEY_WEEKLY_GOAL = "weekly_goal_min"
+        private const val KEY_KEEP_SLEEP_ON_WATCH = "keep_sleep_on_watch"
         private const val KEY_JOURNEY_KM = "journey_completed_km"
         private const val KEY_RESISTANCE_LV = "resistance_level"
         private const val DEFAULT_MAC = ""

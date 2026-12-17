@@ -92,7 +92,9 @@ data class SleepSession(
     val hrvRmssdMs: Float? = null,
     val snoreAvg: Float? = null,
     val sleepQuality: Int? = null,
-    val wakeUps: Int? = null
+    val wakeUps: Int? = null,
+    /** For Xiaomi sleep detail files: true once the watch marked the night as finished (isSleepFinish). */
+    val isFinalized: Boolean? = null
 ) {
     val efficiencyPercent: Int?
         get() {

@@ -810,7 +810,8 @@ object XiaomiHealthParser {
             hrvRmssdMs = hrvRmssd,
             snoreAvg = snoreSamples.takeIf { it.isNotEmpty() }?.average()?.toFloat(),
             sleepQuality = sleepQuality,
-            wakeUps = wakeCount
+            wakeUps = wakeCount,
+            isFinalized = isAwake != 0
         )
         return ParsedHealthFile.Sleep(session, stages)
     }

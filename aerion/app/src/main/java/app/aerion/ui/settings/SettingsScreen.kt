@@ -46,7 +46,8 @@ data class AerionSettings(
     val targetHigh: Int,
     val soundAlerts: Boolean,
     val hapticAlerts: Boolean,
-    val weeklyGoalMinutes: Int
+    val weeklyGoalMinutes: Int,
+    val keepSleepOnWatch: Boolean = false
 )
 
 @Composable
@@ -91,6 +92,7 @@ fun SettingsScreen(
     var goalText by remember(settings.weeklyGoalMinutes) { mutableStateOf(settings.weeklyGoalMinutes.toString()) }
     var sound by remember(settings.soundAlerts) { mutableStateOf(settings.soundAlerts) }
     var haptic by remember(settings.hapticAlerts) { mutableStateOf(settings.hapticAlerts) }
+    var keepSleep by remember(settings.keepSleepOnWatch) { mutableStateOf(settings.keepSleepOnWatch) }
     var routePendingDelete by remember { mutableStateOf<SavedJourney?>(null) }
     val context = LocalContext.current
     var rawFilesRefresh by remember { mutableStateOf(0) }
@@ -125,7 +127,8 @@ fun SettingsScreen(
         targetHigh = parsedHigh ?: settings.targetHigh,
         soundAlerts = sound,
         hapticAlerts = haptic,
-        weeklyGoalMinutes = parsedGoal ?: settings.weeklyGoalMinutes
+        weeklyGoalMinutes = parsedGoal ?: settings.weeklyGoalMinutes,
+        keepSleepOnWatch = keepSleep
     )
 
     AerionScrollPage {
@@ -423,6 +426,17 @@ fun SettingsScreen(
                         enabled = isConnected && watchSpo2AllDayCapable != false,
                         onCheckedChange = { onSetSpo2AllDay(it) }
                     )
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Leave sleep file on watch", color = AerionColors.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                        Text(
+                            "Don't acknowledge the sleep file so Mi Fitness can also fetch it. Once finalized, Aerion skips fetching it again on later syncs.",
+                            color = AerionColors.TextMuted,
+                            fontSize = 11.sp
+                        )
+                    }
+                    Switch(checked = keepSleep, onCheckedChange = { keepSleep = it })
                 }
                 Text(
                     "All-day stress tracking is enabled automatically on connect. SpO2 depends on watch firmware support and battery.",

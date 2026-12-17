@@ -350,6 +350,30 @@ class XiaomiBleClient(private val context: Context) {
         )
     }
 
+    private fun isSleepDetailsFile(fileId: XiaomiActivityFileId): Boolean =
+        fileId.typeCode == 0 && fileId.subtypeCode == 8 && fileId.detailTypeCode == 0 && fileId.version == 2
+
+    private fun sleepFileKey(fileId: XiaomiActivityFileId): String =
+        "${fileId.timestampMs}:${fileId.timezone}:${fileId.version}"
+
+    private fun sleepPrefs() = context.getSharedPreferences("aerion_prefs", Context.MODE_PRIVATE)
+
+    private fun keepSleepOnWatch(): Boolean = sleepPrefs().getBoolean("keep_sleep_on_watch", false)
+
+    private fun isSleepFileFinalized(fileId: XiaomiActivityFileId): Boolean =
+        sleepPrefs().getStringSet("finalized_sleep_file_ids", emptySet())?.contains(sleepFileKey(fileId)) == true
+
+    private fun markSleepFileFinalized(fileId: XiaomiActivityFileId) {
+        val prefs = sleepPrefs()
+        val cutoff = System.currentTimeMillis() - 60L * 24L * 60L * 60L * 1000L
+        val keys = (prefs.getStringSet("finalized_sleep_file_ids", emptySet()) ?: emptySet())
+            .filterTo(HashSet()) { key ->
+                (key.substringBefore(':').toLongOrNull() ?: Long.MAX_VALUE) >= cutoff
+            }
+        keys.add(sleepFileKey(fileId))
+        prefs.edit().putStringSet("finalized_sleep_file_ids", keys).apply()
+    }
+
     private fun sendActivityAck(fileId: XiaomiActivityFileId) {
         val health = Health.newBuilder()
             .setActivitySyncAckFileIds(ByteString.copyFrom(fileId.toBytes()))
@@ -392,7 +416,13 @@ class XiaomiBleClient(private val context: Context) {
             // are persisted raw so no watch data is thrown away).
             val recentCutoffMs = System.currentTimeMillis() - 45L * 24L * 60L * 60L * 1000L
             if ((id.typeCode == 0 || id.typeCode == 1) && id.timestampMs >= recentCutoffMs) {
-                fileIds.add(id)
+                // When leaving the sleep file pending for Mi Fitness, skip re-fetching it
+                // once we've already parsed the finalized night.
+                if (keepSleepOnWatch() && isSleepDetailsFile(id) && isSleepFileFinalized(id)) {
+                    Log.d(TAG, "Skipping repeat fetch of finalized sleep file $id")
+                } else {
+                    fileIds.add(id)
+                }
             }
         }
         synchronized(activityLock) {
@@ -597,8 +627,18 @@ class XiaomiBleClient(private val context: Context) {
         val current = synchronized(activityLock) {
             fetchingActivityFile.also { fetchingActivityFile = null }
         }
-        if (current != null) sendActivityAck(current)
         val parsed = XiaomiHealthParser.parse(data)
+        val keepSleepPending = keepSleepOnWatch() &&
+            current != null && isSleepDetailsFile(current) && parsed is ParsedHealthFile.Sleep
+        if (current != null && !keepSleepPending) sendActivityAck(current)
+        if (keepSleepPending && current != null && parsed is ParsedHealthFile.Sleep) {
+            if (parsed.session.isFinalized == true) {
+                markSleepFileFinalized(current)
+                Log.d(TAG, "Sleep file finalized; left unacknowledged on watch for other apps")
+            } else {
+                Log.d(TAG, "Sleep file incomplete; left unacknowledged on watch and will re-check next sync")
+            }
+        }
         if (parsed == null) {
             val id = runCatching { XiaomiActivityFileId.fromBytes(data, 0) }.getOrNull()
             val crcOk = runCatching {
