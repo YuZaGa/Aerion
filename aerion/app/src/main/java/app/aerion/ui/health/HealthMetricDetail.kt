@@ -794,8 +794,68 @@ private fun SleepDetail(
         }
     }
     val regularity = remember(scheduleSessions) { HealthInsights.sleepRegularity(scheduleSessions) }
+    val avgSleepMinutes = remember(summaryNights) {
+        summaryNights.map { it.totalMinutes }.takeIf { it.isNotEmpty() }?.average()?.roundToInt()
+    }
+    val avgOnsetLabel = remember(scheduleSessions) {
+        scheduleSessions.map { HealthInsights.onsetAnchoredMinute(it.startMs) }
+            .takeIf { it.isNotEmpty() }
+            ?.average()
+            ?.toInt()
+            ?.let { HealthInsights.formatClockMinute(it) }
+    }
+    val avgWakeLabel = remember(scheduleSessions) {
+        scheduleSessions.map { HealthInsights.localMinutesOfDay(it.endMs) }
+            .takeIf { it.isNotEmpty() }
+            ?.average()
+            ?.toInt()
+            ?.let { HealthInsights.formatClockMinute(it) }
+    }
     HealthCard {
         CardSectionLabel("SLEEP SCHEDULE & REGULARITY", trailing = if (range == HealthRange.DAY) "recent nights" else range.title.lowercase(Locale.getDefault()))
+        if (range != HealthRange.DAY && nightsInRange.size < 2) {
+            Text(
+                "Only ${nightsInRange.size} night recorded in this range — sync more nights to see Week and Month differ.",
+                color = AerionColors.TextMuted,
+                fontSize = 12.sp
+            )
+        }
+        if (avgSleepMinutes != null || avgOnsetLabel != null || avgWakeLabel != null) {
+            StatGrid(
+                items = buildList {
+                    if (avgSleepMinutes != null) {
+                        add(
+                            StatItem(
+                                label = "Avg sleep time",
+                                value = HealthFormat.formatMinutes(avgSleepMinutes),
+                                sub = if (range == HealthRange.DAY) "selected night" else "per night in range",
+                                accent = AerionColors.SleepIndigo
+                            )
+                        )
+                    }
+                    if (avgOnsetLabel != null) {
+                        add(
+                            StatItem(
+                                label = "Avg fall asleep",
+                                value = avgOnsetLabel,
+                                sub = "${scheduleSessions.size} ${if (scheduleSessions.size == 1) "night" else "nights"}",
+                                accent = AerionColors.SleepIndigo
+                            )
+                        )
+                    }
+                    if (avgWakeLabel != null) {
+                        add(
+                            StatItem(
+                                label = "Avg wake-up",
+                                value = avgWakeLabel,
+                                sub = "${scheduleSessions.size} ${if (scheduleSessions.size == 1) "night" else "nights"}",
+                                accent = AerionColors.SleepIndigo
+                            )
+                        )
+                    }
+                }
+            )
+        }
         if (range == HealthRange.DAY && selectedPrimary != null) {
             StatGrid(
                 items = listOf(
@@ -847,7 +907,7 @@ private fun SleepDetail(
             }
         } else {
             Text(
-                "2 more nights of sleep data are needed to evaluate sleep regularity.",
+                "Sleep regularity needs at least 2 nights — ${scheduleSessions.size} recorded so far.",
                 color = AerionColors.TextMuted,
                 fontSize = 13.sp
             )

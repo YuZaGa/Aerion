@@ -89,7 +89,9 @@ data class RideUiState(
     val recommendedLevel: Int = 3,
     val estimatedWatts: Int = 0,
     val estimatedSpeedKmh: Double = 0.0,
-    val estimatedKcal: Int = 0
+    val estimatedKcal: Int = 0,
+    /** Measured cadence from an external sensor; null until a sensor is paired. */
+    val cadenceRpm: Int? = null
 )
 
 @OptIn(ExperimentalLayoutApi::class)

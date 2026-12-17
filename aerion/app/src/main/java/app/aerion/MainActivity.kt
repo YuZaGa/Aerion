@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -18,14 +19,22 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.Icons
@@ -33,6 +42,8 @@ import androidx.compose.material.icons.automirrored.outlined.DirectionsBike
 import androidx.compose.material.icons.automirrored.outlined.ShowChart
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material3.AlertDialog
@@ -43,6 +54,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -88,11 +100,20 @@ import app.aerion.ui.history.HistoryScreen
 import app.aerion.ui.ride.FullScreenJourneyRide
 import app.aerion.ui.ride.RideScreen
 import app.aerion.ui.ride.RideUiState
+import app.aerion.ui.health.HealthMetric
+import app.aerion.ui.redesign.AerionCoachSheet
+import app.aerion.ui.redesign.AerionHealthScreen
+import app.aerion.ui.redesign.AerionHistoryScreen
+import app.aerion.ui.redesign.HealthDetailRequest
+import app.aerion.ui.redesign.AerionHomeScreen
+import app.aerion.ui.redesign.AerionRideExperience
+import app.aerion.ui.redesign.AerionSecondaryTopBar
+import app.aerion.ui.redesign.AerionSettingsScreen
+import app.aerion.ui.redesign.AerionTrendsScreen
 import app.aerion.ui.settings.AerionSettings
 import app.aerion.ui.settings.SettingsScreen
 import app.aerion.ui.theme.AerionColors
 import app.aerion.ui.theme.AerionTheme
-import app.aerion.ui.today.TodayScreen
 import app.aerion.ui.trends.TrendsScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -107,12 +128,84 @@ import java.util.Date
 import java.util.Locale
 
 private enum class AerionTab(val label: String, val icon: ImageVector) {
-    RIDE("Ride", Icons.AutoMirrored.Outlined.DirectionsBike),
-    TODAY("Today", Icons.Outlined.Today),
+    HOME("Home", Icons.Outlined.Home),
     HEALTH("Health", Icons.Outlined.FavoriteBorder),
+    RIDE("Ride", Icons.AutoMirrored.Outlined.DirectionsBike),
     TRENDS("Trends", Icons.AutoMirrored.Outlined.ShowChart),
     HISTORY("Rides", Icons.Outlined.History),
-    SETTINGS("Settings", Icons.Outlined.Settings)
+    SETTINGS("Settings", Icons.Outlined.Settings);
+
+    companion object {
+        val primaryTabs: List<AerionTab> = listOf(HOME, HEALTH, RIDE, TRENDS)
+    }
+}
+
+@Composable
+private fun AerionNavRail(
+    activeTab: AerionTab,
+    onSelect: (AerionTab) -> Unit,
+    onOpenProfile: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxHeight()
+            .width(84.dp)
+            .background(Color(0xFF0C131A))
+            .padding(vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(Modifier.height(4.dp))
+        AerionTab.primaryTabs.forEach { tab ->
+            AerionRailItem(
+                icon = tab.icon,
+                label = tab.label,
+                selected = activeTab == tab,
+                onClick = { onSelect(tab) }
+            )
+            Spacer(Modifier.height(6.dp))
+        }
+        Spacer(Modifier.weight(1f))
+        AerionRailItem(
+            icon = Icons.Outlined.Person,
+            label = "Profile",
+            selected = activeTab == AerionTab.SETTINGS,
+            onClick = onOpenProfile
+        )
+    }
+}
+
+@Composable
+private fun AerionRailItem(
+    icon: ImageVector,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(14.dp)
+    Column(
+        modifier = Modifier
+            .width(66.dp)
+            .clip(shape)
+            .background(if (selected) AerionColors.Brand.copy(alpha = 0.13f) else Color.Transparent)
+            .clickable { onClick() }
+            .padding(vertical = 9.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = if (selected) AerionColors.Brand else AerionColors.TextMuted,
+            modifier = Modifier.size(23.dp)
+        )
+        Text(
+            text = label,
+            color = if (selected) AerionColors.Brand else AerionColors.TextMuted,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1
+        )
+    }
 }
 
 class MainActivity : ComponentActivity() {
@@ -291,10 +384,20 @@ class MainActivity : ComponentActivity() {
                 val watchSpo2AllDayCapable by bleClient.watchSpo2AllDayCapable.collectAsState()
                 val watchSpo2Mode by bleClient.watchSpo2Mode.collectAsState()
 
-                var activeTab by remember { mutableStateOf(AerionTab.RIDE) }
-                var rideMapMode by remember { mutableStateOf(true) }
+                var activeTab by remember { mutableStateOf(AerionTab.HOME) }
+                var secondaryReturnTab by remember { mutableStateOf(AerionTab.HOME) }
+                // Cadence RPM is reserved for the incoming cadence sensor; null keeps
+                // telemetry on the manual-resistance estimate until the sensor is paired.
+                var cadenceRpm by remember { mutableStateOf<Int?>(null) }
+                val isTablet = LocalConfiguration.current.screenWidthDp >= 600
+                var rideMapMode by remember { mutableStateOf(false) }
                 var liveStreamWanted by remember { mutableStateOf(true) }
                 var settings by remember { mutableStateOf(loadSettings()) }
+                var coachEnabled by remember { mutableStateOf(prefs.getBoolean("coach_enabled", false)) }
+                var coachSheetOpen by remember { mutableStateOf(false) }
+                var healthDetailRequest by remember { mutableStateOf<HealthDetailRequest?>(null) }
+                var focusReadinessRequest by remember { mutableStateOf(false) }
+                var historyRequestSessionId by remember { mutableStateOf<Long?>(null) }
                 var sessions by remember { mutableStateOf(db.getAllSessions()) }
                 var healthVersion by remember { mutableIntStateOf(0) }
                 var lastLiveStatsSaveMs by remember { mutableLongStateOf(0L) }
@@ -375,10 +478,9 @@ class MainActivity : ComponentActivity() {
                         journeyCompletedKm = 0.0
                     }
                 }
-                val estimatedSpeedKmh = BikeTelemetryEstimator.estimateSpeedKmh(resistanceLevel, cadenceRpm = null)
-                val estimatedWatts = BikeTelemetryEstimator.estimateWatts(resistanceLevel, cadenceRpm = null)
+                val estimatedSpeedKmh = BikeTelemetryEstimator.estimateSpeedKmh(resistanceLevel, cadenceRpm = cadenceRpm)
+                val estimatedWatts = BikeTelemetryEstimator.estimateWatts(resistanceLevel, cadenceRpm = cadenceRpm)
                 val estimatedKcal = BikeTelemetryEstimator.estimateKcal(estimatedWatts, elapsedSeconds)
-                val showNavBar = !(activeTab == AerionTab.RIDE && isRunning) || navBarPeeked
 
                 // 60s HR Recovery tracking after finish (persisted into aerion.db when complete!)
                 var hrrCountdown by remember { mutableStateOf<Int?>(null) }
@@ -395,6 +497,15 @@ class MainActivity : ComponentActivity() {
                     freshStats != null &&
                     freshStats.heartRate <= 0
                 val sessionActive = sessionStartedAtMs > 0L
+                val openSecondary: (AerionTab) -> Unit = { target ->
+                    if (activeTab != AerionTab.HISTORY && activeTab != AerionTab.SETTINGS) {
+                        secondaryReturnTab = activeTab
+                    }
+                    activeTab = target
+                }
+                val isSecondaryTab = activeTab == AerionTab.HISTORY || activeTab == AerionTab.SETTINGS
+                val showNavBar = !isSecondaryTab && !(activeTab == AerionTab.RIDE && sessionActive)
+                BackHandler(enabled = isSecondaryTab) { activeTab = secondaryReturnTab }
                 // A ride keeps the target range it started with, even if settings are
                 // edited from another tab mid-session.
                 val effectiveTargetLow = if (sessionActive) sessionTargetLow else settings.targetLow
@@ -763,57 +874,42 @@ class MainActivity : ComponentActivity() {
                 Scaffold(
                     containerColor = AerionColors.Background,
                     bottomBar = {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(AerionColors.Background)
-                                .pointerInput(activeTab, isRunning) {
-                                    detectVerticalDragGestures { _, dragAmount ->
-                                        if (activeTab == AerionTab.RIDE && isRunning) {
-                                            if (dragAmount < -12f) navBarPeeked = true
-                                            if (dragAmount > 12f) navBarPeeked = false
-                                        }
-                                    }
-                                },
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            if (activeTab == AerionTab.RIDE && isRunning) {
-                                Box(
-                                    modifier = Modifier
-                                        .clickable { navBarPeeked = !navBarPeeked }
-                                        .padding(vertical = 8.dp)
-                                        .width(48.dp)
-                                        .height(4.dp)
-                                        .clip(RoundedCornerShape(2.dp))
-                                        .background(AerionColors.TextMuted.copy(alpha = 0.45f))
-                                )
-                            }
-                            AnimatedVisibility(visible = showNavBar) {
-                                NavigationBar(containerColor = AerionColors.Surface) {
-                                    AerionTab.entries.forEach { tab ->
-                                        NavigationBarItem(
-                                            selected = activeTab == tab,
-                                            onClick = {
-                                                activeTab = tab
-                                                if (tab != AerionTab.RIDE) navBarPeeked = false
-                                            },
-                                            icon = { Icon(tab.icon, contentDescription = tab.label) },
-                                            label = { Text(tab.label, fontSize = 10.sp, maxLines = 1) },
-                                            colors = NavigationBarItemDefaults.colors(
-                                                selectedIconColor = AerionColors.TargetGreen,
-                                                selectedTextColor = AerionColors.TargetGreen,
-                                                unselectedIconColor = AerionColors.TextMuted,
-                                                unselectedTextColor = AerionColors.TextMuted,
-                                                indicatorColor = AerionColors.TargetGreen.copy(alpha = 0.14f)
-                                            )
+                        if (!isTablet && showNavBar) {
+                            NavigationBar(containerColor = AerionColors.Surface) {
+                                AerionTab.primaryTabs.forEach { tab ->
+                                    NavigationBarItem(
+                                        selected = activeTab == tab,
+                                        onClick = {
+                                            activeTab = tab
+                                            secondaryReturnTab = tab
+                                        },
+                                        icon = { Icon(tab.icon, contentDescription = tab.label) },
+                                        label = { Text(tab.label, fontSize = 10.sp, maxLines = 1) },
+                                        colors = NavigationBarItemDefaults.colors(
+                                            selectedIconColor = AerionColors.Brand,
+                                            selectedTextColor = AerionColors.Brand,
+                                            unselectedIconColor = AerionColors.TextMuted,
+                                            unselectedTextColor = AerionColors.TextMuted,
+                                            indicatorColor = AerionColors.Brand.copy(alpha = 0.14f)
                                         )
-                                    }
+                                    )
                                 }
                             }
                         }
                     }
                 ) { paddingValues ->
-                    Box(modifier = Modifier.padding(paddingValues)) {
+                    Row(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
+                        if (isTablet && showNavBar) {
+                            AerionNavRail(
+                                activeTab = activeTab,
+                                onSelect = { tab ->
+                                    activeTab = tab
+                                    secondaryReturnTab = tab
+                                },
+                                onOpenProfile = { openSecondary(AerionTab.SETTINGS) }
+                            )
+                        }
+                        Box(modifier = Modifier.weight(1f).fillMaxSize()) {
                         when (activeTab) {
                             AerionTab.RIDE -> {
                                 val avgHr = if (sessionActive && sessionBpms.isNotEmpty()) sessionBpms.average().toInt() else null
@@ -858,7 +954,8 @@ class MainActivity : ComponentActivity() {
                                     recommendedLevel = recommendedLevel,
                                     estimatedWatts = estimatedWatts,
                                     estimatedSpeedKmh = estimatedSpeedKmh,
-                                    estimatedKcal = estimatedKcal
+                                    estimatedKcal = estimatedKcal,
+                                    cadenceRpm = cadenceRpm
                                 )
                                 val onTogglePauseAction: () -> Unit = {
                                     when {
@@ -888,7 +985,7 @@ class MainActivity : ComponentActivity() {
                                                 runSegmentId++
                                                 isRunning = true
                                             } else if (settings.authKey.isBlank()) {
-                                                activeTab = AerionTab.SETTINGS
+                                                openSecondary(AerionTab.SETTINGS)
                                                 Toast.makeText(
                                                     this@MainActivity,
                                                     "Add your watch auth key in Settings first",
@@ -906,7 +1003,7 @@ class MainActivity : ComponentActivity() {
                                             if (connState == WatchConnectionState.CONNECTED) {
                                                 startNewSession()
                                             } else if (settings.authKey.isBlank()) {
-                                                activeTab = AerionTab.SETTINGS
+                                                openSecondary(AerionTab.SETTINGS)
                                                 Toast.makeText(
                                                     this@MainActivity,
                                                     "Add your watch auth key in Settings first",
@@ -1052,10 +1149,10 @@ class MainActivity : ComponentActivity() {
                                     when (connState) {
                                         WatchConnectionState.CONNECTED,
                                         WatchConnectionState.CONNECTING,
-                                        WatchConnectionState.AUTHENTICATING -> activeTab = AerionTab.SETTINGS
+                                        WatchConnectionState.AUTHENTICATING -> openSecondary(AerionTab.SETTINGS)
                                         else -> {
                                             if (settings.authKey.isBlank()) {
-                                                activeTab = AerionTab.SETTINGS
+                                                openSecondary(AerionTab.SETTINGS)
                                             } else {
                                                 suppressAutoReconnect = false
                                                 reconnectAttempts = 0
@@ -1070,92 +1167,64 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
 
-                                if (rideMapMode) {
-                                    FullScreenJourneyRide(
-                                        state = rideState,
-                                        journey = baseJourney.copy(completedKm = journeyCompletedKm),
-                                        routeCount = allRoutes.size,
-                                        onPrevRoute = { switchRoute(-1) },
-                                        onNextRoute = { switchRoute(1) },
-                                        onTogglePause = onTogglePauseAction,
-                                        onFinish = onFinishAction,
-                                        onConnectionClick = onConnectionAction,
-                                        onToggleWatchBuzz = onToggleBuzzAction,
-                                        onAddLap = onAddLapAction,
-                                        onResistanceChange = onResistanceAction,
-                                        onResetRoute = {
-                                            if (sessionStartedAtMs > 0L) {
-                                                Toast.makeText(
-                                                    this@MainActivity,
-                                                    "Finish the current ride before resetting the route",
-                                                    Toast.LENGTH_SHORT
-                                                ).show()
-                                            } else {
-                                                journeyCompletedKm = 0.0
-                                                journeyLibrary.setProgressKm(activeRouteId, 0.0)
-                                                allRoutes = journeyLibrary.loadAll()
-                                                Toast.makeText(this@MainActivity, "Route reset to start", Toast.LENGTH_SHORT).show()
-                                            }
-                                        },
-                                        onDismissHrr = onDismissHrrAction,
-                                        onSwitchToCockpit = { rideMapMode = false }
-                                    )
-                                } else {
-                                    RideScreen(
-                                        state = rideState,
-                                        onTogglePause = onTogglePauseAction,
-                                        onFinish = onFinishAction,
-                                        onConnectionClick = onConnectionAction,
-                                        onToggleLiveStream = { liveStreamWanted = !liveStreamWanted },
-                                        onToggleWatchBuzz = onToggleBuzzAction,
-                                        onAddLap = onAddLapAction,
-                                        onResistanceChange = onResistanceAction,
-                                        onImportGpx = { gpxPickerLauncher.launch(arrayOf("*/*")) },
-                                        onSwitchToMap = { rideMapMode = true },
-                                        onDismissHrr = onDismissHrrAction
-                                    )
-                                }
+                                AerionRideExperience(
+                                    sessionActive = sessionActive,
+                                    rideState = rideState,
+                                    routes = allRoutes,
+                                    activeRouteId = activeRouteId,
+                                    sessions = sessions,
+                                    isTablet = isTablet,
+                                    isConnected = connState == WatchConnectionState.CONNECTED,
+                                    watchBatteryPercent = watchBatteryPercent,
+                                    statusMessage = statusMessage,
+                                    startPending = startWhenConnected || resumeWhenConnected,
+                                    targetLow = effectiveTargetLow,
+                                    targetHigh = effectiveTargetHigh,
+                                    onStartOrToggle = onTogglePauseAction,
+                                    onFinish = onFinishAction,
+                                    onAddLap = onAddLapAction,
+                                    onResistanceChange = onResistanceAction,
+                                    onPrevRoute = { switchRoute(-1) },
+                                    onNextRoute = { switchRoute(1) },
+                                    onImportGpx = { gpxPickerLauncher.launch(arrayOf("*/*")) },
+                                    onOpenHistory = { openSecondary(AerionTab.HISTORY) },
+                                    onOpenSettings = { openSecondary(AerionTab.SETTINGS) },
+                                    onDismissHrr = onDismissHrrAction
+                                )
                             }
 
-                            AerionTab.TODAY -> TodayScreen(
+                            AerionTab.HOME -> AerionHomeScreen(
                                 sessions = sessions,
                                 weeklyGoalMinutes = settings.weeklyGoalMinutes,
+                                targetLow = settings.targetLow,
+                                targetHigh = settings.targetHigh,
                                 health = healthState,
+                                watchWorkouts = watchWorkouts,
+                                isConnected = connState == WatchConnectionState.CONNECTED,
+                                watchBatteryPercent = watchBatteryPercent,
+                                isTablet = isTablet,
+                                onOpenHealth = { activeTab = AerionTab.HEALTH },
+                                onOpenRide = { activeTab = AerionTab.RIDE },
+                                onOpenRideHistory = { openSecondary(AerionTab.HISTORY) },
+                                onOpenSettings = { openSecondary(AerionTab.SETTINGS) },
+                                onOpenHealthMetric = { metric ->
+                                    healthDetailRequest = HealthDetailRequest(metric, todayIso)
+                                    activeTab = AerionTab.HEALTH
+                                },
+                                onOpenReadiness = {
+                                    focusReadinessRequest = true
+                                    activeTab = AerionTab.HEALTH
+                                },
+                                onOpenRideSession = { sessionId ->
+                                    historyRequestSessionId = sessionId
+                                    openSecondary(AerionTab.HISTORY)
+                                },
                                 todayCheckIn = todayCheckIn,
-                                onSaveCheckIn = {
-                                    db.saveCheckIn(it)
-                                    todayCheckIn = it
-                                },
-                                onAddManualRide = { durationMin, avgHr, notes ->
-                                    val now = System.currentTimeMillis()
-                                    val durSec = durationMin * 60
-                                    val inTarget = if (avgHr in settings.targetLow..settings.targetHigh) durSec else 0
-                                    val below = if (avgHr < settings.targetLow) durSec else 0
-                                    val above = if (avgHr > settings.targetHigh) durSec else 0
-                                    val manual = CyclingSession(
-                                        startedAtMs = now - durSec * 1000L,
-                                        endedAtMs = now,
-                                        durationSeconds = durSec,
-                                        targetLow = settings.targetLow,
-                                        targetHigh = settings.targetHigh,
-                                        timeBelowSeconds = below,
-                                        timeInTargetSeconds = inTarget,
-                                        timeAboveSeconds = above,
-                                        avgHr = avgHr,
-                                        minHr = avgHr,
-                                        maxHr = avgHr,
-                                        trimp = RideAnalytics.computeEstimatedTrimp(below, inTarget, above),
-                                        notes = if (notes.isBlank()) "Manual entry" else notes
-                                    )
-                                    db.saveSession(manual)
-                                    sessions = db.getAllSessions()
-                                    Toast.makeText(this@MainActivity, "Manual workout saved", Toast.LENGTH_SHORT).show()
-                                },
-                                onStartRide = { activeTab = AerionTab.RIDE },
-                                onOpenHealth = { activeTab = AerionTab.HEALTH }
+                                coachEnabled = coachEnabled,
+                                onOpenCoach = { coachSheetOpen = true }
                             )
 
-                            AerionTab.HEALTH -> HealthScreen(
+                            AerionTab.HEALTH -> AerionHealthScreen(
                                 health = healthState,
                                 syncState = healthSyncState,
                                 isConnected = connState == WatchConnectionState.CONNECTED,
@@ -1168,7 +1237,7 @@ class MainActivity : ComponentActivity() {
                                 onSync = {
                                     when {
                                         connState == WatchConnectionState.CONNECTED -> bleClient.syncHealthData()
-                                        settings.authKey.isBlank() -> activeTab = AerionTab.SETTINGS
+                                        settings.authKey.isBlank() -> openSecondary(AerionTab.SETTINGS)
                                         else -> {
                                             suppressAutoReconnect = false
                                             reconnectAttempts = 0
@@ -1179,34 +1248,58 @@ class MainActivity : ComponentActivity() {
                                 loadDaySamples = { dateIso -> loadDaySamples(dateIso) },
                                 loadRangeSamples = { fromMs, toMs -> db.getHealthSamples(fromMs, toMs) },
                                 loadSleepStages = { startMs -> db.getSleepStages(startMs) },
-                                insights = coachInsights
-                            )
-
-                            AerionTab.TRENDS -> TrendsScreen(
                                 sessions = sessions,
-                                health = healthState
-                            )
-
-                            AerionTab.HISTORY -> HistoryScreen(
-                                sessions = sessions,
-                                watchWorkouts = watchWorkouts,
-                                loadSamples = { db.getSamplesForSession(it) },
-                                onExportCsv = { shareCsv(it) },
-                                onExportFit = { session, samples -> shareFit(session, samples) },
-                                onUpdateNotes = { id, rpe, talk, notes ->
-                                    db.updateSessionNotes(id, rpe, talk, notes)
-                                    sessions = db.getAllSessions()
+                                todayCheckIn = todayCheckIn,
+                                onSaveCheckIn = { checkIn ->
+                                    db.saveCheckIn(checkIn)
+                                    todayCheckIn = checkIn
                                 },
-                                onDeleteSession = { id ->
-                                    db.deleteSession(id)
-                                    sessions = db.getAllSessions()
-                                }
+                                openDetailRequest = healthDetailRequest,
+                                onOpenDetailConsumed = { healthDetailRequest = null },
+                                focusReadiness = focusReadinessRequest,
+                                onFocusReadinessConsumed = { focusReadinessRequest = false },
+                                insights = if (coachEnabled) coachInsights else emptyList(),
+                                coachEnabled = coachEnabled,
+                                onOpenCoach = { coachSheetOpen = true }
                             )
 
-                            AerionTab.SETTINGS -> {
+                            AerionTab.TRENDS -> AerionTrendsScreen(
+                                sessions = sessions,
+                                health = healthState,
+                                coachEnabled = coachEnabled,
+                                insights = if (coachEnabled) coachInsights else emptyList(),
+                                onOpenCoach = { coachSheetOpen = true }
+                            )
+
+                            AerionTab.HISTORY -> Column(Modifier.fillMaxSize().background(AerionColors.Background)) {
+                                AerionSecondaryTopBar(title = "Ride history") { activeTab = secondaryReturnTab }
+                                Box(Modifier.weight(1f)) {
+                                    AerionHistoryScreen(
+                                        sessions = sessions,
+                                        watchWorkouts = watchWorkouts,
+                                        loadSamples = { db.getSamplesForSession(it) },
+                                        onExportCsv = { shareCsv(it) },
+                                        onExportFit = { session, samples -> shareFit(session, samples) },
+                                        onUpdateNotes = { id, rpe, talk, notes ->
+                                            db.updateSessionNotes(id, rpe, talk, notes)
+                                            sessions = db.getAllSessions()
+                                        },
+                                        onDeleteSession = { id ->
+                                            db.deleteSession(id)
+                                            sessions = db.getAllSessions()
+                                        },
+                                        initialSessionId = historyRequestSessionId,
+                                        onInitialSessionConsumed = { historyRequestSessionId = null }
+                                    )
+                                }
+                            }
+
+                            AerionTab.SETTINGS -> Column(Modifier.fillMaxSize().background(AerionColors.Background)) {
+                                AerionSecondaryTopBar(title = "Profile & settings") { activeTab = secondaryReturnTab }
+                                Box(Modifier.weight(1f)) {
                                 val lastAgeSec = liveStats?.timestampMs
                                     ?.let { ((clockTickMs - it) / 1000L).toInt().coerceAtLeast(0) }
-                                SettingsScreen(
+                                AerionSettingsScreen(
                                     settings = settings,
                                     isConnected = connState == WatchConnectionState.CONNECTED,
                                     statusMessage = statusMessage,
@@ -1285,9 +1378,17 @@ class MainActivity : ComponentActivity() {
                                     onPushWatchAlerts = { low, high ->
                                         bleClient.sendWatchNotification("Aerion Test", "Zone $low–$high bpm ready")
                                         Toast.makeText(this@MainActivity, "Sent test buzz to watch", Toast.LENGTH_SHORT).show()
+                                    },
+                                    coachEnabled = coachEnabled,
+                                    onCoachEnabledChange = { enabled ->
+                                        coachEnabled = enabled
+                                        prefs.edit().putBoolean("coach_enabled", enabled).apply()
+                                        if (!enabled) coachSheetOpen = false
                                     }
                                 )
+                                }
                             }
+                        }
                         }
                     }
                 }
@@ -1313,6 +1414,30 @@ class MainActivity : ComponentActivity() {
                                 discardRideSnapshot(snap)
                                 pendingRestore = null
                             }) { Text("Discard") }
+                        }
+                    )
+                }
+                if (coachSheetOpen && coachEnabled) {
+                    AerionCoachSheet(
+                        sessions = sessions,
+                        health = healthState,
+                        weeklyGoalMinutes = settings.weeklyGoalMinutes,
+                        insights = coachInsights,
+                        onDismiss = { coachSheetOpen = false },
+                        onOpenRide = {
+                            coachSheetOpen = false
+                            secondaryReturnTab = AerionTab.RIDE
+                            activeTab = AerionTab.RIDE
+                        },
+                        onOpenHealth = {
+                            coachSheetOpen = false
+                            secondaryReturnTab = AerionTab.HEALTH
+                            activeTab = AerionTab.HEALTH
+                        },
+                        onOpenTrends = {
+                            coachSheetOpen = false
+                            secondaryReturnTab = AerionTab.TRENDS
+                            activeTab = AerionTab.TRENDS
                         }
                     )
                 }
