@@ -76,9 +76,37 @@ class HealthInsightsTest {
         assertEquals(344, breakdown.stageTotalMinutes)
         assertEquals(0, breakdown.awakeMinutes)
         val shares = breakdown.shares.associateBy { it.kind }
-        assertEquals(33, shares[SleepStageKind.DEEP]?.percent)
+        assertEquals(34, shares[SleepStageKind.DEEP]?.percent)
         assertEquals(38, shares[SleepStageKind.LIGHT]?.percent)
         assertEquals(28, shares[SleepStageKind.REM]?.percent)
+    }
+
+    @Test
+    fun sleepBreakdownUsesTimeInBedForAwakePercentage() {
+        val session = SleepSession(
+            startMs = 0,
+            endMs = 291 * 60_000L,
+            dateIso = "2026-12-17",
+            totalMinutes = 233,
+            deepMinutes = 81,
+            lightMinutes = 110,
+            remMinutes = 42,
+            awakeMinutes = 58,
+            inBedMinutes = 291
+        )
+        val breakdown = HealthInsights.sleepBreakdown(session)
+        assertEquals(233, breakdown.stageTotalMinutes)
+        assertEquals(58, breakdown.awakeMinutes)
+        val shares = breakdown.shares.associateBy { it.kind }
+        assertEquals(35, shares[SleepStageKind.DEEP]?.percent) // 81 / 233 TST
+        assertEquals(47, shares[SleepStageKind.LIGHT]?.percent) // 110 / 233 TST
+        assertEquals(18, shares[SleepStageKind.REM]?.percent) // 42 / 233 TST
+        assertEquals(20, shares[SleepStageKind.AWAKE]?.percent) // 58 / 291 in bed
+
+        val averaged = HealthInsights.averageSleepBreakdown(listOf(session))
+        assertNotNull(averaged)
+        val avgShares = averaged!!.shares.associateBy { it.kind }
+        assertEquals(20, avgShares[SleepStageKind.AWAKE]?.percent)
     }
 
     @Test

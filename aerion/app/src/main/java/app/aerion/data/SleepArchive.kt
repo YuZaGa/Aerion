@@ -89,6 +89,7 @@ object SleepArchive {
                         putOpt("sleepQuality", session.sleepQuality)
                         putOpt("wakeUps", session.wakeUps)
                         putOpt("isFinalized", session.isFinalized)
+                        putOpt("modelVersion", session.modelVersion)
                     })
                 } else {
                     put("session", JSONObject.NULL)
@@ -121,6 +122,7 @@ object SleepArchive {
                 putOpt("lightMinutes", session?.lightMinutes)
                 putOpt("remMinutes", session?.remMinutes)
                 putOpt("awakeMinutes", session?.awakeMinutes)
+                putOpt("modelVersion", session?.modelVersion)
                 putOpt("stageCount", if (session != null) stages.size else null)
             }
             runCatching { File(dir, "index.jsonl").appendText(indexLine.toString() + "\n") }

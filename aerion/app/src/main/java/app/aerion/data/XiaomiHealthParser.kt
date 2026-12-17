@@ -2,9 +2,8 @@ package app.aerion.data
 
 import android.content.Context
 import android.util.Log
-import app.aerion.sleep.StageEngine
-import app.aerion.sleep.StageSegment
-import app.aerion.sleep.StageSummary
+import app.aerion.sleep.CompactSleepModel
+import app.aerion.sleep.SleepModelV11
 import java.nio.BufferUnderflowException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -91,7 +90,17 @@ object XiaomiHealthParser {
     private const val DETAIL_DETAILS = 0
     private const val DETAIL_SUMMARY = 1
 
-    fun parse(data: ByteArray, context: Context? = null): ParsedHealthFile? {
+    fun parse(data: ByteArray, context: Context? = null): ParsedHealthFile? =
+        parseInternal(data, context, null)
+
+    /**
+     * Test/dev hook: run the parser with an explicitly supplied compact model instead of
+     * loading the asset from Android Context. Used by JVM unit tests for end-to-end parity.
+     */
+    internal fun parseWithModel(data: ByteArray, model: CompactSleepModel?): ParsedHealthFile? =
+        parseInternal(data, null, model)
+
+    private fun parseInternal(data: ByteArray, context: Context?, modelOverride: CompactSleepModel?): ParsedHealthFile? {
         if (data.size < 13) return null
         if (!hasValidCrc(data)) return null
         val fileId = XiaomiActivityFileId.fromBytes(data, 0)
@@ -108,7 +117,7 @@ object XiaomiHealthParser {
                 fileId.subtypeCode == SUBTYPE_MANUAL_SAMPLES && fileId.detailTypeCode == DETAIL_DETAILS ->
                     parseManualSamples(fileId, data)
                 fileId.subtypeCode == SUBTYPE_SLEEP ->
-                    parseSleepDetails(fileId, data, context)
+                    parseSleepDetails(fileId, data, context, modelOverride)
                 else -> null
             }
         }.getOrNull()
@@ -541,7 +550,12 @@ object XiaomiHealthParser {
 
     // ---- ACTIVITY_SLEEP details/summary (versions 1..5) ----
 
-    private fun parseSleepDetails(fileId: XiaomiActivityFileId, data: ByteArray, context: Context?): ParsedHealthFile? {
+    private fun parseSleepDetails(
+        fileId: XiaomiActivityFileId,
+        data: ByteArray,
+        context: Context?,
+        modelOverride: CompactSleepModel?
+    ): ParsedHealthFile? {
         val version = fileId.version
         val headerSize = when (version) {
             1, 2, 3, 4 -> 1
@@ -591,6 +605,7 @@ object XiaomiHealthParser {
         val sessionEndMs = wakeupTime.toLong() * 1000L
         val epochCount = ((sessionEndMs - sessionStartMs) / 60_000L).toInt().coerceAtLeast(0)
         val motionPerMinute = IntArray(epochCount)
+        val motionBucketSeconds = ByteArray(epochCount * 60) { -1 }
         val hrPerMinute = IntArray(epochCount) { -1 }
         val rrByMinute = arrayOfNulls<MutableList<Int>>(epochCount)
 
@@ -659,10 +674,10 @@ object XiaomiHealthParser {
         var remMin: Int? = null
         var deepMin: Int? = null
         var wakeCount: Int? = null
+        var modelVersion: String? = null
         val stages = ArrayList<SleepStageSample>()
         val rrIntervalsMs = ArrayList<Int>()
         val respiratoryRates = ArrayList<Int>()
-        val packetSearchStart = buf.position()
 
         try {
             while (buf.remaining() >= 17) {
@@ -692,10 +707,16 @@ object XiaomiHealthParser {
                             for (i in 0 until sampleCount) {
                                 val b = payload[i / 4].toInt() and 0xFF
                                 val value = (b shr (6 - 2 * (i % 4))) and 3
+                                val sampleTs = blockStartMs + i * 1000L
                                 if (value != 2) {
-                                    val sampleTs = blockStartMs + i * 1000L
                                     val minute = ((sampleTs - sessionStartMs) / 60_000L).toInt()
                                     if (minute in 0 until epochCount) motionPerMinute[minute]++
+                                }
+                                if (sampleTs >= sessionStartMs && sampleTs < sessionEndMs) {
+                                    val sec = ((sampleTs - sessionStartMs) / 1000L).toInt()
+                                    if (sec in motionBucketSeconds.indices) {
+                                        motionBucketSeconds[sec] = SleepModelV11.canonicalMotionBucket(value)
+                                    }
                                 }
                             }
                         }
@@ -759,23 +780,46 @@ object XiaomiHealthParser {
         val windowMin = ((endMs - startMs) / 60_000L).toInt().coerceAtLeast(0)
 
         // Redmi Watch 2 Lite v2 sleep files contain no explicit stage packets (no summary
-        // type 16, no stage timeline type 17), only 1 Hz motion + HR + RR data. Use the
-        // on-device stage engine when available, otherwise derive a local heuristic estimate.
+        // type 16, no stage timeline type 17), only 1 Hz motion + HR + RR data. Primary
+        // path: the frozen open Aerion Sleep v1.1 compact model (pure-Kotlin GBDT + Viterbi).
+        // The separate sleep/wake-only <90 min nap fallback is intentionally disabled.
+        // If model loading fails, fall back to the pure-Kotlin heuristic estimator.
         if (stages.isEmpty() && deepMin == null && lightMin == null && remMin == null && epochCount > 0) {
-            val engineResult = context?.let { runStageEngine(it, data, packetSearchStart) }
-            if (engineResult != null) {
-                stages.addAll(engineResult.stages)
-                deepMin = engineResult.deepMinutes
-                lightMin = engineResult.lightMinutes
-                remMin = engineResult.remMinutes
-                awakeMin = engineResult.awakeMinutes
-                total = engineResult.totalMinutes
-                if (engineResult.wakeCount != null) wakeCount = engineResult.wakeCount
+            val hrTimesRel = DoubleArray(sleepHrSamples.size) {
+                (sleepHrTimesSec[it] * 1000L - sessionStartMs).toDouble() / 1000.0
+            }
+            val hrValues = DoubleArray(sleepHrSamples.size) { sleepHrSamples[it].toDouble() }
+            val modelResult = runCatching {
+                if (modelOverride != null) {
+                    SleepModelV11.estimateFromModel(
+                        modelOverride, sessionStartMs, sessionEndMs, motionBucketSeconds, hrTimesRel, hrValues
+                    )
+                } else {
+                    context?.let {
+                        SleepModelV11.estimate(
+                            it, sessionStartMs, sessionEndMs, motionBucketSeconds, hrTimesRel, hrValues
+                        )
+                    }
+                }
+            }.onFailure {
+                Log.w(TAG, "SleepModelV11 failed; trying heuristic fallback", it)
+            }.getOrNull()
+            if (modelResult != null) {
+                for (m in 0 until epochCount) {
+                    stages.add(SleepStageSample(sessionStartMs + m * 60_000L, modelResult.aerionStages[m]))
+                }
+                deepMin = modelResult.deepMinutes
+                lightMin = modelResult.lightMinutes
+                remMin = modelResult.remMinutes
+                awakeMin = modelResult.awakeMinutes
+                total = modelResult.totalSleepMinutes
+                modelVersion = SleepModelV11.MODEL_VERSION
                 Log.i(
                     TAG,
-                    "StageEngine: deep=${engineResult.deepMinutes} light=${engineResult.lightMinutes} " +
-                        "rem=${engineResult.remMinutes} awake=${engineResult.awakeMinutes} " +
-                        "total=${engineResult.totalMinutes} segments=${engineResult.stages.size}"
+                    "SleepModelV11 ${SleepModelV11.MODEL_VERSION}: deep=${modelResult.deepMinutes} " +
+                        "light=${modelResult.lightMinutes} rem=${modelResult.remMinutes} " +
+                        "awake=${modelResult.awakeMinutes} total=${modelResult.totalSleepMinutes} " +
+                        "segments=${modelResult.aerionStages.size}"
                 )
             } else {
                 for (i in sleepHrSamples.indices) {
@@ -796,6 +840,7 @@ object XiaomiHealthParser {
                     remMin = estimate.remMinutes
                     awakeMin = estimate.awakeMinutes
                     total = estimate.totalSleepMinutes
+                    modelVersion = "heuristic-sleep-stage-estimator"
                 }
             }
         }
@@ -835,7 +880,8 @@ object XiaomiHealthParser {
             snoreAvg = snoreSamples.takeIf { it.isNotEmpty() }?.average()?.toFloat(),
             sleepQuality = sleepQuality,
             wakeUps = wakeCount,
-            isFinalized = isAwake != 0
+            isFinalized = isAwake != 0,
+            modelVersion = modelVersion
         )
         return ParsedHealthFile.Sleep(session, stages)
     }
@@ -864,60 +910,4 @@ object XiaomiHealthParser {
         return false
     }
 
-    private data class StageEngineResult(
-        val stages: List<SleepStageSample>,
-        val deepMinutes: Int,
-        val lightMinutes: Int,
-        val remMinutes: Int,
-        val awakeMinutes: Int,
-        val totalMinutes: Int,
-        val wakeCount: Int?
-    )
-
-    private fun runStageEngine(context: Context, data: ByteArray, searchFrom: Int): StageEngineResult? {
-        return runCatching {
-            val magic = byteArrayOf(0xFB.toByte(), 0xFA.toByte(), 0xFC.toByte(), 0xFF.toByte())
-            val start = findBytes(data, magic, searchFrom.coerceIn(0, data.size))
-            if (start < 0 || start >= data.size - 4) return@runCatching null
-            val payload = data.copyOfRange(start, data.size - 4)
-            val engine = StageEngine(context)
-            engine.run(payload, 30)
-            val reports = engine.reports().orEmpty()
-            val summary = reports.firstOrNull() as? StageSummary ?: return@runCatching null
-            val segments = summary.stages?.filterNotNull().orEmpty()
-            if (segments.isEmpty()) return@runCatching null
-            val samples = segments.map { seg: StageSegment ->
-                SleepStageSample(seg.startTime * 1000L, seg.state)
-            }.filter { it.timestampMs > 0L && it.stage in 2..5 }
-            if (samples.isEmpty()) return@runCatching null
-            val deep = summary.deepDuration.toInt().coerceAtLeast(0)
-            val light = summary.lightDuration.toInt().coerceAtLeast(0)
-            val rem = summary.remDuration.toInt().coerceAtLeast(0)
-            val awake = summary.wakeDuration.toInt().coerceAtLeast(0)
-            StageEngineResult(
-                stages = samples,
-                deepMinutes = deep,
-                lightMinutes = light,
-                remMinutes = rem,
-                awakeMinutes = awake,
-                totalMinutes = if (summary.sleepDuration > 0) summary.sleepDuration else deep + light + rem,
-                wakeCount = summary.wakeCount.toInt().takeIf { it >= 0 }
-            )
-        }.onFailure {
-            Log.w(TAG, "StageEngine failed; falling back to heuristic estimate", it)
-        }.getOrNull()
-    }
-
-    private fun findBytes(haystack: ByteArray, needle: ByteArray, from: Int): Int {
-        if (needle.isEmpty()) return -1
-        var i = from.coerceAtLeast(0)
-        val last = haystack.size - needle.size
-        while (i <= last) {
-            var j = 0
-            while (j < needle.size && haystack[i + j] == needle[j]) j++
-            if (j == needle.size) return i
-            i++
-        }
-        return -1
-    }
 }

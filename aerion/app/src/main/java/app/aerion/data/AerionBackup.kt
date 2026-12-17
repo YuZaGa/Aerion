@@ -135,6 +135,7 @@ object AerionBackup {
                 putOrNull("snoreAvg", s.snoreAvg?.toDouble())
                 putOrNull("sleepQuality", s.sleepQuality)
                 putOrNull("wakeUps", s.wakeUps)
+                putOrNull("modelVersion", s.modelVersion)
             })
         }
         root.put("sleepSessions", sleepArray)
@@ -371,7 +372,8 @@ object AerionBackup {
                         hrvRmssdMs = o.optNullableDouble("hrvRmssdMs")?.toFloat(),
                         snoreAvg = o.optNullableDouble("snoreAvg")?.toFloat(),
                         sleepQuality = o.optNullableInt("sleepQuality"),
-                        wakeUps = o.optNullableInt("wakeUps")
+                        wakeUps = o.optNullableInt("wakeUps"),
+                        modelVersion = o.optNullableString("modelVersion")
                     )
                 )
             }

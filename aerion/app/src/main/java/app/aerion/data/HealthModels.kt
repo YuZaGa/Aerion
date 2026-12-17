@@ -94,7 +94,9 @@ data class SleepSession(
     val sleepQuality: Int? = null,
     val wakeUps: Int? = null,
     /** For Xiaomi sleep detail files: true once the watch marked the night as finished (isSleepFinish). */
-    val isFinalized: Boolean? = null
+    val isFinalized: Boolean? = null,
+    /** Estimator version that generated the stages for this session, e.g. "aerion-sleep-v1.1". Null for watch-provided stages. */
+    val modelVersion: String? = null
 ) {
     val efficiencyPercent: Int?
         get() {

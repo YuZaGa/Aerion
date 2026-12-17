@@ -11,15 +11,19 @@ Everything stays on your device in a local SQLite database. No accounts, no clou
 
 ## Screenshots
 
-Captured on a Xiaomi Pad 6.
+Captured on a Xiaomi Pad 6 running the redesigned adaptive tablet UI.
 
-| Ride cockpit | Ride map |
+| Home | Health |
 | --- | --- |
-| ![Ride cockpit](docs/screenshots/01-ride-cockpit.png) | ![Ride map](docs/screenshots/01-ride-map.png) |
-| **Today** | **Trends** |
-| ![Today overview](docs/screenshots/02-today.png) | ![Trends](docs/screenshots/04-trends.png) |
-| **Rides** | **Settings** |
-| ![Rides history](docs/screenshots/05-history.png) | ![Settings](docs/screenshots/06-settings.png) |
+| ![Home overview](docs/screenshots/01-home.png) | ![Health dashboard](docs/screenshots/02-health.png) |
+| **Sleep stages** | **Heart rate detail** |
+| ![Sleep stages](docs/screenshots/03-sleep.png) | ![Heart rate detail](docs/screenshots/04-heart-detail.png) |
+| **Ride hub** | **Ride cockpit** |
+| ![Ride hub](docs/screenshots/05-ride-hub.png) | ![Ride cockpit](docs/screenshots/06-ride-cockpit.png) |
+| **Ride World** | **Trends** |
+| ![Ride World](docs/screenshots/07-ride-world.png) | ![Trends](docs/screenshots/08-trends.png) |
+| **Ride history** | **Profile & settings** |
+| ![Ride history](docs/screenshots/09-history.png) | ![Profile & settings](docs/screenshots/10-profile-settings.png) |
 
 ## Why I built this (and how Gadgetbridge made it possible)
 
@@ -45,6 +49,19 @@ Full credit goes to the Gadgetbridge project for making this possible in the fir
 * **Settings** — watch pairing (MAC + auth key), target HR and weekly goal, GPX route library, full JSON backup/restore, health CSV, coach snapshot, and Health Connect exports, SpO2 capability status, and data-quality diagnostics.
 
 Anywhere the UI shows an estimate instead of a raw measurement, it's clearly labeled.
+
+## Sleep staging model
+
+The Redmi Watch 2 Lite doesn't send sleep-stage packets — only 1 Hz motion, heart rate, and sparse RR data. **Aerion Sleep v1.1** estimates stages fully offline on-device with an open, pure-Kotlin model: 300×4 LightGBM trees over 127 motion/HR/time/missingness features on 60-second epochs, followed by a 4×4 Viterbi decoder. It ships as a 386 KB gzipped asset with no TFLite or native libraries, and falls back to the pure-Kotlin heuristic estimator if the model fails to load. The old Xiaomi-derived stage engine was removed from the app because it was proprietary and wake-blind in testing.
+
+The model was trained on BIDSleep 1.0.1 EEG-derived labels (47 subjects), frozen, then evaluated zero-shot on Walch SleepAccel PSG labels (31 subjects):
+
+| Evaluation (60-s epochs) | Accuracy | Cohen's κ | Macro F1 | Wake recall |
+| --- | ---: | ---: | ---: | ---: |
+| BIDSleep subject-wise 5-fold CV (Viterbi) | 0.610 | 0.447 | 0.616 | 0.633 |
+| Walch SleepAccel external zero-shot (Viterbi) | 0.596 | 0.415 | 0.584 | 0.481 |
+
+On the same public epochs the legacy heuristic scored κ 0.157 (BIDSleep) and 0.139 (Walch). This is research-grade validation against EEG-derived/PSG labels on public datasets, not a medical-grade claim; accuracy on Redmi watch recordings has not been validated against PSG.
 
 ## Repo layout
 

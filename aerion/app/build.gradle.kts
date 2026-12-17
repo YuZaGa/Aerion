@@ -39,6 +39,12 @@ android {
 
     androidResources {
         localeFilters += listOf("en")
+        // Keep the gzipped ASM1 model as-is (Android would auto-gunzip and strip a .gz asset name).
+        noCompress += "aerion_sleep_v1_1.bin"
+    }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
     }
 }
 
@@ -73,7 +79,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     implementation("com.google.protobuf:protobuf-javalite:4.37.0")
     implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
-    implementation("org.tensorflow:tensorflow-lite:2.6.0")
 
     testImplementation("junit:junit:4.13.2")
     debugImplementation("androidx.compose.ui:ui-tooling")

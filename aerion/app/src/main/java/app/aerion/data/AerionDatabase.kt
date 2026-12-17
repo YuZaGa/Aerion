@@ -165,7 +165,8 @@ class AerionDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
                 hrv_rmssd_ms REAL,
                 snore_avg REAL,
                 sleep_quality INTEGER,
-                wake_ups INTEGER
+                wake_ups INTEGER,
+                model_version TEXT
             )
             """.trimIndent()
         )
@@ -285,6 +286,9 @@ class AerionDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
         }
         if (oldVersion < 5) {
             addColumnIfMissing(db, "watch_workouts", "detail_samples_json", "TEXT")
+        }
+        if (oldVersion < 6) {
+            addColumnIfMissing(db, "sleep_sessions", "model_version", "TEXT")
         }
     }
 
@@ -816,6 +820,7 @@ class AerionDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
             if (session.snoreAvg != null) put("snore_avg", session.snoreAvg) else putNull("snore_avg")
             putOrNull("sleep_quality", session.sleepQuality)
             putOrNull("wake_ups", session.wakeUps)
+            putOrNull("model_version", session.modelVersion)
         }
         db.insertWithOnConflict("sleep_sessions", null, values, SQLiteDatabase.CONFLICT_REPLACE)
     }
@@ -856,7 +861,7 @@ class AerionDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
     private val SLEEP_COLUMNS =
         "start_ms, end_ms, date_iso, total_minutes, deep_minutes, light_minutes, rem_minutes, awake_minutes, " +
             "in_bed_minutes, avg_sleeping_hr, min_sleeping_hr, max_sleeping_hr, spo2_avg, spo2_min, spo2_max, " +
-            "avg_respiratory_rate, hrv_rmssd_ms, snore_avg, sleep_quality, wake_ups"
+            "avg_respiratory_rate, hrv_rmssd_ms, snore_avg, sleep_quality, wake_ups, model_version"
 
     fun getSleepSession(startMs: Long): SleepSession? {
         readableDatabase.rawQuery(
@@ -1160,11 +1165,12 @@ class AerionDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
         hrvRmssdMs = nullableFloat(16),
         snoreAvg = nullableFloat(17),
         sleepQuality = nullableInt(18),
-        wakeUps = nullableInt(19)
+        wakeUps = nullableInt(19),
+        modelVersion = getColumnIndexOrThrow("model_version").let { if (isNull(it)) null else getString(it) }
     )
 
     companion object {
         private const val DB_NAME = "aerion.db"
-        private const val DB_VERSION = 5
+        private const val DB_VERSION = 6
     }
 }

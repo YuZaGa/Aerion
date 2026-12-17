@@ -1,6 +1,7 @@
 package app.aerion.data
 
 import java.util.Calendar
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /** Time window used by the health metric detail views. */
@@ -109,7 +110,7 @@ object HealthInsights {
 
     private fun percent(part: Int, total: Int): Int {
         if (total <= 0) return 0
-        return ((part * 100f) / total).toInt().coerceIn(0, 100)
+        return ((part * 100.0) / total).roundToInt().coerceIn(0, 100)
     }
 
     /** Each valid minute sample counts as one measured minute. */
@@ -150,11 +151,16 @@ object HealthInsights {
         val awake = (session.awakeMinutes ?: 0).coerceAtLeast(0)
         val stageTotal = deep + light + rem
         val base = if (stageTotal > 0) stageTotal else session.totalMinutes.coerceAtLeast(0)
+        // Sleep stages use total sleep time as their denominator (reference ranges are % of TST);
+        // awake is a fraction of the in-bed window instead.
+        val inBed = session.inBedMinutes?.takeIf { it > 0 }
+            ?: (stageTotal + awake).takeIf { it > 0 }
+            ?: base
         val shares = listOf(
             SleepStageShare(SleepStageKind.DEEP, deep, percent(deep, base)),
             SleepStageShare(SleepStageKind.LIGHT, light, percent(light, base)),
             SleepStageShare(SleepStageKind.REM, rem, percent(rem, base)),
-            SleepStageShare(SleepStageKind.AWAKE, awake, percent(awake, base))
+            SleepStageShare(SleepStageKind.AWAKE, awake, percent(awake, inBed))
         )
         return SleepBreakdown(shares, stageTotal, awake)
     }
@@ -172,11 +178,14 @@ object HealthInsights {
         val awake = valid.mapNotNull { it.awakeMinutes }.averageOrNullInt() ?: 0
         val stageTotal = deep + light + rem
         val base = if (stageTotal > 0) stageTotal else 1
+        val inBed = valid.mapNotNull { it.inBedMinutes?.takeIf { v -> v > 0 } }
+            .takeIf { it.isNotEmpty() }?.average()?.roundToInt()
+            ?: (deep + light + rem + awake)
         val shares = listOf(
             SleepStageShare(SleepStageKind.DEEP, deep, percent(deep, base)),
             SleepStageShare(SleepStageKind.LIGHT, light, percent(light, base)),
             SleepStageShare(SleepStageKind.REM, rem, percent(rem, base)),
-            SleepStageShare(SleepStageKind.AWAKE, awake, percent(awake, deep + light + rem + awake))
+            SleepStageShare(SleepStageKind.AWAKE, awake, percent(awake, inBed))
         )
         return SleepBreakdown(shares, stageTotal, awake)
     }
@@ -436,7 +445,10 @@ object HealthInsights {
             snoreAvg = weightedFloat { it.snoreAvg },
             sleepQuality = weightedInt { it.sleepQuality },
             wakeUps = sumInt { it.wakeUps },
-            isFinalized = if (finalizedValues.isEmpty()) null else finalizedValues.all { it }
+            isFinalized = if (finalizedValues.isEmpty()) null else finalizedValues.all { it },
+            modelVersion = if (sorted.none { it.modelVersion != null }) null else {
+                sorted.map { it.modelVersion ?: "watch-provided" }.distinct().sorted().joinToString("+")
+            }
         )
     }
 }
