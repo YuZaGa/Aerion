@@ -122,13 +122,17 @@ fun HealthScreen(
         }
     }
     val dailyByDate = remember(health.recentDays) { health.recentDays.associateBy { it.dateIso } }
-    val sleepByDate = remember(health.recentSleep) {
-        health.recentSleep.groupBy { it.dateIso }.mapValues { (_, list) ->
-            list.maxByOrNull { it.totalMinutes } ?: list.first()
+    val sleepSessionsByDate = remember(health.recentSleep) {
+        HealthInsights.sleepSessionsByDate(health.recentSleep)
+    }
+    val sleepByDate = remember(sleepSessionsByDate) {
+        sleepSessionsByDate.mapValues { (dateIso, list) ->
+            HealthInsights.combineSleepSessions(dateIso, list) ?: list.first()
         }
     }
     val selectedDaily = dailyByDate[selectedIso]
     val selectedNight = sleepByDate[selectedIso]
+    val selectedSleepSessions = sleepSessionsByDate[selectedIso].orEmpty()
     val hasAnyHealth = health.today != null || health.recentDays.isNotEmpty() ||
         health.lastSleep != null || health.todaySamples.isNotEmpty() ||
         health.recentManualSamples.isNotEmpty()
@@ -345,8 +349,14 @@ fun HealthScreen(
                                     value = HealthFormat.formatMinutes(selectedNight?.totalMinutes),
                                     unit = "",
                                     sub = selectedNight?.let {
-                                        "${clockFmt.format(Date(it.startMs))} → ${clockFmt.format(Date(it.endMs))}" +
-                                            (it.efficiencyPercent?.let { eff -> " · $eff% ${HealthFormat.sleepQualityLabel(eff)}" } ?: "")
+                                        val inBed = HealthFormat.formatMinutesOrZero(it.inBedMinutes)
+                                        val awake = HealthFormat.formatMinutesOrZero(it.awakeMinutes)
+                                        if (selectedSleepSessions.size > 1) {
+                                            val naps = selectedSleepSessions.size - 1
+                                            "Night + $naps nap${if (naps == 1) "" else "s"} · $inBed in bed · $awake awake"
+                                        } else {
+                                            "${clockFmt.format(Date(it.startMs))} → ${clockFmt.format(Date(it.endMs))} · $inBed in bed · $awake awake"
+                                        }
                                     } ?: "no sleep for selected day",
                                     accent = AerionColors.SleepIndigo,
                                     modifier = Modifier.weight(1f),

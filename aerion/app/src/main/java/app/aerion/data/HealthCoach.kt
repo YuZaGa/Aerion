@@ -66,6 +66,7 @@ object HealthCoach {
         val sleepsByEnd = sleeps.sortedBy { it.endMs }
         val last7Sleeps = sleepsByEnd.takeLast(7)
         val last28Sleeps = sleepsByEnd.takeLast(28)
+        val primaryNights = HealthInsights.primarySleepSessionsByDate(sleeps).values.sortedBy { it.endMs }
         val sevenDaysAgo = nowMs - 7L * 24 * 60 * 60 * 1000
         val fourteenDaysAgo = nowMs - 14L * 24 * 60 * 60 * 1000
         val rides7 = rides.filter { it.startedAtMs >= sevenDaysAgo }
@@ -83,7 +84,7 @@ object HealthCoach {
         val sleepEff7 = avgInt(last7Sleeps.map { it.efficiencyPercent })
         val sleepingHr7 = HealthInsights.averageSleepHr(last7Sleeps)
         val hrv7 = HealthInsights.averageHrv(last7Sleeps)
-        val regularity = HealthInsights.sleepRegularity(last7Sleeps)
+        val regularity = HealthInsights.sleepRegularity(primaryNights.takeLast(7))
         val rideTrimp7 = if (rides7.isEmpty()) null else rides7.sumOf { it.trimp.toDouble() }.roundToInt()
         val rideTrimpPrev = if (ridesPrev7.isEmpty()) null else ridesPrev7.sumOf { it.trimp.toDouble() }.roundToInt()
 

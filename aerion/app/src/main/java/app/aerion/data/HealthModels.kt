@@ -163,6 +163,13 @@ object HealthFormat {
         return if (h > 0) "${h}h ${m.toString().padStart(2, '0')}m" else "${m}m"
     }
 
+    /** Formats a measured duration where zero is meaningful (e.g. 0m awake), not missing. */
+    fun formatMinutesOrZero(minutes: Int?): String {
+        if (minutes == null) return "--"
+        if (minutes <= 0) return "0m"
+        return formatMinutes(minutes)
+    }
+
     fun formatDistance(meters: Int?): String {
         if (meters == null || meters <= 0) return "--"
         return "%.2f km".format(meters / 1000.0)

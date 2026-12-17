@@ -72,6 +72,7 @@ import app.aerion.data.GpxParser
 import app.aerion.data.HealthCoach
 import app.aerion.data.HealthConnectSync
 import app.aerion.data.HealthDashboardState
+import app.aerion.data.HealthInsights
 import app.aerion.data.HealthSample
 import app.aerion.data.HrSample
 import app.aerion.data.JourneyLibrary
@@ -252,6 +253,16 @@ class MainActivity : ComponentActivity() {
         bleClient = XiaomiBleClient(this)
         db = AerionDatabase(this)
         runCatching { db.backfillLegacyZoneTimes() }
+        // Re-parse retained raw workout summaries so workouts stored by older builds
+        // (e.g. the corrupt Redmi Watch 2 Lite v4 walking values from #7422) are fixed.
+        runCatching {
+            val plan = app.aerion.data.WatchWorkoutRepair.planSummaryRepair(
+                java.io.File(filesDir, "watch_raw"),
+                db.getWatchWorkouts(10000)
+            )
+            plan.deletes.forEach { db.deleteWatchWorkout(it) }
+            plan.upserts.forEach { db.upsertWatchWorkout(it) }
+        }
         alertController = ZoneAlertController(this)
         journeyLibrary = JourneyLibrary(this)
         activeRideStore = ActiveRideStore(this)
@@ -302,7 +313,7 @@ class MainActivity : ComponentActivity() {
                         HealthCoach.build(
                             nowMs = System.currentTimeMillis(),
                             days = healthState.recentDays,
-                            sleeps = healthState.recentSleep,
+                            sleeps = HealthInsights.dailySleepSummaries(healthState.recentSleep),
                             rides = sessions
                         ).insights
                     }.getOrElse { emptyList() }
@@ -1382,16 +1393,19 @@ class MainActivity : ComponentActivity() {
                 }
             }
             is ParsedWorkoutFile.Gps -> {
-                val existing = db.getWatchWorkout(parsed.workout.startMs)
+                val gpsWorkout = parsed.workout
+                val existing = db.getWatchWorkouts(100)
+                    .filter { kotlin.math.abs(it.startMs - gpsWorkout.startMs) <= 5L * 60L * 1000L }
+                    .minByOrNull { kotlin.math.abs(it.startMs - gpsWorkout.startMs) }
                 if (existing != null) {
                     db.upsertWatchWorkout(
                         existing.copy(
-                            gpsPoints = parsed.workout.gpsPoints,
+                            gpsPoints = gpsWorkout.gpsPoints,
                             rawFile = existing.rawFile ?: rawPath
                         )
                     )
                 } else {
-                    db.upsertWatchWorkout(parsed.workout.copy(rawFile = rawPath))
+                    db.upsertWatchWorkout(gpsWorkout.copy(rawFile = rawPath))
                 }
             }
         }
@@ -1420,11 +1434,16 @@ class MainActivity : ComponentActivity() {
     private fun loadHealthDashboard(todayIso: String): HealthDashboardState {
         val (start, end) = dayRangeForIso(todayIso)
         val recentSleep = db.getRecentSleepSessions(30)
-        val lastSleep = recentSleep.firstOrNull()
+        // Combine all sessions on the latest sleep date (night sleep + naps) for the daily card.
+        val sessionsByDate = HealthInsights.sleepSessionsByDate(recentSleep)
+        val latestSleepDate = sessionsByDate.keys.maxOrNull()
+        val latestSessions = latestSleepDate?.let { sessionsByDate[it] }.orEmpty()
+        val lastSleep = latestSleepDate?.let { HealthInsights.combineSleepSessions(it, latestSessions) }
+        val stageSession = latestSessions.maxByOrNull { it.totalMinutes }
         return HealthDashboardState(
             today = db.getDailyHealth(todayIso),
             lastSleep = lastSleep,
-            latestSleepStages = lastSleep?.let { db.getSleepStages(it.startMs) }.orEmpty(),
+            latestSleepStages = stageSession?.let { db.getSleepStages(it.startMs) }.orEmpty(),
             recentDays = db.getRecentDailyHealth(30),
             todaySamples = db.getHealthSamples(start, end),
             recentSleep = recentSleep,
@@ -1470,7 +1489,7 @@ class MainActivity : ComponentActivity() {
                 val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
                 val file = File(exportDir, "aerion-coach-$stamp.json")
                 val recentDays = db.getRecentDailyHealth(30)
-                val sleeps = db.getRecentSleepSessionsAll()
+                val sleeps = HealthInsights.dailySleepSummaries(db.getRecentSleepSessionsAll())
                 val rides = db.getAllSessions()
                 val snapshot = HealthCoach.build(
                     nowMs = System.currentTimeMillis(),

@@ -45,21 +45,24 @@ class XiaomiWorkoutParserTest {
         fun bytes(): ByteArray = out.toByteArray()
     }
 
+    private fun hex(s: String): ByteArray =
+        s.trim().split(Regex("\\s+")).map { it.toInt(16).toByte() }.toByteArray()
+
     @Test
-    fun parsesOutdoorWalkingV1Summary() {
+    fun parsesOutdoorWalkingV1SummaryV4() {
         val b = B()
         b.out.write(fileId(4, 0x02, 1))
         b.by(0) // padding
-        b.skip(4) // header
+        b.skip(5) // v4 header
         b.i(ts) // start
         b.i(ts + 1800) // end
         b.i(1800) // active
         b.i(2500) // distance
-        b.i(120) // calories
+        b.sh(120) // calories (active kcal)
         b.i(600); b.i(400) // pace max/min
-        b.skip(4)
+        b.fl(12.5f) // speed max
         b.i(3200) // steps
-        b.skip(2)
+        b.sh(170) // cadence max
         b.by(118); b.by(150); b.by(82) // hr avg/max/min
 
         val parsed = XiaomiWorkoutParser.parse(withCrc(b.bytes()))
@@ -75,6 +78,56 @@ class XiaomiWorkoutParserTest {
         assertEquals(118, w.avgHr)
         assertEquals(150, w.maxHr)
         assertEquals(82, w.minHr)
+    }
+
+    /** Real Redmi Watch 2 Lite v4 walk summary from Gadgetbridge issue #7422. */
+    @Test
+    fun parsesRedmiWatch2LiteV4WalkingSummaryFromIssue7422() {
+        val bytes = hex(
+            "a2 4e 16 6b 0c 04 89 00 ff f8 03 ff f8 a2 4e 16 6b " +
+                "84 51 16 6b da 02 00 00 c0 04 00 00 67 00 48 02 " +
+                "00 00 00 00 00 00 dd 10 1a 41 d5 05 00 00 ae 00 " +
+                "84 9c 6a 00 00 00 00 00 00 00 00 00 00 00 00 00 " +
+                "00 00 00 00 00 00 00 00 00 48 42 00 32 01 00 00 " +
+                "00 00 00 38 00 00 00 ad 01 00 00 d3 00 00 00 21 " +
+                "00 00 00 75 00 00 00 00 00 00 00 00 00 00 00 00 " +
+                "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 a8 " +
+                "f1 5e d8"
+        )
+
+        val parsed = XiaomiWorkoutParser.parse(bytes)
+        assertTrue(parsed is ParsedWorkoutFile.Summary)
+        val w = (parsed as ParsedWorkoutFile.Summary).workout
+        assertEquals("Outdoor walk", w.activityName)
+        assertEquals(1796624034_000L, w.startMs)
+        assertEquals(1796624772_000L, w.endMs)
+        assertEquals(730, w.activeSeconds)
+        assertEquals(1216, w.distanceMeters)
+        assertEquals(103, w.calories)
+        assertEquals(1493, w.steps)
+        assertEquals(132, w.avgHr)
+        assertEquals(156, w.maxHr)
+        assertEquals(106, w.minHr)
+    }
+
+    @Test
+    fun parsesOutdoorWalkingV1DetailsSpeed() {
+        val b = B()
+        b.out.write(fileId(1, 0x02, 0))
+        b.by(0) // padding
+        b.by(0xEC); b.by(0xCC) // walking v1 bitmap
+        b.skip(4) // segment header unknown
+        b.i(2) // record count
+        b.i(ts) // segment start
+        b.by(0x02); b.by(111); b.by(0); b.by(0x0D) // 13 dm in the second = 1.3 m/s
+        b.by(0x02); b.by(112); b.by(0); b.by(0x0D)
+
+        val parsed = XiaomiWorkoutParser.parse(withCrc(b.bytes()))
+        assertTrue(parsed is ParsedWorkoutFile.Details)
+        val d = parsed as ParsedWorkoutFile.Details
+        assertEquals(ts * 1000L, d.startKeyMs)
+        assertEquals(listOf(111, 112), d.samples.map { it.hr })
+        assertEquals(1.3f, d.samples[0].speedMps ?: 0f, 0.001f)
     }
 
     @Test

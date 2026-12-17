@@ -26,6 +26,7 @@ import nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.RelaxReminder
 import nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.Stress
 import nodomain.freeyourgadget.gadgetbridge.proto.xiaomi.XiaomiProto
 import app.aerion.data.ParsedHealthFile
+import app.aerion.data.SleepArchive
 import app.aerion.data.XiaomiActivityFileId
 import app.aerion.data.ParsedWorkoutFile
 import app.aerion.data.XiaomiHealthParser
@@ -627,7 +628,24 @@ class XiaomiBleClient(private val context: Context) {
         val current = synchronized(activityLock) {
             fetchingActivityFile.also { fetchingActivityFile = null }
         }
-        val parsed = XiaomiHealthParser.parse(data)
+        val parsed = XiaomiHealthParser.parse(data, context)
+        // Keep every sleep file received from the watch (raw bytes + parsed labels)
+        // in a local archive for offline model training later.
+        val incomingId = runCatching { XiaomiActivityFileId.fromBytes(data, 0) }.getOrNull()
+        if (incomingId != null &&
+            incomingId.typeCode == 0 &&
+            (incomingId.subtypeCode == 8 || incomingId.subtypeCode == 3) &&
+            hasValidCrc(data)
+        ) {
+            val sleepParsed = parsed as? ParsedHealthFile.Sleep
+            SleepArchive.archive(
+                context = context,
+                data = data,
+                fileId = incomingId,
+                session = sleepParsed?.session,
+                stages = sleepParsed?.stages.orEmpty()
+            )
+        }
         val keepSleepPending = keepSleepOnWatch() &&
             current != null && isSleepDetailsFile(current) && parsed is ParsedHealthFile.Sleep
         if (current != null && !keepSleepPending) sendActivityAck(current)
@@ -705,6 +723,17 @@ class XiaomiBleClient(private val context: Context) {
             activityFileListener?.invoke(parsed)
         }
         mainHandler.postDelayed({ triggerNextActivityFetch() }, 120L)
+    }
+
+    private fun hasValidCrc(data: ByteArray): Boolean {
+        if (data.size < 4) return false
+        return runCatching {
+            val crc = java.util.zip.CRC32()
+            crc.update(data, 0, data.size - 4)
+            val expected = java.nio.ByteBuffer.wrap(data, data.size - 4, 4)
+                .order(java.nio.ByteOrder.LITTLE_ENDIAN).int.toLong() and 0xFFFFFFFFL
+            crc.value == expected
+        }.getOrDefault(false)
     }
 
     /**

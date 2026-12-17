@@ -82,7 +82,9 @@ object XiaomiWorkoutParser {
         val subtype = fileId.subtypeCode
         val version = fileId.version
         val headerSize = when (subtype) {
-            SUB_OUTDOOR_RUNNING, SUB_OUTDOOR_WALKING_V1 -> if (version == 3) 4 else if (version == 4) 4 else return null
+            // v3: Mi Watch Color Sport; v4: Redmi Watch 2 Lite. Both use the same
+            // compact field layout, but the v4 header is one byte longer.
+            SUB_OUTDOOR_RUNNING, SUB_OUTDOOR_WALKING_V1 -> when (version) { 3 -> 4; 4 -> 5; else -> return null }
             SUB_OUTDOOR_CYCLING_V2 -> if (version == 3) 4 else if (version == 4) 5 else return null
             SUB_OUTDOOR_CYCLING -> when (version) { 4, 5 -> 6; 6 -> 7; 8 -> 8; else -> return null }
             SUB_INDOOR_CYCLING -> when (version) { 8 -> 7; 9 -> 8; else -> return null }
@@ -112,22 +114,18 @@ object XiaomiWorkoutParser {
 
             when (subtype) {
                 SUB_OUTDOOR_RUNNING, SUB_OUTDOOR_WALKING_V1 -> {
-                    if (version == 3) {
-                        startSec = r.i(); endSec = r.i(); activeSec = r.i(); distance = r.i()
-                        calories = r.sh()
-                        r.i(); r.i() // pace max/min
-                        r.fl() // speed max
-                        steps = r.i()
-                        r.sh() // cadence max
-                        avgHr = r.by(); maxHr = r.by(); minHr = r.by()
-                    } else {
-                        startSec = r.i(); endSec = r.i(); activeSec = r.i(); distance = r.i()
-                        calories = r.i()
-                        r.i(); r.i(); r.skip(4)
-                        steps = r.i()
-                        r.skip(2)
-                        avgHr = r.by(); maxHr = r.by(); minHr = r.by()
-                    }
+                    // Verified on Redmi Watch 2 Lite v4 outdoor walking summaries from
+                    // Gadgetbridge issue #7422: the v4 payload is the v3 layout below
+                    // after a 5-byte header. The previous v4 branch read 32-bit fields
+                    // one byte early, which produced 1d17h durations, ~214 km distances
+                    // and overflowing calories/wildly negative steps.
+                    startSec = r.i(); endSec = r.i(); activeSec = r.i(); distance = r.i()
+                    calories = r.sh()
+                    r.i(); r.i() // pace max/min (seconds per km)
+                    r.fl() // speed max (km/h)
+                    steps = r.i()
+                    r.sh() // cadence max
+                    avgHr = r.by(); maxHr = r.by(); minHr = r.by()
                 }
                 SUB_OUTDOOR_CYCLING_V2 -> {
                     if (version == 3) {

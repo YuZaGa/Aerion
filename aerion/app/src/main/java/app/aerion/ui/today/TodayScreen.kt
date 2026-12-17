@@ -144,7 +144,9 @@ fun TodayScreen(
                         HealthMiniMetric(
                             label = "SLEEP",
                             value = HealthFormat.formatMinutes(sleep?.totalMinutes),
-                            sub = sleep?.efficiencyPercent?.let { "$it% · ${HealthFormat.sleepQualityLabel(it)}" } ?: "No sleep data",
+                            sub = sleep?.let {
+                                "In bed ${HealthFormat.formatMinutesOrZero(it.inBedMinutes)} · ${HealthFormat.formatMinutesOrZero(it.awakeMinutes)} awake"
+                            } ?: "No sleep data",
                             accent = AerionColors.SleepIndigo,
                             modifier = Modifier.weight(1f)
                         )

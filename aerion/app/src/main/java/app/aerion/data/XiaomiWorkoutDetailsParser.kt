@@ -169,7 +169,15 @@ object XiaomiWorkoutDetailsParser {
                 hr = u8(rec, 1)?.takeIf { it in 20..250 },
                 cadence = u8(rec, 9)?.takeIf { it > 0 }
             )
-            101, 102, 109, 116 -> WorkoutDetailSample(timestampMs, hr = u8(rec, 1)?.takeIf { it in 20..250 })
+            101, 109, 116 -> WorkoutDetailSample(timestampMs, hr = u8(rec, 1)?.takeIf { it in 20..250 })
+            // Outdoor walking v1 (Redmi Watch 2 Lite, e.g. EC CC bitmap): 4-byte record.
+            // byte 0 packs calories/steps nibbles, byte 1 HR, byte 2 height change,
+            // byte 3 distance in this second in decimetres -> m/s for that second.
+            102 -> WorkoutDetailSample(
+                timestampMs,
+                hr = u8(rec, 1)?.takeIf { it in 20..250 },
+                speedMps = u8(rec, 3)?.let { it * 0.1f }?.takeIf { it > 0f && it < 20f }
+            )
             103 -> WorkoutDetailSample(timestampMs, hr = u8(rec, 0)?.takeIf { it in 20..250 })
             111 -> WorkoutDetailSample(
                 timestampMs,

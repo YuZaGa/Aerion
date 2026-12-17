@@ -19,3 +19,10 @@ redmi-live-hr.txt
 .idea/
 *.iml
 .DS_Store
+
+# Local model assets (not committed)
+**/*.tflite
+aerion/app/src/main/jniLibs/
+
+# Local design prototypes
+docs/design/

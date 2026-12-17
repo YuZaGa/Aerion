@@ -99,6 +99,12 @@ fun SettingsScreen(
     val rawWatchFiles = remember(rawFilesRefresh) {
         java.io.File(context.filesDir, "watch_raw").listFiles()?.size ?: 0
     }
+    val sleepArchiveFiles = remember(rawFilesRefresh) {
+        app.aerion.data.SleepArchive.rawFileCount(context)
+    }
+    val sleepArchiveBytes = remember(rawFilesRefresh) {
+        app.aerion.data.SleepArchive.rawBytes(context)
+    }
     val dbSizeBytes = remember(rawFilesRefresh) {
         runCatching { context.getDatabasePath("aerion.db").length() }.getOrDefault(0L)
     }
@@ -471,6 +477,11 @@ fun SettingsScreen(
                 Text("DATA QUALITY & PRIVACY", color = AerionColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
                 Text("• Live samples in buffer: $totalSamplesCaptured", color = AerionColors.TextPrimary, fontSize = 13.sp)
                 Text("• Raw watch files saved: $rawWatchFiles (workouts/unparsed files)", color = AerionColors.TextPrimary, fontSize = 13.sp)
+                Text(
+                    text = "• Sleep archive: $sleepArchiveFiles file(s), ${if (sleepArchiveBytes >= 1024 * 1024) "%.1f MB".format(sleepArchiveBytes / 1048576.0) else "${sleepArchiveBytes / 1024} KB"} (raw + stage labels for training)",
+                    color = AerionColors.TextPrimary,
+                    fontSize = 13.sp
+                )
                 Text(
                     text = "• Database size: ${if (dbSizeBytes >= 1024 * 1024) "%.1f MB".format(dbSizeBytes / 1048576.0) else "${dbSizeBytes / 1024} KB"}",
                     color = AerionColors.TextPrimary,

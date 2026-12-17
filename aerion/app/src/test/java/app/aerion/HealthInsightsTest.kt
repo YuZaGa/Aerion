@@ -82,6 +82,60 @@ class HealthInsightsTest {
     }
 
     @Test
+    fun combineSleepSessionsCountsNapsInDailyTotals() {
+        val night = SleepSession(
+            startMs = 1_000L,
+            endMs = 2_000_000L,
+            dateIso = "2026-12-17",
+            totalMinutes = 243,
+            deepMinutes = 49,
+            lightMinutes = 157,
+            remMinutes = 37,
+            awakeMinutes = 20,
+            inBedMinutes = 263,
+            avgSleepingHr = 62,
+            minSleepingHr = 56,
+            maxSleepingHr = 77,
+            wakeUps = 0
+        )
+        val nap = SleepSession(
+            startMs = 3_000_000L,
+            endMs = 4_000_000L,
+            dateIso = "2026-12-17",
+            totalMinutes = 27,
+            deepMinutes = 0,
+            lightMinutes = 27,
+            remMinutes = 0,
+            awakeMinutes = 1,
+            inBedMinutes = 28,
+            avgSleepingHr = 64,
+            minSleepingHr = 58,
+            maxSleepingHr = 73,
+            wakeUps = 0
+        )
+        val combined = HealthInsights.combineSleepSessions("2026-12-17", listOf(night, nap))
+        assertNotNull(combined)
+        assertEquals(270, combined!!.totalMinutes)
+        assertEquals(49, combined.deepMinutes)
+        assertEquals(184, combined.lightMinutes)
+        assertEquals(37, combined.remMinutes)
+        assertEquals(21, combined.awakeMinutes)
+        assertEquals(291, combined.inBedMinutes)
+        assertEquals(92, combined.efficiencyPercent)
+        assertEquals(62, combined.avgSleepingHr)
+        assertEquals(56, combined.minSleepingHr)
+        assertEquals(77, combined.maxSleepingHr)
+        assertEquals(0, combined.wakeUps)
+
+        val summaries = HealthInsights.dailySleepSummaries(listOf(night, nap))
+        assertEquals(1, summaries.size)
+        assertEquals(270, summaries.first().totalMinutes)
+        val primary = HealthInsights.primarySleepSessionsByDate(listOf(night, nap))["2026-12-17"]
+        assertEquals(night.startMs, primary?.startMs)
+        assertEquals(night.endMs, primary?.endMs)
+    }
+
+    @Test
     fun sleepRegularityComputesAveragesAndStdDev() {
         fun at(dayOffset: Int, hour: Int, minute: Int): Long =
             Calendar.getInstance().apply {

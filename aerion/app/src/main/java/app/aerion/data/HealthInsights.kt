@@ -363,6 +363,82 @@ object HealthInsights {
 
     fun averageSleepDuration(nights: List<SleepSession>): Int? =
         nights.filter { it.totalMinutes > 0 }.map { it.totalMinutes }.takeIf { it.isNotEmpty() }?.average()?.toInt()
+
+    /** Groups all sleep sessions (night sleep + naps) by their local date, ordered by start time. */
+    fun sleepSessionsByDate(sessions: List<SleepSession>): Map<String, List<SleepSession>> =
+        sessions.groupBy { it.dateIso }.mapValues { (_, list) -> list.sortedBy { it.startMs } }
+
+    /**
+     * One representative overnight session per date: the longest session. Used for bedtime/wake-up
+     * timing and regularity, where a daytime nap must not shift the night's wake time.
+     */
+    fun primarySleepSessionsByDate(sessions: List<SleepSession>): Map<String, SleepSession> =
+        sleepSessionsByDate(sessions).mapValues { (_, list) ->
+            list.maxByOrNull { it.totalMinutes } ?: list.first()
+        }
+
+    /** One combined daily summary per date so naps count toward the day's total sleep and stages. */
+    fun dailySleepSummaries(sessions: List<SleepSession>): List<SleepSession> =
+        sleepSessionsByDate(sessions)
+            .mapNotNull { (dateIso, list) -> combineSleepSessions(dateIso, list) }
+            .sortedBy { it.dateIso }
+
+    /**
+     * Combines multiple sleep sessions recorded on the same date (e.g. overnight sleep + a nap)
+     * into one daily summary. Stage minutes and durations are summed; point-in-time health fields
+     * are duration-weighted averages with min/max preserved.
+     */
+    fun combineSleepSessions(dateIso: String, sessions: List<SleepSession>): SleepSession? {
+        if (sessions.isEmpty()) return null
+        if (sessions.size == 1) return sessions.first().copy(dateIso = dateIso)
+        val sorted = sessions.sortedBy { it.startMs }
+
+        fun sumInt(selector: (SleepSession) -> Int?): Int? =
+            sorted.mapNotNull(selector).takeIf { it.isNotEmpty() }?.sum()
+
+        fun weightedInt(selector: (SleepSession) -> Int?): Int? {
+            val values = sorted.mapNotNull { s ->
+                selector(s)?.let { v -> s.totalMinutes.coerceAtLeast(1) to v }
+            }
+            if (values.isEmpty()) return null
+            val weight = values.sumOf { it.first }.coerceAtLeast(1)
+            return (values.sumOf { it.first.toDouble() * it.second } / weight).toInt()
+        }
+
+        fun weightedFloat(selector: (SleepSession) -> Float?): Float? {
+            val values = sorted.mapNotNull { s ->
+                selector(s)?.let { v -> s.totalMinutes.coerceAtLeast(1) to v }
+            }
+            if (values.isEmpty()) return null
+            val weight = values.sumOf { it.first }.coerceAtLeast(1)
+            return (values.sumOf { it.first.toDouble() * it.second } / weight).toFloat()
+        }
+
+        val finalizedValues = sorted.mapNotNull { it.isFinalized }
+        return SleepSession(
+            startMs = sorted.minOf { it.startMs },
+            endMs = sorted.maxOf { it.endMs },
+            dateIso = dateIso,
+            totalMinutes = sorted.sumOf { it.totalMinutes.coerceAtLeast(0) },
+            deepMinutes = sumInt { it.deepMinutes },
+            lightMinutes = sumInt { it.lightMinutes },
+            remMinutes = sumInt { it.remMinutes },
+            awakeMinutes = sumInt { it.awakeMinutes },
+            inBedMinutes = sumInt { it.inBedMinutes },
+            avgSleepingHr = weightedInt { it.avgSleepingHr },
+            minSleepingHr = sorted.mapNotNull { it.minSleepingHr }.minOrNull(),
+            maxSleepingHr = sorted.mapNotNull { it.maxSleepingHr }.maxOrNull(),
+            spo2Avg = weightedInt { it.spo2Avg },
+            spo2Min = sorted.mapNotNull { it.spo2Min }.minOrNull(),
+            spo2Max = sorted.mapNotNull { it.spo2Max }.maxOrNull(),
+            avgRespiratoryRate = weightedInt { it.avgRespiratoryRate },
+            hrvRmssdMs = weightedFloat { it.hrvRmssdMs },
+            snoreAvg = weightedFloat { it.snoreAvg },
+            sleepQuality = weightedInt { it.sleepQuality },
+            wakeUps = sumInt { it.wakeUps },
+            isFinalized = if (finalizedValues.isEmpty()) null else finalizedValues.all { it }
+        )
+    }
 }
 
 private fun List<Int>.averageOrNullInt(): Int? =

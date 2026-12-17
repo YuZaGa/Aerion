@@ -1,6 +1,7 @@
 package app.aerion.ui.health
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,8 +77,8 @@ fun HealthMetricDetail(
     val rangeIsoSet = remember(rangeIsoDays) { rangeIsoDays.toSet() }
     val dailyByDate = remember(health.recentDays) { health.recentDays.associateBy { it.dateIso } }
     val sleepByDate = remember(health.recentSleep) {
-        health.recentSleep.groupBy { it.dateIso }.mapValues { (_, list) ->
-            list.maxByOrNull { it.totalMinutes } ?: list.first()
+        HealthInsights.sleepSessionsByDate(health.recentSleep).mapValues { (dateIso, list) ->
+            HealthInsights.combineSleepSessions(dateIso, list) ?: list.first()
         }
     }
     val rangeDaily = remember(rangeIsoDays, health.recentDays) {
@@ -158,6 +159,7 @@ fun HealthMetricDetail(
                 rangeIsoSet = rangeIsoSet,
                 rangeSubtitle = rangeSubtitle,
                 loadSleepStages = loadSleepStages,
+                loadRangeSamples = loadRangeSamples,
                 clockFmt = clockFmt
             )
             HealthMetric.STRESS -> StressDetail(
@@ -410,17 +412,26 @@ private fun SleepDetail(
     rangeIsoSet: Set<String>,
     rangeSubtitle: String,
     loadSleepStages: (Long) -> List<app.aerion.data.SleepStageSample>,
+    loadRangeSamples: (Long, Long) -> List<HealthSample>,
     clockFmt: SimpleDateFormat
 ) {
-    val nightsInRange = remember(range, selectedIso, recentSleep, rangeIsoSet) {
-        if (range == HealthRange.DAY) listOfNotNull(selectedNight)
-        else recentSleep.filter { it.dateIso in rangeIsoSet }.sortedBy { it.startMs }
+    val sessionsByDate = remember(recentSleep) { HealthInsights.sleepSessionsByDate(recentSleep) }
+    val dailySummaries = remember(recentSleep) { HealthInsights.dailySleepSummaries(recentSleep) }
+    val primaryByDate = remember(sessionsByDate) {
+        sessionsByDate.mapValues { (_, list) -> list.maxByOrNull { it.totalMinutes } ?: list.first() }
     }
-    val contextNights = remember(selectedIso, recentSleep) {
-        recentSleep.filter { it.dateIso <= selectedIso }.sortedBy { it.endMs }.takeLast(7)
+    val selectedSessions = sessionsByDate[selectedIso].orEmpty()
+    val selectedPrimary = primaryByDate[selectedIso]
+
+    val nightsInRange = remember(range, selectedIso, selectedNight, dailySummaries, rangeIsoSet) {
+        if (range == HealthRange.DAY) listOfNotNull(selectedNight)
+        else dailySummaries.filter { it.dateIso in rangeIsoSet }.sortedBy { it.startMs }
+    }
+    val contextNights = remember(selectedIso, dailySummaries) {
+        dailySummaries.filter { it.dateIso <= selectedIso }.sortedBy { it.endMs }.takeLast(7)
     }
     val summaryNights = if (range == HealthRange.DAY) listOfNotNull(selectedNight) else nightsInRange
-    val avgDuration = remember(nightsInRange, range) {
+    val avgDuration = remember(nightsInRange, selectedNight, range) {
         if (range == HealthRange.DAY) selectedNight?.totalMinutes
         else HealthInsights.averageSleepDuration(nightsInRange)
     }
@@ -429,54 +440,103 @@ private fun SleepDetail(
     val heroUnit = ""
     val heroCaption = when {
         range == HealthRange.DAY && selectedNight == null -> "No sleep recorded for selected day"
-        range == HealthRange.DAY -> "${clockFmt.format(Date(selectedNight!!.startMs))} → ${clockFmt.format(Date(selectedNight.endMs))} · ${rangeSubtitle}"
+        range == HealthRange.DAY -> {
+            val combined = selectedNight!!
+            val inBed = HealthFormat.formatMinutesOrZero(combined.inBedMinutes)
+            val awake = HealthFormat.formatMinutesOrZero(combined.awakeMinutes)
+            if (selectedSessions.size > 1) {
+                val naps = selectedSessions.size - 1
+                "Night + $naps nap${if (naps == 1) "" else "s"} · $inBed in bed · $awake awake · $rangeSubtitle"
+            } else {
+                "${clockFmt.format(Date(combined.startMs))} → ${clockFmt.format(Date(combined.endMs))} · $inBed in bed · $awake awake · $rangeSubtitle"
+            }
+        }
         nightsInRange.isEmpty() -> "No sleep recorded in this range"
         else -> "Average across ${nightsInRange.size} ${if (nightsInRange.size == 1) "night" else "nights"} · $rangeSubtitle"
     }
     HeroValue(value = heroValue, unit = heroUnit, caption = heroCaption, accent = AerionColors.SleepIndigo)
 
-    val timelineNight = remember(range, selectedNight, nightsInRange) {
-        if (range == HealthRange.DAY) selectedNight else nightsInRange.maxByOrNull { it.endMs }
+    val timelineDayIso = if (range == HealthRange.DAY) selectedIso
+        else nightsInRange.maxByOrNull { it.endMs }?.dateIso
+    val timelineSessions = remember(range, selectedIso, sessionsByDate, nightsInRange, primaryByDate) {
+        if (timelineDayIso == null) emptyList()
+        else sessionsByDate[timelineDayIso].orEmpty()
     }
-    val timelineStages by produceState<List<app.aerion.data.SleepStageSample>>(
-        initialValue = emptyList(),
-        key1 = timelineNight?.startMs,
-        key2 = timelineNight?.endMs
+    val timelinePrimary = remember(timelineSessions) {
+        timelineSessions.maxByOrNull { it.totalMinutes } ?: timelineSessions.firstOrNull()
+    }
+    val timelineKey = timelineSessions.joinToString(",") { "${it.startMs}-${it.endMs}" }
+    val timelineStagesBySession by produceState<Map<Long, List<app.aerion.data.SleepStageSample>>>(
+        initialValue = emptyMap(),
+        key1 = timelineKey
     ) {
-        val night = timelineNight
-        value = if (night == null) {
-            emptyList()
-        } else {
-            withContext(Dispatchers.IO) {
-                loadSleepStages(night.startMs).filter { it.timestampMs in night.startMs..night.endMs }
+        value = if (timelineSessions.isEmpty()) emptyMap() else withContext(Dispatchers.IO) {
+            timelineSessions.associate { s ->
+                s.startMs to loadSleepStages(s.startMs)
+                    .filter { it.timestampMs in s.startMs..s.endMs }
+                    .sortedBy { it.timestampMs }
             }
         }
     }
-    if (timelineNight != null) {
+    val timelineStartMs = timelineSessions.minOfOrNull { it.startMs } ?: 0L
+    val timelineEndMs = timelineSessions.maxOfOrNull { it.endMs } ?: 0L
+    val timelineHrPoints by produceState<List<Pair<Long, Int>>>(
+        initialValue = emptyList(),
+        key1 = timelineStartMs,
+        key2 = timelineEndMs
+    ) {
+        value = if (timelineStartMs <= 0L || timelineEndMs <= timelineStartMs) {
+            emptyList()
+        } else {
+            withContext(Dispatchers.IO) {
+                loadRangeSamples(timelineStartMs, timelineEndMs).mapNotNull { sample ->
+                    sample.heartRate?.takeIf { it in 30..240 }?.let { sample.timestampMs to it }
+                }.sortedBy { it.first }
+            }
+        }
+    }
+    var showHeartRate by remember(timelineKey) { mutableStateOf(false) }
+    val chartSessions = remember(timelineSessions, timelineStagesBySession, timelinePrimary) {
+        timelineSessions.map { s ->
+            SleepChartSession(
+                session = s,
+                stages = timelineStagesBySession[s.startMs].orEmpty(),
+                isPrimary = s.startMs == timelinePrimary?.startMs
+            )
+        }
+    }
+    if (timelinePrimary != null) {
         HealthCard {
             CardSectionLabel(
                 "STAGE TIMELINE",
-                trailing = if (range == HealthRange.DAY) "selected night" else "latest night in range"
+                trailing = when {
+                    range != HealthRange.DAY -> "latest day in range"
+                    timelineSessions.size > 1 -> {
+                        val naps = timelineSessions.size - 1
+                        "night + $naps nap${if (naps == 1) "" else "s"}"
+                    }
+                    else -> "selected night"
+                }
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "${clockFmt.format(Date(timelineNight.startMs))} asleep",
+                    text = "${clockFmt.format(Date(timelinePrimary.startMs))} asleep",
                     color = AerionColors.TextMuted,
                     fontSize = 11.sp
                 )
                 Text(
-                    text = "${clockFmt.format(Date(timelineNight.endMs))} awake",
+                    text = "${clockFmt.format(Date(timelinePrimary.endMs))} awake",
                     color = AerionColors.TextMuted,
                     fontSize = 11.sp
                 )
             }
-            if (timelineStages.size >= 2) {
-                val timelineStart = timelineNight.startMs
-                val timelineEnd = timelineNight.endMs
+            if (chartSessions.any { it.stages.isNotEmpty() }) {
                 SleepStageChart(
-                    stages = timelineStages,
-                    startMs = timelineStart,
-                    endMs = timelineEnd,
+                    sessions = chartSessions,
+                    startMs = timelineStartMs,
+                    endMs = timelineEndMs,
+                    hrPoints = timelineHrPoints,
+                    showHeartRate = showHeartRate,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -484,6 +544,49 @@ private fun SleepDetail(
                     LegendDot(AerionColors.BelowSky, "Light")
                     LegendDot(AerionColors.TargetGreen, "REM")
                     LegendDot(AerionColors.LoadAmber, "Awake")
+                }
+                val napCount = timelineSessions.count { it.startMs != timelinePrimary.startMs }
+                val hrMin = timelineHrPoints.minOfOrNull { it.second }
+                val hrMax = timelineHrPoints.maxOfOrNull { it.second }
+                if (napCount > 0 || showHeartRate) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (napCount > 0) LegendDot(SleepNapColor, "Nap${if (napCount > 1) "s" else ""}")
+                        if (showHeartRate) LegendDot(AerionColors.AboveCoral, "Heart rate")
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = if (hrMin != null && hrMax != null) {
+                            "Heart rate available · $hrMin–$hrMax bpm"
+                        } else {
+                            "No heart-rate samples for this sleep window"
+                        },
+                        color = AerionColors.TextMuted,
+                        fontSize = 10.sp
+                    )
+                    if (timelineHrPoints.size >= 2) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(
+                                    if (showHeartRate) AerionColors.AboveCoral.copy(alpha = 0.18f)
+                                    else AerionColors.Surface
+                                )
+                                .clickable { showHeartRate = !showHeartRate }
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = if (showHeartRate) "Hide HR" else "Overlay HR",
+                                color = if (showHeartRate) AerionColors.AboveCoral else AerionColors.TextMuted,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
                 }
                 Text(
                     "Derived on-device from watch movement, heart rate and RR intervals.",
@@ -496,6 +599,22 @@ private fun SleepDetail(
                     color = AerionColors.TextMuted,
                     fontSize = 13.sp
                 )
+            }
+            if (range == HealthRange.DAY && selectedSessions.size > 1) {
+                val main = selectedPrimary
+                val extras = selectedSessions.filter { it.startMs != main?.startMs }
+                if (extras.isNotEmpty()) {
+                    Text(
+                        "Also counted in today's total: " + extras.joinToString(" · ") {
+                            "${clockFmt.format(Date(it.startMs))}–${clockFmt.format(Date(it.endMs))} " +
+                                "(${HealthFormat.formatMinutes(it.totalMinutes)} sleep · " +
+                                "${HealthFormat.formatMinutesOrZero(it.inBedMinutes)} in bed · " +
+                                "${HealthFormat.formatMinutesOrZero(it.awakeMinutes)} awake)"
+                        },
+                        color = AerionColors.TextMuted,
+                        fontSize = 10.sp
+                    )
+                }
             }
         }
     }
@@ -519,7 +638,6 @@ private fun SleepDetail(
             )
             shareOrder.forEach { (kind, color) ->
                 val share = shareMap[kind] ?: return@forEach
-                if (kind == SleepStageKind.AWAKE && share.minutes == 0) return@forEach
                 SleepStageShareRow(
                     kind = kind,
                     minutes = share.minutes,
@@ -532,27 +650,61 @@ private fun SleepDetail(
         else summaryNights.mapNotNull { it.wakeUps }.takeIf { it.isNotEmpty() }?.average()?.roundToInt()
         val efficiency = if (summaryNights.size == 1) summaryNights.first().efficiencyPercent
         else summaryNights.mapNotNull { it.efficiencyPercent }.takeIf { it.isNotEmpty() }?.average()?.roundToInt()
-        if (wakeUps != null || efficiency != null) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (wakeUps != null) {
-                    StatItemTile(
-                        label = "Wake-ups",
-                        value = "$wakeUps times",
-                        sub = "Reference 0–2 times",
-                        modifier = Modifier.weight(1f)
-                    )
+        val inBed = if (summaryNights.size == 1) summaryNights.first().inBedMinutes
+        else summaryNights.mapNotNull { it.inBedMinutes }.takeIf { it.isNotEmpty() }?.average()?.roundToInt()
+        val awake = if (summaryNights.size == 1) summaryNights.first().awakeMinutes
+        else summaryNights.mapNotNull { it.awakeMinutes }.takeIf { it.isNotEmpty() }?.average()?.roundToInt()
+        if (inBed != null || awake != null || wakeUps != null || efficiency != null) {
+            val aRange = range != HealthRange.DAY
+            StatGrid(
+                items = buildList {
+                    if (inBed != null) {
+                        add(
+                            StatItem(
+                                label = "Time in bed",
+                                value = HealthFormat.formatMinutesOrZero(inBed),
+                                sub = if (aRange) "daily average" else "session window total",
+                                accent = AerionColors.SleepIndigo
+                            )
+                        )
+                    }
+                    if (awake != null) {
+                        add(
+                            StatItem(
+                                label = "Awake",
+                                value = HealthFormat.formatMinutesOrZero(awake),
+                                sub = if (aRange) "daily average · counted in bed time" else "counted in time in bed",
+                                accent = AerionColors.LoadAmber
+                            )
+                        )
+                    }
+                    if (efficiency != null) {
+                        add(
+                            StatItem(
+                                label = "Watch sleep efficiency",
+                                value = "$efficiency%",
+                                sub = "sleep / device sleep window",
+                                accent = AerionColors.SleepIndigo
+                            )
+                        )
+                    }
+                    if (wakeUps != null) {
+                        add(
+                            StatItem(
+                                label = "Wake-ups",
+                                value = "$wakeUps times",
+                                sub = "Reference 0–2 times"
+                            )
+                        )
+                    }
                 }
-                if (efficiency != null) {
-                    StatItemTile(
-                        label = "Sleep efficiency",
-                        value = "$efficiency%",
-                        sub = HealthFormat.sleepQualityLabel(efficiency),
-                        accent = AerionColors.SleepIndigo,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
+            )
         }
+        Text(
+            "Watch sleep efficiency = sleep time / device sleep window. The watch's stage model often detects very little awake time, so it can look higher than clinical sleep efficiency.",
+            color = AerionColors.TextMuted,
+            fontSize = 10.sp
+        )
         if (summaryNights.size > 1) {
             Text(
                 "Stage values are nightly averages across ${summaryNights.size} nights. Reference bars use general adult ranges.",
@@ -634,24 +786,28 @@ private fun SleepDetail(
         }
     }
 
-    val scheduleSessions = remember(range, selectedIso, nightsInRange, contextNights) {
-        if (range == HealthRange.DAY) contextNights else nightsInRange.sortedBy { it.startMs }
+    val scheduleSessions = remember(range, selectedIso, nightsInRange, contextNights, primaryByDate) {
+        if (range == HealthRange.DAY) {
+            contextNights.mapNotNull { primaryByDate[it.dateIso] }
+        } else {
+            nightsInRange.mapNotNull { primaryByDate[it.dateIso] }.sortedBy { it.startMs }
+        }
     }
     val regularity = remember(scheduleSessions) { HealthInsights.sleepRegularity(scheduleSessions) }
     HealthCard {
         CardSectionLabel("SLEEP SCHEDULE & REGULARITY", trailing = if (range == HealthRange.DAY) "recent nights" else range.title.lowercase(Locale.getDefault()))
-        if (range == HealthRange.DAY && selectedNight != null) {
+        if (range == HealthRange.DAY && selectedPrimary != null) {
             StatGrid(
                 items = listOf(
                     StatItem(
                         label = "Fell asleep",
-                        value = clockFmt.format(Date(selectedNight.startMs)),
+                        value = clockFmt.format(Date(selectedPrimary.startMs)),
                         sub = "selected night",
                         accent = AerionColors.SleepIndigo
                     ),
                     StatItem(
                         label = "Woke up",
-                        value = clockFmt.format(Date(selectedNight.endMs)),
+                        value = clockFmt.format(Date(selectedPrimary.endMs)),
                         sub = "selected night",
                         accent = AerionColors.SleepIndigo
                     )

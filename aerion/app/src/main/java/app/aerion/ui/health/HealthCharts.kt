@@ -24,6 +24,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -444,17 +445,32 @@ fun DayBarChart(
     }
 }
 
-/** Stepped 4-level sleep stage chart (Awake / REM / Light / Deep). */
+/** Distinct colour used for daytime nap sessions in the combined sleep timeline. */
+val SleepNapColor = Color(0xFFF472B6)
+
+data class SleepChartSession(
+    val session: SleepSession,
+    val stages: List<SleepStageSample>,
+    val isPrimary: Boolean
+)
+
+/**
+ * Combined sleep timeline: main night stages plus naps (in a distinct colour block), optional
+ * x-axis time labels, and an optional heart-rate overlay.
+ */
 @Composable
 fun SleepStageChart(
-    stages: List<SleepStageSample>,
+    sessions: List<SleepChartSession>,
     startMs: Long,
     endMs: Long,
+    hrPoints: List<Pair<Long, Int>> = emptyList(),
+    showHeartRate: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    val sorted = stages.filter { it.timestampMs in startMs..endMs }.sortedBy { it.timestampMs }
-    if (sorted.size < 2) return
+    val sortedSessions = sessions.sortedBy { it.session.startMs }
+    if (sortedSessions.isEmpty() || endMs <= startMs) return
     val totalMs = (endMs - startMs).coerceAtLeast(1L).toFloat()
+    val timeFmt = remember(startMs, endMs) { SimpleDateFormat("HH:mm", Locale.getDefault()) }
     fun level(stage: Int): Int = when (stage) {
         2 -> 0 // deep (bottom)
         3 -> 1 // light
@@ -462,56 +478,115 @@ fun SleepStageChart(
         5 -> 3 // awake (top)
         else -> 1
     }
-    fun colorFor(stage: Int): Color = when (stage) {
-        2 -> AerionColors.SleepIndigo
-        3 -> AerionColors.BelowSky
-        4 -> AerionColors.TargetGreen
-        5 -> AerionColors.LoadAmber
+    fun colorFor(stage: Int, isPrimary: Boolean): Color = when {
+        stage == 5 -> AerionColors.LoadAmber
+        !isPrimary -> SleepNapColor
+        stage == 2 -> AerionColors.SleepIndigo
+        stage == 3 -> AerionColors.BelowSky
+        stage == 4 -> AerionColors.TargetGreen
         else -> AerionColors.TextMuted
     }
-    Box(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(AerionColors.SurfaceElevated)
             .padding(8.dp)
     ) {
-        Canvas(Modifier.fillMaxWidth().height(130.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(150.dp)) {
             val rowH = size.height / 4f
-            val blockH = rowH * 0.42f
+            val blockH = rowH * 16f / 32f
             fun yFor(level: Int): Float = size.height - (level + 0.5f) * rowH
             val dashed = PathEffect.dashPathEffect(floatArrayOf(8f, 8f), 0f)
             for (i in 0..3) {
                 val gy = size.height - i * rowH
                 drawLine(AerionColors.CardBorder.copy(alpha = 0.55f), Offset(0f, gy), Offset(size.width, gy), 1f, pathEffect = dashed)
             }
-            var prevX = 0f
-            var prevY = 0f
-            var hasPrev = false
-            sorted.forEachIndexed { idx, stage ->
-                val segStart = stage.timestampMs.coerceAtLeast(startMs)
-                val nextTs = sorted.getOrNull(idx + 1)?.timestampMs ?: endMs
-                val segEnd = nextTs.coerceAtMost(endMs)
-                if (segEnd <= segStart) return@forEachIndexed
-                val x1 = size.width * ((segStart - startMs) / totalMs).coerceIn(0f, 1f)
-                val x2 = size.width * ((segEnd - startMs) / totalMs).coerceIn(0f, 1f)
-                val lvl = level(stage.stage)
-                val y = yFor(lvl)
-                if (hasPrev && kotlin.math.abs(prevY - y) > 1f) {
-                    drawLine(colorFor(stage.stage).copy(alpha = 0.8f), Offset(x1, prevY), Offset(x1, y), 3f)
-                }
-                drawRoundRect(
-                    color = colorFor(stage.stage),
-                    topLeft = Offset(x1, y - blockH / 2f),
-                    size = Size((x2 - x1).coerceAtLeast(2f), blockH),
-                    cornerRadius = CornerRadius(4f, 4f)
-                )
-                prevX = x2
-                prevY = y
-                hasPrev = true
+            for (i in 1..3) {
+                val gx = size.width * i / 4f
+                drawLine(AerionColors.CardBorder.copy(alpha = 0.28f), Offset(gx, 0f), Offset(gx, size.height), 1f, pathEffect = dashed)
             }
-            if (hasPrev && prevX < size.width) {
-                drawCircle(colorFor(sorted.last().stage), 2f, Offset(prevX, prevY))
+            // Nap session background blocks.
+            sortedSessions.filter { !it.isPrimary }.forEach { chartSession ->
+                val x1 = size.width * ((chartSession.session.startMs - startMs) / totalMs).coerceIn(0f, 1f)
+                val x2 = size.width * ((chartSession.session.endMs - startMs) / totalMs).coerceIn(0f, 1f)
+                val w = (x2 - x1).coerceAtLeast(4f)
+                drawRoundRect(
+                    color = SleepNapColor.copy(alpha = 9f / 100f),
+                    topLeft = Offset(x1, 0f),
+                    size = Size(w, size.height),
+                    cornerRadius = CornerRadius(6f, 6f)
+                )
+                drawRoundRect(
+                    color = SleepNapColor.copy(alpha = 45f / 100f),
+                    topLeft = Offset(x1, 0f),
+                    size = Size(w, size.height),
+                    cornerRadius = CornerRadius(6f, 6f),
+                    style = Stroke(width = 1f)
+                )
+            }
+            sortedSessions.forEach { chartSession ->
+                val session = chartSession.session
+                val stages = chartSession.stages
+                    .filter { it.timestampMs in session.startMs..session.endMs }
+                    .sortedBy { it.timestampMs }
+                var prevY: Float? = null
+                stages.forEachIndexed { idx, stage ->
+                    val segStart = stage.timestampMs.coerceIn(session.startMs, session.endMs)
+                    val nextTs = stages.getOrNull(idx + 1)?.timestampMs?.coerceAtMost(session.endMs) ?: session.endMs
+                    val segEnd = nextTs.coerceAtLeast(segStart)
+                    if (segEnd <= segStart) return@forEachIndexed
+                    val x1 = size.width * ((segStart - startMs) / totalMs).coerceIn(0f, 1f)
+                    val x2 = size.width * ((segEnd - startMs) / totalMs).coerceIn(0f, 1f)
+                    val y = yFor(level(stage.stage))
+                    val color = colorFor(stage.stage, chartSession.isPrimary)
+                    prevY?.let { py ->
+                        if (kotlin.math.abs(py - y) > 1f) {
+                            drawLine(color.copy(alpha = 0.82f), Offset(x1, py), Offset(x1, y), 2f)
+                        }
+                    }
+                    drawRoundRect(
+                        color = color,
+                        topLeft = Offset(x1, y - blockH / 2f),
+                        size = Size((x2 - x1).coerceAtLeast(2f), blockH),
+                        cornerRadius = CornerRadius(3f, 3f)
+                    )
+                    prevY = y
+                }
+            }
+            if (showHeartRate) {
+                val hr = hrPoints
+                    .filter { it.first in startMs..endMs && it.second in 30..240 }
+                    .sortedBy { it.first }
+                if (hr.size >= 2) {
+                    val minHr = hr.minOf { it.second }.toFloat()
+                    val maxHr = hr.maxOf { it.second }.toFloat()
+                    val span = (maxHr - minHr).coerceAtLeast(8f)
+                    val lo = minHr - span * 0.12f
+                    val hi = maxHr + span * 0.12f
+                    val path = Path()
+                    hr.forEachIndexed { idx, (ts, bpm) ->
+                        val x = size.width * ((ts - startMs) / totalMs).coerceIn(0f, 1f)
+                        val y = size.height * (1f - ((bpm - lo) / (hi - lo)).coerceIn(0f, 1f))
+                        if (idx == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                    }
+                    drawPath(path, AerionColors.AboveCoral, style = Stroke(width = 2.5f, cap = StrokeCap.Round))
+                }
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            for (i in 0..4) {
+                val ts = startMs + ((endMs - startMs) * i / 4)
+                Text(
+                    text = timeFmt.format(Date(ts)),
+                    color = AerionColors.TextMuted,
+                    fontSize = 9.sp,
+                    style = TextStyle(fontFeatureSettings = "tnum")
+                )
             }
         }
     }

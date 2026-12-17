@@ -321,8 +321,20 @@ fun TrendsScreen(
             }
         }
 
-        val recentSleeps = remember(health.recentSleep) { health.recentSleep.take(7).sortedBy { it.startMs } }
-        val sleepRegularity = remember(recentSleeps) { HealthInsights.sleepRegularity(recentSleeps) }
+        val sleepSessionsByDate = remember(health.recentSleep) {
+            HealthInsights.sleepSessionsByDate(health.recentSleep)
+        }
+        val recentSleeps = remember(health.recentSleep) {
+            HealthInsights.dailySleepSummaries(health.recentSleep).takeLast(7)
+        }
+        val recentPrimaryNights = remember(recentSleeps, sleepSessionsByDate) {
+            recentSleeps.mapNotNull { summary ->
+                sleepSessionsByDate[summary.dateIso]?.maxByOrNull { it.totalMinutes }
+            }
+        }
+        val sleepRegularity = remember(recentPrimaryNights) {
+            HealthInsights.sleepRegularity(recentPrimaryNights)
+        }
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
@@ -338,7 +350,7 @@ fun TrendsScreen(
                     Text(
                         text = buildString {
                             append("Average ${HealthFormat.formatMinutes(avgSleep)}")
-                            avgEff?.let { append(" · efficiency $it% (${HealthFormat.sleepQualityLabel(it)})") }
+                            avgEff?.let { append(" · watch efficiency $it%") }
                             sleepRegularity?.let { reg ->
                                 append(" · onset ${reg.onsetRegularityLabel.lowercase(Locale.getDefault())} ±${reg.onsetStdDevMinutes} min")
                             }
