@@ -41,6 +41,7 @@ android {
         localeFilters += listOf("en")
         // Keep the gzipped ASM1 model as-is (Android would auto-gunzip and strip a .gz asset name).
         noCompress += "aerion_sleep_v1_1.bin"
+        noCompress += "aerion_sleep_v1_2.bin"
     }
 
     testOptions {

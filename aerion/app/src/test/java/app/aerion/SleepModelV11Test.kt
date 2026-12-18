@@ -177,7 +177,7 @@ class SleepModelV11Test {
         assertEquals(0, SleepModelV11.canonicalMotionBucket(2).toInt())
         assertEquals(3, SleepModelV11.canonicalMotionBucket(3).toInt())
         assertTrue(!SleepModelV11.NAP_FALLBACK_ENABLED)
-        assertEquals("aerion-sleep-v1.1", SleepModelV11.MODEL_VERSION)
+        assertEquals("aerion-sleep-v1.2", SleepModelV11.MODEL_VERSION)
 
         val model = loadModel()
         val noMotion = ByteArray(10 * 60) { -1 }

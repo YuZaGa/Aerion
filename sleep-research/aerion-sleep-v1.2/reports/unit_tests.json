@@ -1,0 +1,22 @@
+{
+  "all_nights_first_label_is_sleep": true,
+  "trim_removes_only_leading_non_sleep": true,
+  "n_trimmed_rows": 101305,
+  "n_nights": 253,
+  "n_subjects": 47,
+  "first_valid_epoch_is_not_wake": true,
+  "same_groupkfold_subject_folds_as_v1": true,
+  "feature_shape_ok": true,
+  "schemes_differ": true,
+  "exists_cv_fixed_enmo_sqrt.json": true,
+  "exists_cv_redmi_quantile_sqrt.json": true,
+  "exists_model_selection.json": true,
+  "exists_v11_vs_v12.json": true,
+  "exists_v11_vs_v12_table.json": true,
+  "exists_redmi_cache_meta.json": true,
+  "bidsleep_both_schemes": true,
+  "walch_both_schemes_full_and_trimmed": true,
+  "redmi_includes_dec18": true,
+  "redmi_dec18_v1_1_counts_match_app": true,
+  "all_passed": true
+}

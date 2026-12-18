@@ -1,0 +1,105 @@
+{
+  "selection_data": "BIDSleep 5-fold subject-wise CV OOF only (trimmed nights; Walch not used)",
+  "selection_rule": "highest OOF Viterbi kappa; tie-break macro F1 then accuracy",
+  "ranking": [
+    {
+      "condition": "fixed_enmo__sqrt",
+      "scheme": "fixed_enmo",
+      "weight": "sqrt",
+      "best_lambda": 0.25,
+      "kappa": 0.4199618364794705,
+      "macro_f1": 0.5590658177421557,
+      "accuracy": 0.6222989980751197,
+      "wake_sensitivity": 0.27920755415663767,
+      "wake_recall": 0.27920755415663767,
+      "light_recall": 0.6641503940774014,
+      "deep_bias": 1.0039525691699605,
+      "rem_bias": 1.9407114624505928
+    },
+    {
+      "condition": "redmi_quantile__sqrt",
+      "scheme": "redmi_quantile",
+      "weight": "sqrt",
+      "best_lambda": 0.5,
+      "kappa": 0.4162594357644434,
+      "macro_f1": 0.5505297862844898,
+      "accuracy": 0.6216178865801293,
+      "wake_sensitivity": 0.23847435660062952,
+      "wake_recall": 0.23847435660062952,
+      "light_recall": 0.6734668413500531,
+      "deep_bias": 0.39920948616600793,
+      "rem_bias": 1.3517786561264822
+    }
+  ],
+  "selected_condition": "fixed_enmo__sqrt",
+  "selected_scheme": "fixed_enmo",
+  "selected_weight": "sqrt",
+  "selected_lambda": 0.25,
+  "selected_best_metrics": {
+    "n_epochs": 101305,
+    "accuracy": 0.6222989980751197,
+    "kappa": 0.4199618364794705,
+    "macro_f1": 0.5590658177421557,
+    "weighted_f1": 0.6195041624630528,
+    "wake_sensitivity": 0.27920755415663767,
+    "sleep_sensitivity": 0.9791666666666666,
+    "sleep_specificity": 0.27920755415663767,
+    "sleep_wake_accuracy": 0.9418488722175609,
+    "per_class": {
+      "Wake": {
+        "precision": 0.43011979463776384,
+        "recall_sensitivity": 0.27920755415663767,
+        "specificity": 0.9791666666666666,
+        "f1": 0.33861008195801057,
+        "support": 5401
+      },
+      "Light": {
+        "precision": 0.6486382192253793,
+        "recall_sensitivity": 0.6641503940774014,
+        "specificity": 0.6749220188657973,
+        "f1": 0.6563026591590975,
+        "support": 48087
+      },
+      "Deep": {
+        "precision": 0.6554455445544555,
+        "recall_sensitivity": 0.6637922390454226,
+        "specificity": 0.9144532258262761,
+        "f1": 0.6595924874209137,
+        "support": 19946
+      },
+      "REM": {
+        "precision": 0.5767223750088146,
+        "recall_sensitivity": 0.5868824225897886,
+        "specificity": 0.8365198681809516,
+        "f1": 0.5817580424306013,
+        "support": 27871
+      }
+    },
+    "confusion_matrix": [
+      [
+        1508,
+        2198,
+        409,
+        1286
+      ],
+      [
+        1340,
+        31937,
+        5191,
+        9619
+      ],
+      [
+        145,
+        5461,
+        13240,
+        1100
+      ],
+      [
+        513,
+        9641,
+        1360,
+        16357
+      ]
+    ]
+  }
+}

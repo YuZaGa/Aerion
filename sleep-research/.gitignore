@@ -6,6 +6,13 @@ cache/
 
 # Local raw/derived datasets (not redistributed)
 data/
+**/raw_data/
+
+# Local binary / model / diagnostic artifacts (not redistributed)
+**/*.bin
+**/*.bin.gz
+**/*.pkl
+**/*_first90_epochs.csv
 
 # Heavy local benchmark scratch / Android build clone
 xiaomi_bench/

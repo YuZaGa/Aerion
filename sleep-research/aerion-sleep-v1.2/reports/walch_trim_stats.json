@@ -1,0 +1,227 @@
+{
+  "trim_rule": "start each night at first valid non-Wake (sleep class 1/2/3) 60-s epoch; trim leading Wake (and any leading unscored) epochs before quantization/features/labels",
+  "n_nights": 31,
+  "n_nights_trimmed": 31,
+  "total_leading_trim_minutes": 603,
+  "mean_leading_trim_minutes_all_nights": 19.451612903225808,
+  "max_leading_trim_minutes": 45,
+  "nights": [
+    {
+      "subject": "1066528",
+      "n_epochs_full": 476,
+      "leading_trim_epochs": 25,
+      "n_epochs_trimmed": 451,
+      "valid_epochs_after_trim": 451
+    },
+    {
+      "subject": "1360686",
+      "n_epochs_full": 484,
+      "leading_trim_epochs": 45,
+      "n_epochs_trimmed": 439,
+      "valid_epochs_after_trim": 438
+    },
+    {
+      "subject": "1449548",
+      "n_epochs_full": 482,
+      "leading_trim_epochs": 15,
+      "n_epochs_trimmed": 467,
+      "valid_epochs_after_trim": 466
+    },
+    {
+      "subject": "1455390",
+      "n_epochs_full": 495,
+      "leading_trim_epochs": 23,
+      "n_epochs_trimmed": 472,
+      "valid_epochs_after_trim": 471
+    },
+    {
+      "subject": "1818471",
+      "n_epochs_full": 494,
+      "leading_trim_epochs": 13,
+      "n_epochs_trimmed": 481,
+      "valid_epochs_after_trim": 476
+    },
+    {
+      "subject": "2598705",
+      "n_epochs_full": 491,
+      "leading_trim_epochs": 17,
+      "n_epochs_trimmed": 474,
+      "valid_epochs_after_trim": 473
+    },
+    {
+      "subject": "2638030",
+      "n_epochs_full": 484,
+      "leading_trim_epochs": 28,
+      "n_epochs_trimmed": 456,
+      "valid_epochs_after_trim": 452
+    },
+    {
+      "subject": "3509524",
+      "n_epochs_full": 208,
+      "leading_trim_epochs": 15,
+      "n_epochs_trimmed": 193,
+      "valid_epochs_after_trim": 193
+    },
+    {
+      "subject": "3997827",
+      "n_epochs_full": 488,
+      "leading_trim_epochs": 18,
+      "n_epochs_trimmed": 470,
+      "valid_epochs_after_trim": 469
+    },
+    {
+      "subject": "4018081",
+      "n_epochs_full": 255,
+      "leading_trim_epochs": 12,
+      "n_epochs_trimmed": 243,
+      "valid_epochs_after_trim": 243
+    },
+    {
+      "subject": "4314139",
+      "n_epochs_full": 485,
+      "leading_trim_epochs": 16,
+      "n_epochs_trimmed": 469,
+      "valid_epochs_after_trim": 468
+    },
+    {
+      "subject": "4426783",
+      "n_epochs_full": 490,
+      "leading_trim_epochs": 13,
+      "n_epochs_trimmed": 477,
+      "valid_epochs_after_trim": 477
+    },
+    {
+      "subject": "46343",
+      "n_epochs_full": 283,
+      "leading_trim_epochs": 24,
+      "n_epochs_trimmed": 259,
+      "valid_epochs_after_trim": 259
+    },
+    {
+      "subject": "5132496",
+      "n_epochs_full": 232,
+      "leading_trim_epochs": 11,
+      "n_epochs_trimmed": 221,
+      "valid_epochs_after_trim": 221
+    },
+    {
+      "subject": "5383425",
+      "n_epochs_full": 489,
+      "leading_trim_epochs": 10,
+      "n_epochs_trimmed": 479,
+      "valid_epochs_after_trim": 477
+    },
+    {
+      "subject": "5498603",
+      "n_epochs_full": 379,
+      "leading_trim_epochs": 11,
+      "n_epochs_trimmed": 368,
+      "valid_epochs_after_trim": 366
+    },
+    {
+      "subject": "5797046",
+      "n_epochs_full": 481,
+      "leading_trim_epochs": 19,
+      "n_epochs_trimmed": 462,
+      "valid_epochs_after_trim": 461
+    },
+    {
+      "subject": "6220552",
+      "n_epochs_full": 491,
+      "leading_trim_epochs": 23,
+      "n_epochs_trimmed": 468,
+      "valid_epochs_after_trim": 468
+    },
+    {
+      "subject": "759667",
+      "n_epochs_full": 237,
+      "leading_trim_epochs": 6,
+      "n_epochs_trimmed": 231,
+      "valid_epochs_after_trim": 231
+    },
+    {
+      "subject": "7749105",
+      "n_epochs_full": 480,
+      "leading_trim_epochs": 24,
+      "n_epochs_trimmed": 456,
+      "valid_epochs_after_trim": 454
+    },
+    {
+      "subject": "781756",
+      "n_epochs_full": 490,
+      "leading_trim_epochs": 27,
+      "n_epochs_trimmed": 463,
+      "valid_epochs_after_trim": 463
+    },
+    {
+      "subject": "8000685",
+      "n_epochs_full": 482,
+      "leading_trim_epochs": 11,
+      "n_epochs_trimmed": 471,
+      "valid_epochs_after_trim": 469
+    },
+    {
+      "subject": "8173033",
+      "n_epochs_full": 492,
+      "leading_trim_epochs": 23,
+      "n_epochs_trimmed": 469,
+      "valid_epochs_after_trim": 468
+    },
+    {
+      "subject": "8258170",
+      "n_epochs_full": 486,
+      "leading_trim_epochs": 41,
+      "n_epochs_trimmed": 445,
+      "valid_epochs_after_trim": 445
+    },
+    {
+      "subject": "844359",
+      "n_epochs_full": 474,
+      "leading_trim_epochs": 33,
+      "n_epochs_trimmed": 441,
+      "valid_epochs_after_trim": 437
+    },
+    {
+      "subject": "8530312",
+      "n_epochs_full": 483,
+      "leading_trim_epochs": 22,
+      "n_epochs_trimmed": 461,
+      "valid_epochs_after_trim": 458
+    },
+    {
+      "subject": "8686948",
+      "n_epochs_full": 485,
+      "leading_trim_epochs": 23,
+      "n_epochs_trimmed": 462,
+      "valid_epochs_after_trim": 462
+    },
+    {
+      "subject": "8692923",
+      "n_epochs_full": 482,
+      "leading_trim_epochs": 25,
+      "n_epochs_trimmed": 457,
+      "valid_epochs_after_trim": 457
+    },
+    {
+      "subject": "9106476",
+      "n_epochs_full": 487,
+      "leading_trim_epochs": 9,
+      "n_epochs_trimmed": 478,
+      "valid_epochs_after_trim": 478
+    },
+    {
+      "subject": "9618981",
+      "n_epochs_full": 472,
+      "leading_trim_epochs": 7,
+      "n_epochs_trimmed": 465,
+      "valid_epochs_after_trim": 465
+    },
+    {
+      "subject": "9961348",
+      "n_epochs_full": 360,
+      "leading_trim_epochs": 14,
+      "n_epochs_trimmed": 346,
+      "valid_epochs_after_trim": 346
+    }
+  ]
+}

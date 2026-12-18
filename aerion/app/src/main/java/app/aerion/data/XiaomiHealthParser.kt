@@ -781,7 +781,7 @@ object XiaomiHealthParser {
 
         // Redmi Watch 2 Lite v2 sleep files contain no explicit stage packets (no summary
         // type 16, no stage timeline type 17), only 1 Hz motion + HR + RR data. Primary
-        // path: the frozen open Aerion Sleep v1.1 compact model (pure-Kotlin GBDT + Viterbi).
+        // path: the frozen open Aerion Sleep v1.2 compact model (pure-Kotlin GBDT + Viterbi).
         // The separate sleep/wake-only <90 min nap fallback is intentionally disabled.
         // If model loading fails, fall back to the pure-Kotlin heuristic estimator.
         if (stages.isEmpty() && deepMin == null && lightMin == null && remMin == null && epochCount > 0) {

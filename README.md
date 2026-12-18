@@ -52,16 +52,16 @@ Anywhere the UI shows an estimate instead of a raw measurement, it's clearly lab
 
 ## Sleep staging model
 
-The Redmi Watch 2 Lite doesn't send sleep-stage packets — only 1 Hz motion, heart rate, and sparse RR data. **Aerion Sleep v1.1** estimates stages fully offline on-device with an open, pure-Kotlin model: 300×4 LightGBM trees over 127 motion/HR/time/missingness features on 60-second epochs, followed by a 4×4 Viterbi decoder. It ships as a 386 KB gzipped asset with no TFLite or native libraries, and falls back to the pure-Kotlin heuristic estimator if the model fails to load. The old Xiaomi-derived stage engine was removed from the app because it was proprietary and wake-blind in testing.
+The Redmi Watch 2 Lite doesn't send sleep-stage packets — only 1 Hz motion, heart rate, and sparse RR data. **Aerion Sleep v1.2** estimates stages fully offline on-device with an open, pure-Kotlin model: 300×4 LightGBM trees over 127 motion/HR/time/missingness features on 60-second epochs, followed by a 4×4 Viterbi decoder. It ships as a 388 KB gzipped ASM1 asset (`aerion_sleep_v1_2.bin`) with no TFLite or native libraries, and falls back to the pure-Kotlin heuristic estimator if the model fails to load. The old Xiaomi-derived stage engine was removed from the app because it was proprietary and wake-blind in testing.
 
-The model was trained on BIDSleep 1.0.1 EEG-derived labels (47 subjects), frozen, then evaluated zero-shot on Walch SleepAccel PSG labels (31 subjects):
+### Aerion Sleep v1.2
 
-| Evaluation (60-s epochs) | Accuracy | Cohen's κ | Macro F1 | Wake recall |
-| --- | ---: | ---: | ---: | ---: |
-| BIDSleep subject-wise 5-fold CV (Viterbi) | 0.610 | 0.447 | 0.616 | 0.633 |
-| Walch SleepAccel external zero-shot (Viterbi) | 0.596 | 0.415 | 0.584 | 0.481 |
+- **Why v1.2 replaced v1.1:** every BIDSleep training night is trimmed to start at its first valid sleep epoch, removing leading pre-sleep Wake so feature time `t = 0` matches the Redmi Watch `type-2` `fall_asleep` sleep-clip boundary. This removes the learned start-of-session Wake prior that produced the Dec 18 opening-hour Wake block.
+- **Selected configuration:** `fixed_enmo` quantization with `sqrt` class weighting and Viterbi λ = 0.25, chosen on the same 5-fold subject-wise GroupKFold BIDSleep splits (λ swept on BIDSleep OOF only; Walch evaluation-only).
+- **Rejected alternative:** removing the six `ctx_*` session-position features cost −0.073 BIDSleep κ and collapsed Deep/REM predictions.
+- **Trimmed-onset Walch zero-shot vs v1.1:** κ 0.3959 → 0.4214; accuracy 60.22% → 62.78%; Wake precision/F1 0.424/0.320 → 0.730/0.365; WASO MAE 16.23 → 15.06 min; Deep/Light/REM MAE 50.7/70.6/50.3 → 47.4/66.1/49.0 min.
 
-On the same public epochs the legacy heuristic scored κ 0.157 (BIDSleep) and 0.139 (Walch). This is research-grade validation against EEG-derived/PSG labels on public datasets, not a medical-grade claim; accuracy on Redmi watch recordings has not been validated against PSG.
+Research artifacts, scripts, and reports are in `sleep-research/aerion-sleep-v1.2/` and `SLEEP_MODEL.md`. This is research-grade validation against EEG-derived/PSG labels on public datasets, not a medical-grade claim; accuracy on Redmi watch recordings has not been validated against PSG.
 
 ## Repo layout
 

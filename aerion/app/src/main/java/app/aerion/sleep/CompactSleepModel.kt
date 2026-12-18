@@ -9,7 +9,7 @@ import kotlin.math.max
 
 /**
  * Lightweight pure-Kotlin loader + GBDT tree walker + Viterbi decoder for the
- * gzipped binary Aerion Sleep v1.1 model asset (format "ASM1", version 1).
+ * gzipped binary Aerion Sleep v1.2 model asset (format "ASM1", version 1).
  *
  * Asset layout (big-endian DataInput):
  *   magic "ASM1", version=1, numFeatures, numClasses, epochSeconds,

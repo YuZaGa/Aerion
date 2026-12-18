@@ -1,0 +1,524 @@
+{
+  "investigation": "Aerion Sleep v1.1 start-boundary investigation (December 18, 2026)",
+  "model_asset_sha256": "C1B7606428C4A5E4876450E0797722E3D138AA6C21A2C8CF731A32A2925F4184",
+  "model_lambda": 0.5,
+  "transition_matrix": [
+    [
+      0.8612545500719546,
+      0.12342334715990858,
+      0.005925675103699314,
+      0.009396427664437485
+    ],
+    [
+      0.02264866441638538,
+      0.9148226861691044,
+      0.022815351918989875,
+      0.03971329749552027
+    ],
+    [
+      0.011780629637056346,
+      0.04220974533787848,
+      0.9397433326649288,
+      0.0062662923601363545
+    ],
+    [
+      0.005716751159529717,
+      0.06766619925933916,
+      0.001402221982526157,
+      0.925214827598605
+    ]
+  ],
+  "summaries": {
+    "dec18": {
+      "night": "dec18",
+      "date_iso": "2026-12-18",
+      "bed_local_ist": "2026-12-18T01:19:00+05:30",
+      "wake_local_ist": "2026-12-18T08:54:00+05:30",
+      "window_min": 455,
+      "header_is_awake_flag": 0,
+      "type2_marker_unix_ms": [
+        1797536940000
+      ],
+      "type3_marker_unix_ms": [
+        1797564240000
+      ],
+      "type2_marker_local_ist": [
+        "2026-12-18T01:19:00+05:30"
+      ],
+      "type3_marker_local_ist": [
+        "2026-12-18T08:54:00+05:30"
+      ],
+      "first_type2_offset_min": 0.0,
+      "last_type3_offset_min": 0.0,
+      "first_type101_local_ist": "2026-12-18T01:11:15+05:30",
+      "raw_first_motion_span_start_local_ist": "2026-12-18T01:01:15+05:30",
+      "raw_last_motion_span_end_local_ist": "2026-12-18T08:50:42+05:30",
+      "motion_pre_bed_sec": 1065,
+      "motion_post_wake_sec": 0,
+      "hr_unit_sec": 60,
+      "hr_count_header": 437,
+      "hr_count_valid_20_250": 437,
+      "hr_first_local_ist": "2026-12-18T01:38:00+05:30",
+      "hr_last_local_ist": "2026-12-18T08:54:00+05:30",
+      "hr_first_offset_min": 19.0,
+      "night_median_hr": 66.0,
+      "night_mad_hr": 2.0,
+      "final_stage_minutes": {
+        "Wake": 97,
+        "Light": 192,
+        "Deep": 59,
+        "REM": 107
+      },
+      "pre_viterbi_argmax_minutes": {
+        "Wake": 98,
+        "Light": 173,
+        "Deep": 65,
+        "REM": 119
+      },
+      "final_initial_wake_min": 68,
+      "final_initial_wake_end_local_ist": "2026-12-18T02:27:00+05:30",
+      "pre_viterbi_first_wake_run_min": 20,
+      "pre_viterbi_wake_epochs_in_final_block": 65,
+      "pre_viterbi_wake_fraction_in_final_block": 0.9559,
+      "viterbi_epochs_nonwake_to_wake_in_block": 3,
+      "viterbi_epochs_wake_to_nonwake_near_start": 0,
+      "initial_block_hr_missing_epochs": 19,
+      "initial_block_hr": {
+        "n": 49,
+        "mean": 71.34693877551021,
+        "min": 66.0,
+        "max": 83.0,
+        "std": 3.6114953678732484
+      },
+      "initial_block_hr_max_dev_from_night_median": 17.0,
+      "first30min_hr": {
+        "n": 11,
+        "mean": 72.9090909090909,
+        "min": 66.0,
+        "max": 83.0,
+        "std": 4.9074071186421016
+      },
+      "initial_block_motion": {
+        "valid_sec": 4080,
+        "missing_sec": 0,
+        "active_sec": 47,
+        "raw0": 37,
+        "raw1": 10,
+        "raw2": 4033,
+        "raw3": 0
+      },
+      "first10min_motion": {
+        "valid_sec": 600,
+        "missing_sec": 0,
+        "active_sec": 10,
+        "raw0": 7,
+        "raw1": 3,
+        "raw2": 590,
+        "raw3": 0
+      },
+      "counterfactual_flat_context_initial_wake_min": 0,
+      "counterfactual_late_signals_only_initial_wake_min": 21,
+      "counterfactual_flat_context_plus_late_signals_initial_wake_min": 0,
+      "model": "aerion-sleep-v1.1 compact ASM1 asset sha256 C1B7606428C4A5E4876450E0797722E3D138AA6C21A2C8CF731A32A2925F4184",
+      "inference_resolution_sec": 60
+    },
+    "dec14": {
+      "night": "dec14",
+      "date_iso": "2026-12-14",
+      "bed_local_ist": "2026-12-14T02:38:00+05:30",
+      "wake_local_ist": "2026-12-14T09:59:00+05:30",
+      "window_min": 441,
+      "header_is_awake_flag": 1,
+      "type2_marker_unix_ms": [
+        1797196080000,
+        1797203160000,
+        1797207360000
+      ],
+      "type3_marker_unix_ms": [
+        1797203100000,
+        1797207300000,
+        1797222540000
+      ],
+      "type2_marker_local_ist": [
+        "2026-12-14T02:38:00+05:30",
+        "2026-12-14T04:36:00+05:30",
+        "2026-12-14T05:46:00+05:30"
+      ],
+      "type3_marker_local_ist": [
+        "2026-12-14T04:35:00+05:30",
+        "2026-12-14T05:45:00+05:30",
+        "2026-12-14T09:59:00+05:30"
+      ],
+      "first_type2_offset_min": 0.0,
+      "last_type3_offset_min": 0.0,
+      "first_type101_local_ist": "2026-12-14T02:20:27+05:30",
+      "raw_first_motion_span_start_local_ist": "2026-12-14T02:10:27+05:30",
+      "raw_last_motion_span_end_local_ist": "2026-12-14T10:29:49+05:30",
+      "motion_pre_bed_sec": 1652,
+      "motion_post_wake_sec": 1850,
+      "hr_unit_sec": 60,
+      "hr_count_header": 436,
+      "hr_count_valid_20_250": 431,
+      "hr_first_local_ist": "2026-12-14T02:44:00+05:30",
+      "hr_last_local_ist": "2026-12-14T09:59:00+05:30",
+      "hr_first_offset_min": 6.0,
+      "night_median_hr": 66.0,
+      "night_mad_hr": 2.0,
+      "final_stage_minutes": {
+        "Wake": 46,
+        "Light": 195,
+        "Deep": 75,
+        "REM": 125
+      },
+      "pre_viterbi_argmax_minutes": {
+        "Wake": 63,
+        "Light": 197,
+        "Deep": 69,
+        "REM": 112
+      },
+      "final_initial_wake_min": 16,
+      "final_initial_wake_end_local_ist": "2026-12-14T02:54:00+05:30",
+      "pre_viterbi_first_wake_run_min": 16,
+      "pre_viterbi_wake_epochs_in_final_block": 16,
+      "pre_viterbi_wake_fraction_in_final_block": 1.0,
+      "viterbi_epochs_nonwake_to_wake_in_block": 0,
+      "viterbi_epochs_wake_to_nonwake_near_start": 0,
+      "initial_block_hr_missing_epochs": 6,
+      "initial_block_hr": {
+        "n": 10,
+        "mean": 68.0,
+        "min": 61.0,
+        "max": 80.0,
+        "std": 4.69041575982343
+      },
+      "initial_block_hr_max_dev_from_night_median": 14.0,
+      "first30min_hr": {
+        "n": 24,
+        "mean": 68.625,
+        "min": 61.0,
+        "max": 80.0,
+        "std": 3.250801183298255
+      },
+      "initial_block_motion": {
+        "valid_sec": 960,
+        "missing_sec": 0,
+        "active_sec": 40,
+        "raw0": 32,
+        "raw1": 8,
+        "raw2": 920,
+        "raw3": 0
+      },
+      "first10min_motion": {
+        "valid_sec": 600,
+        "missing_sec": 0,
+        "active_sec": 40,
+        "raw0": 32,
+        "raw1": 8,
+        "raw2": 560,
+        "raw3": 0
+      },
+      "counterfactual_flat_context_initial_wake_min": 0,
+      "counterfactual_late_signals_only_initial_wake_min": 10,
+      "counterfactual_flat_context_plus_late_signals_initial_wake_min": 0,
+      "model": "aerion-sleep-v1.1 compact ASM1 asset sha256 C1B7606428C4A5E4876450E0797722E3D138AA6C21A2C8CF731A32A2925F4184",
+      "inference_resolution_sec": 60
+    },
+    "dec15": {
+      "night": "dec15",
+      "date_iso": "2026-12-15",
+      "bed_local_ist": "2026-12-15T03:12:00+05:30",
+      "wake_local_ist": "2026-12-15T08:56:00+05:30",
+      "window_min": 344,
+      "header_is_awake_flag": 1,
+      "type2_marker_unix_ms": [
+        1797284520000
+      ],
+      "type3_marker_unix_ms": [
+        1797305160000
+      ],
+      "type2_marker_local_ist": [
+        "2026-12-15T03:12:00+05:30"
+      ],
+      "type3_marker_local_ist": [
+        "2026-12-15T08:56:00+05:30"
+      ],
+      "first_type2_offset_min": 0.0,
+      "last_type3_offset_min": 0.0,
+      "first_type101_local_ist": "2026-12-15T03:04:32+05:30",
+      "raw_first_motion_span_start_local_ist": "2026-12-15T02:54:32+05:30",
+      "raw_last_motion_span_end_local_ist": "2026-12-15T09:33:31+05:30",
+      "motion_pre_bed_sec": 1047,
+      "motion_post_wake_sec": 2255,
+      "hr_unit_sec": 60,
+      "hr_count_header": 328,
+      "hr_count_valid_20_250": 328,
+      "hr_first_local_ist": "2026-12-15T03:29:00+05:30",
+      "hr_last_local_ist": "2026-12-15T08:56:00+05:30",
+      "hr_first_offset_min": 17.0,
+      "night_median_hr": 65.0,
+      "night_mad_hr": 2.0,
+      "final_stage_minutes": {
+        "Wake": 93,
+        "Light": 92,
+        "Deep": 45,
+        "REM": 114
+      },
+      "pre_viterbi_argmax_minutes": {
+        "Wake": 96,
+        "Light": 99,
+        "Deep": 54,
+        "REM": 95
+      },
+      "final_initial_wake_min": 15,
+      "final_initial_wake_end_local_ist": "2026-12-15T03:27:00+05:30",
+      "pre_viterbi_first_wake_run_min": 15,
+      "pre_viterbi_wake_epochs_in_final_block": 15,
+      "pre_viterbi_wake_fraction_in_final_block": 1.0,
+      "viterbi_epochs_nonwake_to_wake_in_block": 0,
+      "viterbi_epochs_wake_to_nonwake_near_start": 0,
+      "initial_block_hr_missing_epochs": 15,
+      "initial_block_hr": {
+        "n": 0,
+        "mean": null,
+        "min": null,
+        "max": null,
+        "std": null
+      },
+      "initial_block_hr_max_dev_from_night_median": null,
+      "first30min_hr": {
+        "n": 13,
+        "mean": 66.3076923076923,
+        "min": 65.0,
+        "max": 68.0,
+        "std": 0.8213137116947161
+      },
+      "initial_block_motion": {
+        "valid_sec": 900,
+        "missing_sec": 0,
+        "active_sec": 43,
+        "raw0": 34,
+        "raw1": 9,
+        "raw2": 857,
+        "raw3": 0
+      },
+      "first10min_motion": {
+        "valid_sec": 600,
+        "missing_sec": 0,
+        "active_sec": 43,
+        "raw0": 34,
+        "raw1": 9,
+        "raw2": 557,
+        "raw3": 0
+      },
+      "counterfactual_flat_context_initial_wake_min": 0,
+      "counterfactual_late_signals_only_initial_wake_min": 7,
+      "counterfactual_flat_context_plus_late_signals_initial_wake_min": 0,
+      "model": "aerion-sleep-v1.1 compact ASM1 asset sha256 C1B7606428C4A5E4876450E0797722E3D138AA6C21A2C8CF731A32A2925F4184",
+      "inference_resolution_sec": 60
+    },
+    "dec17": {
+      "night": "dec17",
+      "date_iso": "2026-12-17",
+      "bed_local_ist": "2026-12-17T02:40:00+05:30",
+      "wake_local_ist": "2026-12-17T07:03:00+05:30",
+      "window_min": 263,
+      "header_is_awake_flag": 0,
+      "type2_marker_unix_ms": [
+        1797455400000
+      ],
+      "type3_marker_unix_ms": [
+        1797471180000
+      ],
+      "type2_marker_local_ist": [
+        "2026-12-17T02:40:00+05:30"
+      ],
+      "type3_marker_local_ist": [
+        "2026-12-17T07:03:00+05:30"
+      ],
+      "first_type2_offset_min": 0.0,
+      "last_type3_offset_min": 0.0,
+      "first_type101_local_ist": "2026-12-17T02:31:39+05:30",
+      "raw_first_motion_span_start_local_ist": "2026-12-17T02:21:39+05:30",
+      "raw_last_motion_span_end_local_ist": "2026-12-17T07:20:57+05:30",
+      "motion_pre_bed_sec": 1099,
+      "motion_post_wake_sec": 1077,
+      "hr_unit_sec": 60,
+      "hr_count_header": 248,
+      "hr_count_valid_20_250": 248,
+      "hr_first_local_ist": "2026-12-17T02:55:00+05:30",
+      "hr_last_local_ist": "2026-12-17T07:02:00+05:30",
+      "hr_first_offset_min": 15.0,
+      "night_median_hr": 62.0,
+      "night_mad_hr": 1.0,
+      "final_stage_minutes": {
+        "Wake": 49,
+        "Light": 91,
+        "Deep": 81,
+        "REM": 42
+      },
+      "pre_viterbi_argmax_minutes": {
+        "Wake": 52,
+        "Light": 90,
+        "Deep": 76,
+        "REM": 45
+      },
+      "final_initial_wake_min": 29,
+      "final_initial_wake_end_local_ist": "2026-12-17T03:09:00+05:30",
+      "pre_viterbi_first_wake_run_min": 30,
+      "pre_viterbi_wake_epochs_in_final_block": 29,
+      "pre_viterbi_wake_fraction_in_final_block": 1.0,
+      "viterbi_epochs_nonwake_to_wake_in_block": 0,
+      "viterbi_epochs_wake_to_nonwake_near_start": 1,
+      "initial_block_hr_missing_epochs": 15,
+      "initial_block_hr": {
+        "n": 14,
+        "mean": 59.92857142857143,
+        "min": 56.0,
+        "max": 63.0,
+        "std": 2.1201174399508327
+      },
+      "initial_block_hr_max_dev_from_night_median": 1.0,
+      "first30min_hr": {
+        "n": 15,
+        "mean": 60.0,
+        "min": 56.0,
+        "max": 63.0,
+        "std": 2.065591117977289
+      },
+      "initial_block_motion": {
+        "valid_sec": 1740,
+        "missing_sec": 0,
+        "active_sec": 91,
+        "raw0": 62,
+        "raw1": 29,
+        "raw2": 1649,
+        "raw3": 0
+      },
+      "first10min_motion": {
+        "valid_sec": 600,
+        "missing_sec": 0,
+        "active_sec": 27,
+        "raw0": 22,
+        "raw1": 5,
+        "raw2": 573,
+        "raw3": 0
+      },
+      "counterfactual_flat_context_initial_wake_min": 0,
+      "counterfactual_late_signals_only_initial_wake_min": 4,
+      "counterfactual_flat_context_plus_late_signals_initial_wake_min": 0,
+      "model": "aerion-sleep-v1.1 compact ASM1 asset sha256 C1B7606428C4A5E4876450E0797722E3D138AA6C21A2C8CF731A32A2925F4184",
+      "inference_resolution_sec": 60
+    }
+  },
+  "four_night_descriptive_correlations": {
+    "initial_block_hr_mean": {
+      "values_by_night": {
+        "dec14": 68.0,
+        "dec15": null,
+        "dec17": 59.92857142857143,
+        "dec18": 71.34693877551021
+      },
+      "n_non_null": 3,
+      "pearson_r": 0.5397520224762608,
+      "spearman_rho": 0.5
+    },
+    "initial_block_hr_max": {
+      "values_by_night": {
+        "dec14": 80.0,
+        "dec15": null,
+        "dec17": 63.0,
+        "dec18": 83.0
+      },
+      "n_non_null": 3,
+      "pearson_r": 0.40827078534171923,
+      "spearman_rho": 0.5
+    },
+    "initial_block_hr_std": {
+      "values_by_night": {
+        "dec14": 4.69041575982343,
+        "dec15": null,
+        "dec17": 2.1201174399508327,
+        "dec18": 3.6114953678732484
+      },
+      "n_non_null": 3,
+      "pearson_r": -0.14961591842398855,
+      "spearman_rho": -0.5
+    },
+    "initial_block_hr_max_dev_from_night_median": {
+      "values_by_night": {
+        "dec14": 14.0,
+        "dec15": null,
+        "dec17": 1.0,
+        "dec18": 17.0
+      },
+      "n_non_null": 3,
+      "pearson_r": 0.4424521595673921,
+      "spearman_rho": 0.5
+    },
+    "first30min_hr_mean": {
+      "values_by_night": {
+        "dec14": 68.625,
+        "dec15": 66.3076923076923,
+        "dec17": 60.0,
+        "dec18": 72.9090909090909
+      },
+      "n_non_null": 4,
+      "pearson_r": 0.5470219143810928,
+      "spearman_rho": 0.39999999999999997
+    },
+    "initial_block_hr_missing_epochs": {
+      "values_by_night": {
+        "dec14": 6.0,
+        "dec15": 15.0,
+        "dec17": 15.0,
+        "dec18": 19.0
+      },
+      "n_non_null": 4,
+      "pearson_r": 0.7028834323695964,
+      "spearman_rho": 0.632455532033676
+    },
+    "hr_first_offset_min": {
+      "values_by_night": {
+        "dec14": 6.0,
+        "dec15": 17.0,
+        "dec17": 15.0,
+        "dec18": 19.0
+      },
+      "n_non_null": 4,
+      "pearson_r": 0.5942638336078631,
+      "spearman_rho": 0.39999999999999997
+    },
+    "initial_block_motion_active_sec": {
+      "values_by_night": {
+        "dec14": 40.0,
+        "dec15": 43.0,
+        "dec17": 91.0,
+        "dec18": 47.0
+      },
+      "n_non_null": 4,
+      "pearson_r": 0.02684041809693835,
+      "spearman_rho": 0.6000000000000001
+    },
+    "first10min_motion_active_sec": {
+      "values_by_night": {
+        "dec14": 40.0,
+        "dec15": 43.0,
+        "dec17": 27.0,
+        "dec18": 10.0
+      },
+      "n_non_null": 4,
+      "pearson_r": -0.975038865525298,
+      "spearman_rho": -1.0
+    }
+  },
+  "bidsleep_training_boundary_audit": {
+    "nights": 253,
+    "nights_starting_with_valid_wake": 250,
+    "mean_leading_wake_min_all_nights": 25.691699604743082,
+    "median_leading_wake_min": 17.0,
+    "max_leading_wake_min": 121,
+    "total_leading_wake_min": 6500,
+    "leading_wake_share_of_valid_60s_epochs": 0.06029404944112054,
+    "note": "Independent recount from sleep-research/cache/bidsleep labels (pair_labels_30_to_60); BIDSleep 60s epochs start at PSG recording start."
+  }
+}
