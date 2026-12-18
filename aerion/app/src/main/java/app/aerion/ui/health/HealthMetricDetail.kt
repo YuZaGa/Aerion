@@ -156,6 +156,7 @@ fun HealthMetricDetail(
                 selectedIso = selectedIso,
                 selectedNight = sleepByDate[selectedIso],
                 recentSleep = health.recentSleep,
+                rangeIsoDays = rangeIsoDays,
                 rangeIsoSet = rangeIsoSet,
                 rangeSubtitle = rangeSubtitle,
                 loadSleepStages = loadSleepStages,
@@ -409,6 +410,7 @@ private fun SleepDetail(
     selectedIso: String,
     selectedNight: SleepSession?,
     recentSleep: List<SleepSession>,
+    rangeIsoDays: List<String>,
     rangeIsoSet: Set<String>,
     rangeSubtitle: String,
     loadSleepStages: (Long) -> List<app.aerion.data.SleepStageSample>,
@@ -441,14 +443,11 @@ private fun SleepDetail(
     val heroCaption = when {
         range == HealthRange.DAY && selectedNight == null -> "No sleep recorded for selected day"
         range == HealthRange.DAY -> {
-            val combined = selectedNight!!
-            val inBed = HealthFormat.formatMinutesOrZero(combined.inBedMinutes)
-            val awake = HealthFormat.formatMinutesOrZero(combined.awakeMinutes)
-            if (selectedSessions.size > 1) {
-                val naps = selectedSessions.size - 1
-                "Night + $naps nap${if (naps == 1) "" else "s"} · $inBed in bed · $awake awake · $rangeSubtitle"
+            val naps = (selectedSessions.size - 1).coerceAtLeast(0)
+            if (naps > 0) {
+                "Night + $naps nap${if (naps == 1) "" else "s"} · $rangeSubtitle"
             } else {
-                "${clockFmt.format(Date(combined.startMs))} → ${clockFmt.format(Date(combined.endMs))} · $inBed in bed · $awake awake · $rangeSubtitle"
+                rangeSubtitle
             }
         }
         nightsInRange.isEmpty() -> "No sleep recorded in this range"
@@ -456,8 +455,7 @@ private fun SleepDetail(
     }
     HeroValue(value = heroValue, unit = heroUnit, caption = heroCaption, accent = AerionColors.SleepIndigo)
 
-    val timelineDayIso = if (range == HealthRange.DAY) selectedIso
-        else nightsInRange.maxByOrNull { it.endMs }?.dateIso
+    val timelineDayIso = if (range == HealthRange.DAY) selectedIso else null
     val timelineSessions = remember(range, selectedIso, sessionsByDate, nightsInRange, primaryByDate) {
         if (timelineDayIso == null) emptyList()
         else sessionsByDate[timelineDayIso].orEmpty()
@@ -505,18 +503,12 @@ private fun SleepDetail(
             )
         }
     }
-    if (timelinePrimary != null) {
+    if (range == HealthRange.DAY && timelinePrimary != null) {
         HealthCard {
+            val timelineNaps = (timelineSessions.size - 1).coerceAtLeast(0)
             CardSectionLabel(
                 "STAGE TIMELINE",
-                trailing = when {
-                    range != HealthRange.DAY -> "latest day in range"
-                    timelineSessions.size > 1 -> {
-                        val naps = timelineSessions.size - 1
-                        "night + $naps nap${if (naps == 1) "" else "s"}"
-                    }
-                    else -> "selected night"
-                }
+                trailing = if (timelineNaps > 0) "night + $timelineNaps nap${if (timelineNaps == 1) "" else "s"}" else null
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -560,11 +552,7 @@ private fun SleepDetail(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (hrMin != null && hrMax != null) {
-                            "Heart rate available · $hrMin–$hrMax bpm"
-                        } else {
-                            "No heart-rate samples for this sleep window"
-                        },
+                        text = if (hrMin != null && hrMax != null) "HR $hrMin–$hrMax bpm" else "",
                         color = AerionColors.TextMuted,
                         fontSize = 10.sp
                     )
@@ -588,11 +576,6 @@ private fun SleepDetail(
                         }
                     }
                 }
-                Text(
-                    "Derived on-device from watch movement, heart rate and RR intervals.",
-                    color = AerionColors.TextMuted,
-                    fontSize = 10.sp
-                )
             } else {
                 Text(
                     "No stage timeline stored for this night yet.",
@@ -605,11 +588,9 @@ private fun SleepDetail(
                 val extras = selectedSessions.filter { it.startMs != main?.startMs }
                 if (extras.isNotEmpty()) {
                     Text(
-                        "Also counted in today's total: " + extras.joinToString(" · ") {
-                            "${clockFmt.format(Date(it.startMs))}–${clockFmt.format(Date(it.endMs))} " +
-                                "(${HealthFormat.formatMinutes(it.totalMinutes)} sleep · " +
-                                "${HealthFormat.formatMinutesOrZero(it.inBedMinutes)} in bed · " +
-                                "${HealthFormat.formatMinutesOrZero(it.awakeMinutes)} awake)"
+                        extras.joinToString(" · ") {
+                            "Nap ${clockFmt.format(Date(it.startMs))}–${clockFmt.format(Date(it.endMs))} · " +
+                                HealthFormat.formatMinutes(it.totalMinutes)
                         },
                         color = AerionColors.TextMuted,
                         fontSize = 10.sp
@@ -620,7 +601,7 @@ private fun SleepDetail(
     }
 
     HealthCard {
-        CardSectionLabel("SLEEP DETAILS", trailing = "Measured by Redmi Watch 2 Lite")
+        CardSectionLabel("SLEEP DETAILS")
         val breakdown = remember(summaryNights, range) {
             if (summaryNights.isEmpty()) null
             else if (summaryNights.size == 1) HealthInsights.sleepBreakdown(summaryNights.first())
@@ -655,7 +636,6 @@ private fun SleepDetail(
         val awake = if (summaryNights.size == 1) summaryNights.first().awakeMinutes
         else summaryNights.mapNotNull { it.awakeMinutes }.takeIf { it.isNotEmpty() }?.average()?.roundToInt()
         if (inBed != null || awake != null || wakeUps != null || efficiency != null) {
-            val aRange = range != HealthRange.DAY
             StatGrid(
                 items = buildList {
                     if (inBed != null) {
@@ -663,7 +643,6 @@ private fun SleepDetail(
                             StatItem(
                                 label = "Time in bed",
                                 value = HealthFormat.formatMinutesOrZero(inBed),
-                                sub = if (aRange) "daily average" else "session window total",
                                 accent = AerionColors.SleepIndigo
                             )
                         )
@@ -673,7 +652,6 @@ private fun SleepDetail(
                             StatItem(
                                 label = "Awake",
                                 value = HealthFormat.formatMinutesOrZero(awake),
-                                sub = if (aRange) "daily average · counted in bed time" else "counted in time in bed",
                                 accent = AerionColors.LoadAmber
                             )
                         )
@@ -681,9 +659,8 @@ private fun SleepDetail(
                     if (efficiency != null) {
                         add(
                             StatItem(
-                                label = "Watch sleep efficiency",
+                                label = "Sleep efficiency",
                                 value = "$efficiency%",
-                                sub = "sleep / device sleep window",
                                 accent = AerionColors.SleepIndigo
                             )
                         )
@@ -692,30 +669,17 @@ private fun SleepDetail(
                         add(
                             StatItem(
                                 label = "Wake-ups",
-                                value = "$wakeUps times",
-                                sub = "Reference 0–2 times"
+                                value = "$wakeUps times"
                             )
                         )
                     }
                 }
             )
         }
-        Text(
-            "Watch sleep efficiency = sleep time / device sleep window. The watch's stage model often detects very little awake time, so it can look higher than clinical sleep efficiency.",
-            color = AerionColors.TextMuted,
-            fontSize = 10.sp
-        )
-        if (summaryNights.size > 1) {
-            Text(
-                "Stage values are nightly averages across ${summaryNights.size} nights. Reference bars use general adult ranges.",
-                color = AerionColors.TextMuted,
-                fontSize = 10.sp
-            )
-        }
     }
 
     HealthCard {
-        CardSectionLabel("HEALTH INDICATORS", trailing = "Measured while asleep")
+        CardSectionLabel("HEALTH INDICATORS")
         val hr = if (range == HealthRange.DAY) selectedNight?.avgSleepingHr else HealthInsights.averageSleepHr(nightsInRange)
         val hrMin = nightsInRange.mapNotNull { it.minSleepingHr }.minOrNull()
         val hrMax = nightsInRange.mapNotNull { it.maxSleepingHr }.maxOrNull()
@@ -727,34 +691,38 @@ private fun SleepDetail(
         val quality = if (range == HealthRange.DAY) selectedNight?.sleepQuality
         else nightsInRange.mapNotNull { it.sleepQuality }.takeIf { it.isNotEmpty() }?.average()?.roundToInt()
         val items = buildList {
-            add(
-                StatItem(
-                    label = "Avg sleeping HR",
-                    value = hr?.let { "$it bpm" } ?: "--",
-                    sub = buildList {
-                        HealthInsights.sleepingHrStatus(hr)?.let { add(it) }
-                        if (hrMin != null && hrMax != null) add("range $hrMin–$hrMax")
-                    }.joinToString(" · ").ifEmpty { "no sleep HR field" },
-                    accent = AerionColors.TargetGreen
+            if (hr != null) {
+                add(
+                    StatItem(
+                        label = "Avg sleeping HR",
+                        value = "$hr bpm",
+                        sub = buildList {
+                            HealthInsights.sleepingHrStatus(hr)?.let { add(it) }
+                            if (hrMin != null && hrMax != null) add("range $hrMin–$hrMax")
+                        }.joinToString(" · ").ifEmpty { null },
+                        accent = AerionColors.TargetGreen
+                    )
                 )
-            )
-            add(
-                StatItem(
-                    label = "Average blood oxygen",
-                    value = spo2?.let { "$it%" } ?: "--",
-                    sub = buildList {
-                        HealthInsights.spo2Status(spo2)?.let { add(it) }
-                        if (spo2Min != null) add("min $spo2Min%")
-                    }.joinToString(" · ").ifEmpty { "no sleep SpO2 field" },
-                    accent = AerionColors.BelowSky
+            }
+            if (spo2 != null) {
+                add(
+                    StatItem(
+                        label = "Average blood oxygen",
+                        value = "$spo2%",
+                        sub = buildList {
+                            HealthInsights.spo2Status(spo2)?.let { add(it) }
+                            if (spo2Min != null) add("min $spo2Min%")
+                        }.joinToString(" · ").ifEmpty { null },
+                        accent = AerionColors.BelowSky
+                    )
                 )
-            )
+            }
             if (rr != null) {
                 add(
                     StatItem(
                         label = "Average breathing rate",
                         value = "$rr /min",
-                        sub = HealthInsights.breathingStatus(rr) ?: "watch estimate",
+                        sub = HealthInsights.breathingStatus(rr)?.takeIf { it != "Watch" },
                         accent = AerionColors.SleepIndigo
                     )
                 )
@@ -763,82 +731,50 @@ private fun SleepDetail(
                 add(
                     StatItem(
                         label = "HRV (RMSSD)",
-                        value = "${"%.0f".format(hrv)} ms",
-                        sub = "from sleep RR intervals"
+                        value = "${"%.0f".format(hrv)} ms"
                     )
                 )
             }
             if (snore != null && snore > 0f) {
-                add(StatItem(label = "Snore average", value = "%.2f".format(snore), sub = "watch snore index", accent = AerionColors.LoadAmber))
+                add(StatItem(label = "Snore average", value = "%.2f".format(snore), accent = AerionColors.LoadAmber))
             }
             if (quality != null) {
-                add(StatItem(label = "Watch sleep quality", value = "$quality", sub = "firmware sleep score", accent = AerionColors.SleepIndigo))
+                add(StatItem(label = "Sleep quality", value = "$quality", accent = AerionColors.SleepIndigo))
             }
         }
-        if (items.isEmpty()) {
-            Text(
-                "Sleeping HR, SpO2, breathing rate and HRV will appear when the watch returns sleep detail files with these fields.",
-                color = AerionColors.TextMuted,
-                fontSize = 13.sp
-            )
-        } else {
+        if (items.isNotEmpty()) {
             StatGrid(items = items)
         }
     }
 
-    val scheduleSessions = remember(range, selectedIso, nightsInRange, contextNights, primaryByDate) {
-        if (range == HealthRange.DAY) {
-            contextNights.mapNotNull { primaryByDate[it.dateIso] }
-        } else {
+    if (range != HealthRange.DAY) {
+        val scheduleSessions = remember(range, selectedIso, nightsInRange, primaryByDate) {
             nightsInRange.mapNotNull { primaryByDate[it.dateIso] }.sortedBy { it.startMs }
         }
-    }
-    val regularity = remember(scheduleSessions) { HealthInsights.sleepRegularity(scheduleSessions) }
-    val avgSleepMinutes = remember(summaryNights) {
-        summaryNights.map { it.totalMinutes }.takeIf { it.isNotEmpty() }?.average()?.roundToInt()
-    }
-    val avgOnsetLabel = remember(scheduleSessions) {
-        scheduleSessions.map { HealthInsights.onsetAnchoredMinute(it.startMs) }
-            .takeIf { it.isNotEmpty() }
-            ?.average()
-            ?.toInt()
-            ?.let { HealthInsights.formatClockMinute(it) }
-    }
-    val avgWakeLabel = remember(scheduleSessions) {
-        scheduleSessions.map { HealthInsights.localMinutesOfDay(it.endMs) }
-            .takeIf { it.isNotEmpty() }
-            ?.average()
-            ?.toInt()
-            ?.let { HealthInsights.formatClockMinute(it) }
-    }
-    HealthCard {
-        CardSectionLabel("SLEEP SCHEDULE & REGULARITY", trailing = if (range == HealthRange.DAY) "recent nights" else range.title.lowercase(Locale.getDefault()))
-        if (range != HealthRange.DAY && nightsInRange.size < 2) {
-            Text(
-                "Only ${nightsInRange.size} night recorded in this range — sync more nights to see Week and Month differ.",
-                color = AerionColors.TextMuted,
-                fontSize = 12.sp
-            )
-        }
-        if (avgSleepMinutes != null || avgOnsetLabel != null || avgWakeLabel != null) {
-            StatGrid(
-                items = buildList {
-                    if (avgSleepMinutes != null) {
-                        add(
-                            StatItem(
-                                label = "Avg sleep time",
-                                value = HealthFormat.formatMinutes(avgSleepMinutes),
-                                sub = if (range == HealthRange.DAY) "selected night" else "per night in range",
-                                accent = AerionColors.SleepIndigo
-                            )
-                        )
-                    }
+        if (scheduleSessions.isNotEmpty()) {
+            val regularity = remember(scheduleSessions) { HealthInsights.sleepRegularity(scheduleSessions) }
+            val avgOnsetLabel = remember(scheduleSessions) {
+                scheduleSessions.map { HealthInsights.onsetAnchoredMinute(it.startMs) }
+                    .takeIf { it.isNotEmpty() }
+                    ?.average()
+                    ?.toInt()
+                    ?.let { HealthInsights.formatClockMinute(it) }
+            }
+            val avgWakeLabel = remember(scheduleSessions) {
+                scheduleSessions.map { HealthInsights.localMinutesOfDay(it.endMs) }
+                    .takeIf { it.isNotEmpty() }
+                    ?.average()
+                    ?.toInt()
+                    ?.let { HealthInsights.formatClockMinute(it) }
+            }
+            HealthCard {
+                CardSectionLabel("SLEEP SCHEDULE & REGULARITY")
+                val statItems = buildList {
                     if (avgOnsetLabel != null) {
                         add(
                             StatItem(
                                 label = "Avg fall asleep",
                                 value = avgOnsetLabel,
-                                sub = "${scheduleSessions.size} ${if (scheduleSessions.size == 1) "night" else "nights"}",
                                 accent = AerionColors.SleepIndigo
                             )
                         )
@@ -848,74 +784,51 @@ private fun SleepDetail(
                             StatItem(
                                 label = "Avg wake-up",
                                 value = avgWakeLabel,
-                                sub = "${scheduleSessions.size} ${if (scheduleSessions.size == 1) "night" else "nights"}",
                                 accent = AerionColors.SleepIndigo
                             )
                         )
                     }
+                    if (regularity != null) {
+                        add(
+                            StatItem(
+                                label = "Onset regularity",
+                                value = regularity.onsetRegularityLabel,
+                                sub = "±${regularity.onsetStdDevMinutes} min",
+                                accent = AerionColors.TargetGreen
+                            )
+                        )
+                        add(
+                            StatItem(
+                                label = "Wake regularity",
+                                value = regularity.wakeRegularityLabel,
+                                sub = "±${regularity.wakeStdDevMinutes} min",
+                                accent = AerionColors.TargetGreen
+                            )
+                        )
+                    }
                 }
-            )
-        }
-        if (range == HealthRange.DAY && selectedPrimary != null) {
-            StatGrid(
-                items = listOf(
-                    StatItem(
-                        label = "Fell asleep",
-                        value = clockFmt.format(Date(selectedPrimary.startMs)),
-                        sub = "selected night",
-                        accent = AerionColors.SleepIndigo
-                    ),
-                    StatItem(
-                        label = "Woke up",
-                        value = clockFmt.format(Date(selectedPrimary.endMs)),
-                        sub = "selected night",
-                        accent = AerionColors.SleepIndigo
-                    )
-                )
-            )
-        }
-        if (regularity != null) {
-            StatGrid(
-                items = listOf(
-                    StatItem(label = "Avg fall asleep", value = regularity.avgOnsetLabel, sub = "${regularity.nights} nights"),
-                    StatItem(
-                        label = "Onset regularity",
-                        value = regularity.onsetRegularityLabel,
-                        sub = "±${regularity.onsetStdDevMinutes} min",
-                        accent = AerionColors.TargetGreen
-                    ),
-                    StatItem(label = "Avg wake-up", value = regularity.avgWakeLabel, sub = "${regularity.nights} nights"),
-                    StatItem(
-                        label = "Wake regularity",
-                        value = regularity.wakeRegularityLabel,
-                        sub = "±${regularity.wakeStdDevMinutes} min",
-                        accent = AerionColors.TargetGreen
-                    )
-                )
-            )
-            val onsetPoints = scheduleSessions.sortedBy { it.startMs }.map { it.startMs to HealthInsights.onsetAnchoredMinute(it.startMs) }
-            val wakePoints = scheduleSessions.sortedBy { it.startMs }.map { it.startMs to HealthInsights.localMinutesOfDay(it.endMs) }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("FALL ASLEEP TIME", color = AerionColors.TextMuted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp)
-                    ClockLineChart(values = onsetPoints, color = AerionColors.SleepIndigo, modifier = Modifier.fillMaxWidth())
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("WAKE-UP TIME", color = AerionColors.TextMuted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp)
-                    ClockLineChart(values = wakePoints, color = AerionColors.BelowSky, modifier = Modifier.fillMaxWidth())
+                if (statItems.isNotEmpty()) StatGrid(items = statItems)
+                if (regularity != null) {
+                    val onsetPoints = scheduleSessions.sortedBy { it.startMs }.map { it.startMs to HealthInsights.onsetAnchoredMinute(it.startMs) }
+                    val wakePoints = scheduleSessions.sortedBy { it.startMs }.map { it.startMs to HealthInsights.localMinutesOfDay(it.endMs) }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("FALL ASLEEP TIME", color = AerionColors.TextMuted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp)
+                            ClockLineChart(values = onsetPoints, color = AerionColors.SleepIndigo, modifier = Modifier.fillMaxWidth())
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("WAKE-UP TIME", color = AerionColors.TextMuted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp)
+                            ClockLineChart(values = wakePoints, color = AerionColors.BelowSky, modifier = Modifier.fillMaxWidth())
+                        }
+                    }
                 }
             }
-        } else {
-            Text(
-                "Sleep regularity needs at least 2 nights — ${scheduleSessions.size} recorded so far.",
-                color = AerionColors.TextMuted,
-                fontSize = 13.sp
-            )
         }
     }
 
     val barSessions = if (range == HealthRange.DAY) contextNights else nightsInRange
     if (barSessions.isNotEmpty()) {
+        val barDayIsos = if (range == HealthRange.DAY) remember(selectedIso) { daysEndingAt(selectedIso, 7) } else rangeIsoDays
         HealthCard {
             CardSectionLabel(
                 if (range == HealthRange.DAY) "RECENT NIGHTS" else "${range.title.uppercase(Locale.getDefault())} NIGHTS",
@@ -929,6 +842,7 @@ private fun SleepDetail(
             }
             SleepStackedBars(
                 sessions = barSessions,
+                dayIsos = barDayIsos,
                 highlightStartMs = if (range == HealthRange.DAY) selectedNight?.startMs else null,
                 modifier = Modifier.fillMaxWidth()
             )

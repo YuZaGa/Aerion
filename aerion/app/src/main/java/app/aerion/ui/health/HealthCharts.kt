@@ -620,24 +620,13 @@ fun SleepStageShareRow(
                 )
             }
         }
-        BoxWithConstraints(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(12.dp)
                 .clip(RoundedCornerShape(6.dp))
                 .background(AerionColors.SurfaceElevated)
         ) {
-            if (kind.referenceLow != null && kind.referenceHigh != null) {
-                val left = maxWidth * (kind.referenceLow / 100f)
-                val width = maxWidth * ((kind.referenceHigh - kind.referenceLow) / 100f)
-                Box(
-                    Modifier
-                        .offset(x = left)
-                        .width(width)
-                        .fillMaxHeight()
-                        .background(color.copy(alpha = 0.20f))
-                )
-            }
             if (minutes > 0 && percent > 0) {
                 Box(
                     Modifier
@@ -646,27 +635,7 @@ fun SleepStageShareRow(
                         .background(color.copy(alpha = 0.9f))
                 )
             }
-            if (kind.referenceLow != null && kind.referenceHigh != null) {
-                Canvas(Modifier.matchParentSize()) {
-                    val xs = listOf(
-                        size.width * kind.referenceLow / 100f,
-                        size.width * kind.referenceHigh / 100f
-                    )
-                    xs.forEach { x ->
-                        drawLine(Color.White.copy(alpha = 0.45f), Offset(x, 0f), Offset(x, size.height), 1.5f)
-                    }
-                }
-            }
         }
-        Text(
-            text = if (kind.referenceLow != null && kind.referenceHigh != null) {
-                "Reference adult range ${kind.referenceLow}%–${kind.referenceHigh}%"
-            } else {
-                "Awake time measured during in-bed window"
-            },
-            color = AerionColors.TextMuted,
-            fontSize = 10.sp
-        )
     }
 }
 
@@ -705,79 +674,99 @@ fun HourlyStandingBars(hours: List<Boolean>, modifier: Modifier = Modifier) {
 fun SleepStackedBars(
     sessions: List<SleepSession>,
     modifier: Modifier = Modifier,
-    highlightStartMs: Long? = null
+    highlightStartMs: Long? = null,
+    dayIsos: List<String>? = null
 ) {
     if (sessions.isEmpty()) return
-    val sorted = sessions.sortedBy { it.startMs }
-    val maxMin = (sorted.maxOf { it.totalMinutes }.coerceAtLeast(480)) * 1.12f
-    val dayFmt = SimpleDateFormat("EEE d", Locale.getDefault())
+    val byDate = remember(sessions) { sessions.associateBy { it.dateIso } }
+    val slots = dayIsos?.takeIf { it.isNotEmpty() }
+        ?: sessions.map { it.dateIso }.distinct().sorted()
+    if (slots.isEmpty()) return
+    val dense = slots.size > 10
+    val topMinutes = maxOf(480, sessions.maxOf { it.totalMinutes })
+    val dayFmt = remember { SimpleDateFormat("EEE d", Locale.getDefault()) }
+    val denseFmt = remember { SimpleDateFormat("M/d", Locale.getDefault()) }
+    val isoFmt = remember { SimpleDateFormat("yyyy-MM-dd", Locale.US) }
+    fun dateFor(iso: String): Date = runCatching { isoFmt.parse(iso) }.getOrNull() ?: Date()
+    fun axisLabel(minutes: Int): String = if (minutes <= 0) "0h" else "${minutes / 60}h"
     Column(modifier = modifier.fillMaxWidth()) {
-        Box(Modifier.fillMaxWidth().height(132.dp)) {
-            Row(
-                modifier = Modifier.fillMaxSize(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.Bottom
-            ) {
-                sorted.forEach { session ->
-                    val total = session.totalMinutes.coerceAtLeast(0)
-                    val frac = (total / maxMin).coerceIn(0.04f, 1f)
-                    val deep = session.deepMinutes ?: 0
-                    val light = session.lightMinutes ?: 0
-                    val rem = session.remMinutes ?: 0
-                    val awake = session.awakeMinutes ?: 0
-                    val hasStages = deep + light + rem + awake > 0
-                    Column(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Bottom
-                    ) {
-                        Box(
-                            modifier = Modifier.weight(1f).fillMaxWidth(),
+        Row(Modifier.fillMaxWidth().height(140.dp)) {
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                Canvas(Modifier.fillMaxSize()) {
+                    for (i in 0..2) {
+                        val gy = size.height * i / 2f
+                        drawLine(AerionColors.CardBorder.copy(alpha = 0.55f), Offset(0f, gy), Offset(size.width, gy), 1f)
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(if (dense) 2.dp else 6.dp),
+                    verticalAlignment = Alignment.Bottom
+                ) {
+                    slots.forEach { iso ->
+                        val session = byDate[iso]
+                        BoxWithConstraints(
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                             contentAlignment = Alignment.BottomCenter
                         ) {
-                            if (hasStages) {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth(0.56f)
-                                        .fillMaxHeight(frac)
-                                        .clip(RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp))
-                                ) {
-                                    if (awake > 0) Box(Modifier.weight(awake.toFloat()).fillMaxWidth().background(AerionColors.LoadAmber))
-                                    if (rem > 0) Box(Modifier.weight(rem.toFloat()).fillMaxWidth().background(AerionColors.TargetGreen))
-                                    if (light > 0) Box(Modifier.weight(light.toFloat()).fillMaxWidth().background(AerionColors.BelowSky))
-                                    if (deep > 0) Box(Modifier.weight(deep.toFloat()).fillMaxWidth().background(AerionColors.SleepIndigo))
-                                    if (deep + light + rem + awake == 0) Spacer(Modifier.weight(1f))
-                                }
-                            } else {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth(0.56f)
-                                        .fillMaxHeight(frac)
-                                        .clip(RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp))
-                                        .background(AerionColors.SleepIndigo)
+                            if (session != null) {
+                                val total = session.totalMinutes.coerceAtLeast(0)
+                                val frac = (total / topMinutes.toFloat()).coerceIn(0.03f, 1f)
+                                val deep = session.deepMinutes ?: 0
+                                val light = session.lightMinutes ?: 0
+                                val rem = session.remMinutes ?: 0
+                                val awake = session.awakeMinutes ?: 0
+                                val hasStages = deep + light + rem + awake > 0
+                                val barWidth = minOf(
+                                    maxWidth * (if (dense) 0.78f else 0.5f),
+                                    if (dense) 18.dp else 36.dp
                                 )
+                                if (hasStages) {
+                                    Column(
+                                        modifier = Modifier
+                                            .width(barWidth)
+                                            .fillMaxHeight(frac)
+                                            .clip(RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp))
+                                    ) {
+                                        if (awake > 0) Box(Modifier.weight(awake.toFloat()).fillMaxWidth().background(AerionColors.LoadAmber))
+                                        if (rem > 0) Box(Modifier.weight(rem.toFloat()).fillMaxWidth().background(AerionColors.TargetGreen))
+                                        if (light > 0) Box(Modifier.weight(light.toFloat()).fillMaxWidth().background(AerionColors.BelowSky))
+                                        if (deep > 0) Box(Modifier.weight(deep.toFloat()).fillMaxWidth().background(AerionColors.SleepIndigo))
+                                    }
+                                } else {
+                                    Box(
+                                        modifier = Modifier
+                                            .width(barWidth)
+                                            .fillMaxHeight(frac)
+                                            .clip(RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp))
+                                            .background(AerionColors.SleepIndigo)
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
-            Canvas(Modifier.matchParentSize()) {
-                val y = size.height * (1f - 480f / maxMin)
-                drawLine(
-                    AerionColors.SleepIndigo.copy(alpha = 0.55f),
-                    Offset(0f, y),
-                    Offset(size.width, y),
-                    1.5f,
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(7f, 7f), 0f)
-                )
+            Column(
+                modifier = Modifier.width(38.dp).fillMaxHeight().padding(start = 6.dp),
+                verticalArrangement = Arrangement.SpaceBetween,
+                horizontalAlignment = Alignment.End
+            ) {
+                Text(axisLabel(topMinutes), color = AerionColors.TextMuted, fontSize = 10.sp)
+                Text(axisLabel(topMinutes / 2), color = AerionColors.TextMuted, fontSize = 10.sp)
+                Text("0h", color = AerionColors.TextMuted, fontSize = 10.sp)
             }
         }
         Spacer(Modifier.height(4.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            sorted.forEach { session ->
-                val highlighted = highlightStartMs == session.startMs
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(end = 38.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (dense) 2.dp else 6.dp)
+        ) {
+            slots.forEachIndexed { idx, iso ->
+                val highlighted = highlightStartMs != null && byDate[iso]?.startMs == highlightStartMs
+                val showLabel = !dense || idx == 0 || idx == slots.lastIndex || idx % 5 == 0
                 Text(
-                    text = dayFmt.format(Date(session.endMs)),
+                    text = if (showLabel) (if (dense) denseFmt else dayFmt).format(dateFor(iso)) else "",
                     color = if (highlighted) AerionColors.TargetGreen else AerionColors.TextMuted,
                     fontSize = 9.sp,
                     fontWeight = if (highlighted) FontWeight.Bold else FontWeight.Normal,
@@ -787,7 +776,6 @@ fun SleepStackedBars(
                 )
             }
         }
-        Text("Dashed line = 8h adult reference", color = AerionColors.TextMuted, fontSize = 10.sp)
     }
 }
 
